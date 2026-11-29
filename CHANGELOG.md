@@ -8,6 +8,8 @@ changes.
 
 ## [Unreleased]
 
+## [1.0.0-beta.1] - 2026-11-29
+
 ### Fixed
 - Save SAS Macros reports how many files were added or replaced and refuses destinations inside the app’s macro folder.
 - AESI and lab CTCAE reports with template-only preprocessing now bind template parameters to metadata, omit demo-data helpers, and report required study variables. AESI zero-fill covers every treatment arm. Generator version 1.12.

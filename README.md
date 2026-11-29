@@ -67,7 +67,7 @@ For desktop builds, bundle `python-docx`, `openpyxl` and `pyreadstat` at build t
 ## Quick start
 
 ```bash
-git clone https://github.com/<owner>/tlf-studio.git
+git clone https://github.com/sytruong7/tlf-studio.git
 cd tlf-studio
 python -m pip install -r requirements.txt
 python tlf_studio.py

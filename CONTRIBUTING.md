@@ -39,7 +39,7 @@ a branch, run `git rebase --signoff main`.
 ## Development setup
 
 ```bash
-git clone https://github.com/<owner>/tlf-studio.git
+git clone https://github.com/sytruong7/tlf-studio.git
 cd tlf-studio
 python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate

@@ -40,7 +40,7 @@ git commit -s -m "Initial public import of TLF Studio"
    .gitignore (they already exist here).
 2. Push the code:
    ```bash
-   git remote add origin https://github.com/<owner>/tlf-studio.git
+   git remote add origin https://github.com/sytruong7/tlf-studio.git
    git branch -M main
    git push -u origin main
    ```
