@@ -6,6 +6,6 @@
     "test:ui": "node tests/test_ui_save_macros.js && node tests/test_ui_legacy_text.js"
   },
   "devDependencies": {
-    "playwright": "^1.46.0"
+    "playwright": "^1.65.1"
   }
 }
