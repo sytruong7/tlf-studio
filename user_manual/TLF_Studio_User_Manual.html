@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLF Studio — User Manual</title>
+<meta name="description" content="The TLF Studio user manual has moved to index.html.">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="manual.css">
+<script>
+/* Section anchors moved into part files when the manual was split. Any link
+   that still names this page with a section anchor is forwarded to the file
+   that now owns that section, so every anchor ever published keeps resolving.
+   replace() rather than assign() so the reader's Back button is not trapped. */
+(function () {
+  var MAP = {"about":"part4-dialogs.html","adam-datasets":"part3-screens.html","analysis":"part3-screens.html","analysis-spec":"part3-screens.html","anchor-index":"part1-start.html","ars-warnings":"part4-dialogs.html","confirm-dialogs":"part4-dialogs.html","details":"part2-shell.html","details-rail":"part2-shell.html","editor-tabs":"part3-screens.html","file-menu":"part4-dialogs.html","generated-sas":"part3-screens.html","getting-started":"part1-start.html","history":"part3-screens.html","import-export":"part3-screens.html","import-review":"part4-dialogs.html","keyboard":"part5-reference.html","preview":"part3-screens.html","program-path":"part2-shell.html","report":"part3-screens.html","report-header":"part2-shell.html","rows":"part3-screens.html","run-programs":"part2-shell.html","sas":"part3-screens.html","save-dialog":"part4-dialogs.html","save-programs-folder":"part4-dialogs.html","save-programs-results":"part4-dialogs.html","settings":"part4-dialogs.html","study-select":"part2-shell.html","tlf-navigator":"part2-shell.html","tlf-studio-json-file":"part3-screens.html","tlfs":"part2-shell.html","top-bar":"part2-shell.html","troubleshooting":"part5-reference.html","user-profile":"part4-dialogs.html","version-history":"part3-screens.html","visual-language":"part5-reference.html"};
+  function route() {
+    var id = decodeURIComponent(location.hash.replace(/^#/, ''));
+    if (!id || document.getElementById(id)) return;
+    var target = MAP[id];
+    if (target) location.replace(target + '#' + id);
+  }
+  route();
+  window.addEventListener('hashchange', route);
+})();
+</script>
+<script>
+/* No anchor at all: this is someone opening the old file directly. */
+if (!location.hash) location.replace('index.html');
+</script>
+</head>
+<body>
+<div class="wrap"><main>
+<section><div class="screen">
+  <h3>The manual has moved</h3>
+  <p class="lede">It is now a set of linked files, so a help link
+    opens in a fraction of the time. Every anchor still works and
+    is forwarded automatically. Continue to the
+    <a class="link" href="index.html">contents</a>.</p>
+</div></section>
+</main></div>
+</body>
+</html>

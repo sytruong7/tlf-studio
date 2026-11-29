@@ -1,0 +1,2895 @@
+{
+  "schema_version": 1,
+  "source": "Demo ADaM inventory (fictional)",
+  "library": "ADAM",
+  "inventory_scope": "source_adam",
+  "working_inventory_status": "requires_post_jm_tlf_pre_inventory",
+  "datasets": {
+    "ADAE": {
+      "library": "ADAM",
+      "dataset": "ADAE",
+      "observations": 822,
+      "variable_count": 166,
+      "inventory_status": "complete",
+      "variables": [
+        {
+          "name": "AAGE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "ACNOTH1",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "ACNOTH2",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "ACNOTH3",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "ACNOTH4",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "ACTARM",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "ACTARMCD",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "AEACN",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "AEACNOTH",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "AEBDSYCD",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AEBODSYS",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "AEDECOD",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "AEENDTC",
+          "type": "character",
+          "length": 19
+        },
+        {
+          "name": "AEENDY",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AEENRF",
+          "type": "character",
+          "length": 10
+        },
+        {
+          "name": "AEENWK",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AEEPRELI",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "AEHLGT",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "AEHLGTCD",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AEHLT",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "AEHLTCD",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AELLT",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "AELLTCD",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AENDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AENDTF",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "AENDY",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AEOUT",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "AEREL",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "AERELPR",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "AESCONG",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "AESDISAB",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "AESDTH",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "AESEQ",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AESER",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "AESHOSP",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "AESIFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "AESLIFE",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "AESMIE",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "AESOC",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "AESOCCD",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AESTDTC",
+          "type": "character",
+          "length": 19
+        },
+        {
+          "name": "AESTDY",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AESTWK",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AETERM",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "AETOXGR",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "AETOXGRN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AGE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AGEU",
+          "type": "character",
+          "length": 5
+        },
+        {
+          "name": "AOCCIFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "AOCCPIFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "AOCCSIFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "AP01EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP01SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP02EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP02SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP03EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP03SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP04EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP04SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "APENDY",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "APERIOD",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "APERIODC",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "APERSDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "APHASE",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "APHASE1",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "APHASE2",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "APHASE3",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "APHASEN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "APSTDY",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "ARACE",
+          "type": "character",
+          "length": 60
+        },
+        {
+          "name": "AREL",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "ARELN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "ARM",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "ARMCD",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "ASTDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "ASTDTF",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "ASTDY",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "BLMEDGR",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "BLMEDGRN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "BMIGR",
+          "type": "character",
+          "length": 10
+        },
+        {
+          "name": "BMIGRN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "CBMEDGR",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "CBMEDGRN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "COUNTRY",
+          "type": "character",
+          "length": 3
+        },
+        {
+          "name": "DOSE02P",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "DOSE02U",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "DOSEON",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "DOSEU",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "DSEPRELI",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "EFFVESTN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "EFFVESTT",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "ENRLFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "ENT01FL",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "ENT02FL",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "ENT03FL",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "ENT04FL",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "FNTDOSE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "FUPFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "IHDXGR",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "IHDXGRN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "DRG1SD",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "DRG1SDN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "DRG2SD",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "DRG2SDN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "MITTFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "NDOSREG",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "NSDFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "PH1EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "PH1SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "PH2EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "PH2SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "PH3EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "PH3SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "PKFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "PLBFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "PRDISCFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "PREFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "RACE",
+          "type": "character",
+          "length": 60
+        },
+        {
+          "name": "RANDDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "RANDFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "REGION1",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "REGION1N",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "RFICDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "SAF01FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SAF02FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SAF03FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SAF04FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SAFFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SDDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "SEX",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SITEGR1",
+          "type": "character",
+          "length": 12
+        },
+        {
+          "name": "SITEGR1N",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "SITEID",
+          "type": "character",
+          "length": 4
+        },
+        {
+          "name": "SNTDOSE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "STUDYID",
+          "type": "character",
+          "length": 10
+        },
+        {
+          "name": "SUBJID",
+          "type": "character",
+          "length": 8
+        },
+        {
+          "name": "TEAECUDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TNTDOSE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TR01EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR01SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR02EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR02SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR03EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR03SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR04EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR04SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TREM30FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "TREMDBFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "TRT01P",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRT02P",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRT03A",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRT03AN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRT03P",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRT03PN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRT04P",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRTA",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRTAN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRTEDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TRTEMFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "TRTP",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRTPN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRTSDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "USUBJID",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "VESTAT",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "VESTATN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "XTITRWKN",
+          "type": "numeric",
+          "length": 8
+        }
+      ]
+    },
+    "ADLB": {
+      "library": "ADAM",
+      "dataset": "ADLB",
+      "observations": 49075,
+      "variable_count": 179,
+      "inventory_status": "complete",
+      "variables": [
+        {
+          "name": "A1HI",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AAGE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "ABLFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "ACTARM",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "ACTARMCD",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "ADT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "ADTM",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATETIME21."
+        },
+        {
+          "name": "ADY",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AGE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AGEU",
+          "type": "character",
+          "length": 5
+        },
+        {
+          "name": "ANL01FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "ANL02FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "ANL03FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "ANL04FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "ANL05FL",
+          "type": "character",
+          "length": 1,
+          "format": "$1.",
+          "informat": "$1."
+        },
+        {
+          "name": "ANRHI",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "ANRIND",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "ANRLO",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AP01EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP01SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP02EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP02SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP03EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP03SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP04EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP04SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "APDY",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "APERIOD",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "APERIODC",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "APHASE",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "APHASE1",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "APHASE2",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "APHASE3",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "APHASEN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "ARACE",
+          "type": "character",
+          "length": 60
+        },
+        {
+          "name": "ARM",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "ARMCD",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "ASEQ",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "ATM",
+          "type": "numeric",
+          "length": 8,
+          "format": "TIME8."
+        },
+        {
+          "name": "AVAL",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AVALC",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "AVISIT",
+          "type": "character",
+          "length": 100,
+          "format": "$39.",
+          "informat": "$39."
+        },
+        {
+          "name": "AVISITN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AWTARGET",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AWTDIFF",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "BASE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "BLMEDGR",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "BLMEDGRN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "BMIGR",
+          "type": "character",
+          "length": 10
+        },
+        {
+          "name": "BMIGRN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "BNRIND",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "CBMEDGR",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "CBMEDGRN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "CHG",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "COUNTRY",
+          "type": "character",
+          "length": 3
+        },
+        {
+          "name": "CRIT1",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "CRIT1FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "CRIT2",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "CRIT2FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "DOSE02P",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "DOSE02U",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "DOSEON",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "DOSEU",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "DSEPRELI",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "DTYPE",
+          "type": "character",
+          "length": 10
+        },
+        {
+          "name": "EFFVESTN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "EFFVESTT",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "ENRLFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "ENT01FL",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "ENT02FL",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "ENT03FL",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "ENT04FL",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "EPOCH",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "EPRELFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "FNTDOSE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "IHDXGR",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "IHDXGRN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "DRG1SD",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "DRG1SDN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "DRG2SD",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "DRG2SDN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "LBBLFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "LBCAT",
+          "type": "character",
+          "length": 40,
+          "format": "$19.",
+          "informat": "$19."
+        },
+        {
+          "name": "LBDTC",
+          "type": "character",
+          "length": 19
+        },
+        {
+          "name": "LBDY",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "LBFAST",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "LBMETHOD",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "LBNRIND",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "LBORNRHI",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "LBORNRLO",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "LBORRES",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "LBORRESU",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "LBREASND",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "LBREFID",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "LBSCAT",
+          "type": "character",
+          "length": 40,
+          "format": "$19.",
+          "informat": "$19."
+        },
+        {
+          "name": "LBSPEC",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "LBSTAT",
+          "type": "character",
+          "length": 8
+        },
+        {
+          "name": "LBSTNRHI",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "LBSTNRLO",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "LBSTRESC",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "LBSTRESN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "LBSTRESU",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "LBTEST",
+          "type": "character",
+          "length": 40,
+          "format": "$39.",
+          "informat": "$39."
+        },
+        {
+          "name": "LBTESTCD",
+          "type": "character",
+          "length": 8,
+          "format": "$8.",
+          "informat": "$8."
+        },
+        {
+          "name": "MITTFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "NDOSREG",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "NSDFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "OVISIT",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "OVISITN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "PARAM",
+          "type": "character",
+          "length": 200,
+          "format": "$113.",
+          "informat": "$113."
+        },
+        {
+          "name": "PARAMCD",
+          "type": "character",
+          "length": 8
+        },
+        {
+          "name": "PARAMN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "PARCAT1",
+          "type": "character",
+          "length": 50,
+          "format": "$31.",
+          "informat": "$31."
+        },
+        {
+          "name": "PARCAT1N",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "PARCAT2",
+          "type": "character",
+          "length": 50,
+          "format": "$19.",
+          "informat": "$19."
+        },
+        {
+          "name": "PARCAT2N",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "PH1EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "PH1SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "PH2EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "PH2SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "PH3EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "PH3SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "PKFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "PLBFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "PREGDAT",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "PREGNSPC",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "PREGRES",
+          "type": "character",
+          "length": 10
+        },
+        {
+          "name": "PREGYN",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "R2A1HI",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "RACE",
+          "type": "character",
+          "length": 60
+        },
+        {
+          "name": "RANDDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "RANDFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "REGION1",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "REGION1N",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "RFICDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "SAF01FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SAF02FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SAF03FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SAF04FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SAFFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SDDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "SEX",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SHIFT1",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "SITEGR1",
+          "type": "character",
+          "length": 12
+        },
+        {
+          "name": "SITEGR1N",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "SITEID",
+          "type": "character",
+          "length": 4
+        },
+        {
+          "name": "SNTDOSE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "SRCDOM",
+          "type": "character",
+          "length": 8
+        },
+        {
+          "name": "STUDYID",
+          "type": "character",
+          "length": 10
+        },
+        {
+          "name": "SUBJID",
+          "type": "character",
+          "length": 8
+        },
+        {
+          "name": "TNTDOSE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TR01EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR01SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR02EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR02SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR03EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR03SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR04EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR04SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TRT01P",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRT02P",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRT03A",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRT03AN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRT03P",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRT03PN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRT04P",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRTA",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRTAN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRTEDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TRTP",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRTPN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRTSDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "USUBJID",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "VESTAT",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "VESTATN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "VETERM",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "VISIT",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "VISITNUM",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "XTITRWKN",
+          "type": "numeric",
+          "length": 8
+        }
+      ]
+    },
+    "ADAESUM": {
+      "library": "ADAM",
+      "dataset": "ADAESUM",
+      "observations": 632,
+      "variable_count": 34,
+      "inventory_status": "complete",
+      "variables": [
+        {
+          "name": "AGE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AP01EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP01EDTM",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATETIME."
+        },
+        {
+          "name": "AP01SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP01SDTM",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATETIME."
+        },
+        {
+          "name": "AP02EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP02EDTM",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATETIME."
+        },
+        {
+          "name": "AP02SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "AP02SDTM",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATETIME."
+        },
+        {
+          "name": "APHASE",
+          "type": "character",
+          "length": 30
+        },
+        {
+          "name": "APHASEN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AVALC",
+          "type": "character",
+          "length": 50
+        },
+        {
+          "name": "ITTFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "PARAM",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "PARAMCD",
+          "type": "character",
+          "length": 8
+        },
+        {
+          "name": "PARAMN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "SAFFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SEX",
+          "type": "character",
+          "length": 24
+        },
+        {
+          "name": "SITEID",
+          "type": "character",
+          "length": 10
+        },
+        {
+          "name": "STUDYID",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "SUBJID",
+          "type": "character",
+          "length": 10
+        },
+        {
+          "name": "TR01EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR01SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR02EDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TR02SDT",
+          "type": "numeric",
+          "length": 8,
+          "format": "DATE9."
+        },
+        {
+          "name": "TRT01A",
+          "type": "character",
+          "length": 55
+        },
+        {
+          "name": "TRT01AN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRT01P",
+          "type": "character",
+          "length": 55
+        },
+        {
+          "name": "TRT01PN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRTA",
+          "type": "character",
+          "length": 55
+        },
+        {
+          "name": "TRTAN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRTP",
+          "type": "character",
+          "length": 55
+        },
+        {
+          "name": "TRTPN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "USUBJID",
+          "type": "character",
+          "length": 30
+        }
+      ]
+    },
+    "ADEG": {
+      "library": "ADAM",
+      "dataset": "ADEG",
+      "observations": 4540,
+      "variable_count": 167,
+      "inventory_status": "complete",
+      "variables": [
+        {
+          "name": "AAGE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "ABLFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "ACTARM",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "ACTARMCD",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "ADT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "ADTM",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "ADY",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AGE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AGEU",
+          "type": "character",
+          "length": 5
+        },
+        {
+          "name": "ANL01FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "ANL02FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "ANL03FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "AP01EDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AP01SDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AP02EDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AP02SDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AP03EDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AP03SDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AP04EDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AP04SDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "APDY",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "APERIOD",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "APERIODC",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "APHASE",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "APHASE1",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "APHASE2",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "APHASE3",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "APHASEN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "ARACE",
+          "type": "character",
+          "length": 60
+        },
+        {
+          "name": "ARM",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "ARMCD",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "ASEQ",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "ATM",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AVAL",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AVALC",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "AVISIT",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "AVISITN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AWTARGET",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "AWTDIFF",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "BASE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "BASEC",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "BLMEDGR",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "BLMEDGRN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "BMIGR",
+          "type": "character",
+          "length": 10
+        },
+        {
+          "name": "BMIGRN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "CBMEDGR",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "CBMEDGRN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "CHG",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "CHGCAT1",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "CHGCAT2",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "COMMENT",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "COUNTRY",
+          "type": "character",
+          "length": 3
+        },
+        {
+          "name": "CRIT1",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "CRIT1FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "CRIT2",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "CRIT2FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "CRIT3",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "CRIT3FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "DOSE02P",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "DOSE02U",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "DOSEON",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "DOSEU",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "DSEPRELI",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "DTYPE",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "EFFVESTN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "EFFVESTT",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "EGBLFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "EGCAT",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "EGDTC",
+          "type": "character",
+          "length": 19
+        },
+        {
+          "name": "EGDY",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "EGEVAL",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "EGMETHOD",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "EGNAM",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "EGORRES",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "EGORRESU",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "EGPOS",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "EGREASND",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "EGREFID",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "EGSCAT",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "EGSTAT",
+          "type": "character",
+          "length": 8
+        },
+        {
+          "name": "EGSTRESC",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "EGSTRESN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "EGSTRESU",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "EGTEST",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "EGTESTCD",
+          "type": "character",
+          "length": 8
+        },
+        {
+          "name": "ENRLFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "ENT01FL",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "ENT02FL",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "ENT03FL",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "ENT04FL",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "EPRELFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "FNTDOSE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "IHDXGR",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "IHDXGRN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "DRG1SD",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "DRG1SDN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "DRG2SD",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "DRG2SDN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "MITTFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "NDOSREG",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "NSDFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "OVISIT",
+          "type": "character",
+          "length": 100
+        },
+        {
+          "name": "OVISITN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "PARAM",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "PARAMCD",
+          "type": "character",
+          "length": 8
+        },
+        {
+          "name": "PARAMN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "PARCAT1",
+          "type": "character",
+          "length": 50
+        },
+        {
+          "name": "PARCAT1N",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "PARCAT2",
+          "type": "character",
+          "length": 50
+        },
+        {
+          "name": "PARCAT2N",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "PH1EDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "PH1SDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "PH2EDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "PH2SDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "PH3EDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "PH3SDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "PKFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "PLBFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "RACE",
+          "type": "character",
+          "length": 60
+        },
+        {
+          "name": "RANDDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "RANDFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "REGION1",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "REGION1N",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "RFICDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "SAF01FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SAF02FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SAF03FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SAF04FL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SAFFL",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SDDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "SEX",
+          "type": "character",
+          "length": 1
+        },
+        {
+          "name": "SITEGR1",
+          "type": "character",
+          "length": 12
+        },
+        {
+          "name": "SITEGR1N",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "SITEID",
+          "type": "character",
+          "length": 4
+        },
+        {
+          "name": "SNTDOSE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "SRCDOM",
+          "type": "character",
+          "length": 8
+        },
+        {
+          "name": "STUDYID",
+          "type": "character",
+          "length": 10
+        },
+        {
+          "name": "SUBJID",
+          "type": "character",
+          "length": 8
+        },
+        {
+          "name": "TNTDOSE",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TR01EDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TR01SDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TR02EDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TR02SDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TR03EDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TR03SDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TR04EDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TR04SDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRT01P",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRT02P",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRT03A",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRT03AN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRT03P",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRT03PN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRT04P",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRTA",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRTAN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRTEDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRTP",
+          "type": "character",
+          "length": 40
+        },
+        {
+          "name": "TRTPN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "TRTSDT",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "USUBJID",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "VESTAT",
+          "type": "character",
+          "length": 20
+        },
+        {
+          "name": "VESTATN",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "VETERM",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "VISIT",
+          "type": "character",
+          "length": 200
+        },
+        {
+          "name": "VISITNUM",
+          "type": "numeric",
+          "length": 8
+        },
+        {
+          "name": "XTITRWKN",
+          "type": "numeric",
+          "length": 8
+        }
+      ]
+    }
+  },
+  "library_members": [
+    "ADAE",
+    "ADAESI",
+    "ADAESUM",
+    "ADCM",
+    "ADDA",
+    "ADDV",
+    "ADEG",
+    "ADEXSUM",
+    "ADFA",
+    "ADLB",
+    "ADMH",
+    "ADPC",
+    "ADPE",
+    "ADPP",
+    "ADQSCSSR",
+    "ADQSESS",
+    "ADQSFOSQ",
+    "ADQSGI",
+    "ADQSIHSS",
+    "ADQSTST",
+    "ADQSVAS",
+    "ADQSWPAI",
+    "ADSL",
+    "ADVS",
+    "ADVSPK"
+  ],
+  "library_members_status": "complete",
+  "library_members_provenance": "Demo study"
+}

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 5 · Reference — TLF Studio User Manual</title>
+<meta name="description" content="Part 5 of the TLF Studio user manual: Reference.">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <div class="toc-cols">
+    <div class="toc-h">Start here</div>
+    <a href="part1-start.html#getting-started">Getting started</a>
+    <a href="part1-start.html#anchor-index">Help-link anchor index</a>
+
+    <div class="toc-h">Orientation</div>
+    <a href="part2-shell.html#top-bar">Top bar</a>
+    <a href="part2-shell.html#run-programs">Run Programs</a>
+    <a href="part2-shell.html#study-select">Study Name</a>
+    <a href="part2-shell.html#tlfs">TLFs navigator</a>
+    <a href="part2-shell.html#report-header">Report header</a>
+    <a href="part2-shell.html#program-path">Program path</a>
+    <a href="part2-shell.html#details">Details rail</a>
+
+    <div class="toc-h">Editor screens</div>
+    <a href="part3-screens.html#report">Report</a>
+    <a href="part3-screens.html#rows">Rows</a>
+    <a href="part3-screens.html#analysis">Analysis Spec</a>
+    <a href="part3-screens.html#adam-datasets">ADaM Datasets</a>
+    <a href="part3-screens.html#preview">Preview</a>
+    <a href="part3-screens.html#sas">Generated SAS</a>
+    <a href="part3-screens.html#history">History</a>
+
+    <div class="toc-h">Menus and dialogs</div>
+    <a href="part4-dialogs.html#file-menu">File actions menu</a>
+    <a href="part4-dialogs.html#settings">Settings</a>
+    <a href="part4-dialogs.html#confirm-dialogs">Confirmation dialogs</a>
+    <a href="part4-dialogs.html#save-dialog">Save a version</a>
+    <a href="part4-dialogs.html#import-review">Import review</a>
+    <a href="part4-dialogs.html#user-profile">User Profile</a>
+    <a href="part4-dialogs.html#ars-warnings">ARS mapping warnings</a>
+    <a href="part4-dialogs.html#about">About</a>
+
+    <div class="toc-h">Reference</div>
+    <a class="is-here" href="#visual-language">Visual language</a>
+    <a class="is-here" href="#keyboard">Keyboard and shortcuts</a>
+    <a class="is-here" href="#troubleshooting">Troubleshooting</a>
+  </div>
+</nav>
+<main>
+<div class="part"><div class="part-num">Part 5</div><h2 class="part-t">Reference</h2></div>
+
+<div class="part"><div class="part-num">Part 5</div><h2 class="part-t">Reference</h2></div>
+
+<section id="visual-language">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Visual language</div>
+    <h3>What the colours and shapes are telling you<span class="anchor-tag">#visual-language</span></h3>
+    <p class="lede">TLF Studio uses a small, consistent vocabulary. Once you know it, you can
+      tell what a control does before you read its label.</p>
+
+    <h4>Buttons, by weight of action</h4>
+    <table>
+      <thead><tr><th style="width:170px">Appearance</th><th style="width:180px">Meaning</th><th>Examples</th></tr></thead>
+      <tbody>
+        <tr><td><span class="btnex primary">Generate SAS</span></td>
+            <td>Gradient fill. The single most consequential action on the screen.</td>
+            <td>Only <b class="ui">Generate SAS</b> in the top bar.</td></tr>
+        <tr><td><span class="btnex dark">Save</span></td>
+            <td>Solid near-black. Commits the current state.</td>
+            <td><b class="ui">Save</b>, and the confirm button in every dialog.</td></tr>
+        <tr><td><span class="btnex">Duplicate</span></td>
+            <td>Outline only. Everything ordinary and reversible.</td>
+            <td>Most buttons in the app.</td></tr>
+        <tr><td><span class="btnex danger">Delete</span></td>
+            <td>Red text, red-tinted border. Destructive.</td>
+            <td><b class="ui">Delete</b> on the report header and the Rows toolbar.</td></tr>
+      </tbody>
+    </table>
+    <p>All buttons are fully rounded pills. Size follows density: full size in the top bar,
+      small on screen-level actions, extra small inside toolbars and strips.</p>
+
+    <h4>Status colours</h4>
+    <table>
+      <thead><tr><th style="width:170px">Colour</th><th style="width:120px">Token</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sw" style="background:#639922"></span>Green</td><td class="mono">#639922</td>
+            <td>Ready, clean, saved.</td></tr>
+        <tr><td><span class="sw" style="background:#f5a623"></span>Amber</td><td class="mono">#f5a623</td>
+            <td>Warning, review required, unsaved.</td></tr>
+        <tr><td><span class="sw" style="background:#d64545"></span>Red</td><td class="mono">#d64545</td>
+            <td>Error, destructive action.</td></tr>
+        <tr><td><span class="sw" style="background:#378add"></span>Blue</td><td class="mono">#378add</td>
+            <td>Informational.</td></tr>
+        <tr><td><span class="sw" style="background:#8b5cf6"></span>Violet</td><td class="mono">#8b5cf6</td>
+            <td>Selection and focus — the selected grid row, the focused cell.</td></tr>
+        <tr><td><span class="sw" style="background:#217346"></span>Excel green</td><td class="mono">#217346</td>
+            <td>The file-type icon on Excel actions.</td></tr>
+        <tr><td><span class="sw" style="background:#b45309"></span>JSON amber</td><td class="mono">#b45309</td>
+            <td>The file-type badge on JSON actions.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Type</h4>
+    <ul class="bul">
+      <li><b>IBM Plex Sans</b> for all prose, labels and buttons.</li>
+      <li><b>IBM Plex Mono</b> for anything technical and anything you might copy: TLF
+        numbers, program names, file paths, dataset names, filter expressions, status badges
+        and every code view. The report title is deliberately monospace, because a TLF number
+        is an identifier rather than a phrase.</li>
+    </ul>
+
+    <details>
+      <summary>Why the interface changes colour during the day</summary>
+      <div class="dbody">
+        <p>TLF Studio follows the clock: the light palette from 06:00 to 17:59 Pacific, the
+          dark palette otherwise. The theme is stamped before the first paint and re-checked
+          every sixty seconds, so it can change while you are working. This is automatic and
+          there is no manual override. Code views follow it too, using the VS Code Default
+          Light+ and Dark+ token colours.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="keyboard">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Keyboard</div>
+    <h3>Shortcuts worth learning<span class="anchor-tag">#keyboard</span></h3>
+    <table>
+      <thead><tr><th style="width:210px">Key</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Cmd</kbd>+<kbd>S</kbd></td>
+            <td>Open the <a class="link" href="part4-dialogs.html#save-dialog">Save a version</a> dialog for
+              the TLF Studio file only.</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Commit an edit; move to the next row in the grid.</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Abandon an in-place edit, close a dialog or menu,
+          leave fullscreen, or close the navigator on a narrow screen.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></td><td>Move between rows on the
+          <a class="link" href="part3-screens.html#rows">Rows</a> screen.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd> / <kbd>F5</kbd></td><td>Reload the editor in the browser.</td></tr>
+        <tr><td><kbd>Enter</kbd> / <kbd>Esc</kbd></td><td>Apply or revert the program path.</td></tr>
+        <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Resize the focused navigator edge or move between Settings tabs.</td></tr>
+        <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>Set the focused navigator edge to its minimum or maximum width.</td></tr>
+        <tr><td><kbd>↑</kbd> / <kbd>↓</kbd>, <kbd>Space</kbd>, <kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Cmd</kbd>+<kbd>A</kbd></td><td>Move, toggle, or select all files in the ADaM dataset list.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="troubleshooting">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Troubleshooting</div>
+    <h3>When something does not work<span class="anchor-tag">#troubleshooting</span></h3>
+    <table>
+      <thead><tr><th style="width:40%">What you see</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td><em>Protocol Number is required before generating SAS programs.</em></td>
+            <td>Click <b class="ui">Protocol Number</b> in the
+              <a class="link" href="part2-shell.html#top-bar">top bar</a>, type the identifier, press
+              <kbd>Enter</kbd>.</td></tr>
+        <tr><td>A <span class="mono">standalone</span> banner</td>
+            <td>You opened the file directly. Close it and run
+              <code>python tlf_studio.py</code>.</td></tr>
+        <tr><td>A <span class="mono">version history off</span> banner</td>
+            <td>Git is not available. Click <b class="ui">Install Git</b>, or
+              <b class="ui">Continue without Git</b> to keep dated file copies instead.
+              Nothing is lost either way.</td></tr>
+        <tr><td><em>QC Against Template needs the server.</em></td>
+            <td>You are in standalone mode. Start the server.</td></tr>
+        <tr><td>A report shows a red dot but you cannot see why</td>
+            <td>Open it and read the <b class="ui">Validation</b> card in the
+              <a class="link" href="part2-shell.html#details">Details</a> rail.</td></tr>
+        <tr><td>Your edit to a generated <code>.sas</code> file has vanished</td>
+            <td>Expected. Generated programs are rebuilt from metadata. Make the change on
+              <a class="link" href="part3-screens.html#report">Report</a> or
+              <a class="link" href="part3-screens.html#rows">Rows</a> and regenerate.</td></tr>
+        <tr><td>The editor opened on an unexpected port</td>
+            <td>Normal. The launcher scans <code>8770</code> to <code>8819</code> and takes
+              the first free one. Read the startup banner.</td></tr>
+        <tr><td>The window went dark while you were working</td>
+            <td>Normal. The theme follows the clock and flips at 18:00 Pacific.</td></tr>
+      </tbody>
+    </table>
+    <p>If Save shows <b class="ui">Drive-Letter Path Required</b>, choose a mapped drive for the study location. If an action asks you to select a TLF, tick the reports you want and retry.</p>
+    <p>When reporting a problem, include <code>logs/tlf_studio_server.log</code>.
+      It records local task timing, counts and failed program names without being
+      saved to version history.</p>
+  </div>
+</section>
+
+<footer>
+  <span>TLF Studio User Manual · Beta v1.0 · Build 2026.09.02</span>
+  <span>© 2026 Sy Truong and Meta-Xceed, Inc.</span>
+</footer>
+
+</main>
+</div>
+</body>
+</html>
+
+<nav class="partnav" aria-label="Manual parts">
+  <a class="partnav-prev" href="part4-dialogs.html">‹ Part 4 · Menus and dialogs</a>
+  <a class="partnav-next" href="index.html">Contents ›</a>
+</nav>
+<footer>
+  <span>TLF Studio User Manual · Beta v1.0 · Build 2026.09.02</span>
+  <span>© 2026 Sy Truong and Meta-Xceed, Inc.</span>
+</footer>
+</main>
+</div>
+</body>
+</html>

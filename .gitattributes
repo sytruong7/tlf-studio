@@ -1,0 +1,14 @@
+* text=auto
+# SAS programs keep their original line endings byte for byte (templates are CRLF)
+*.sas -text
+*.py text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.xlsx binary
+*.docx binary
+*.png binary
+*.ico binary
+*.svg text

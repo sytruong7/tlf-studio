@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "active": "default",
+  "projects": [
+    {
+      "id": "default",
+      "label": "TLF Spec Template",
+      "description": "Imported from templates/TLF_Spec_Template.xlsx.",
+      "metadata_file": "tlf_metadata.json"
+    }
+  ]
+}

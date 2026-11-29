@@ -1,0 +1,811 @@
+{
+  "version": 2,
+  "analysis_spec_version": "2.0",
+  "source": "TLF_Spec_Template.xlsx",
+  "field_groups": {
+    "identity": "Identification",
+    "data": "Data and population",
+    "treatment": "Treatment columns",
+    "layout": "Layout and reporting",
+    "structure": "Structure",
+    "analysis": "Analysis",
+    "display": "Display"
+  },
+  "vocabularies": {
+    "yes_no": [
+      "",
+      "Y",
+      "N"
+    ],
+    "sort_orders": [
+      "",
+      "ALPHA",
+      "FREQ"
+    ],
+    "summary_types": [
+      "count",
+      "summ"
+    ],
+    "shell_templates": [
+      "",
+      "SOC_PT",
+      "PT_ONLY",
+      "AE_SOC_PT_MAXSEV",
+      "DESC_PARAM_VISIT"
+    ],
+    "title_types": [
+      "title",
+      "subtitle"
+    ],
+    "title_alignments": [
+      "center",
+      "left",
+      "right"
+    ],
+    "footnote_types": [
+      "footnote",
+      "source",
+      "abbreviation"
+    ],
+    "filter_operators": [
+      "=",
+      "!=",
+      ">",
+      ">=",
+      "<",
+      "<=",
+      "IN",
+      "NOT IN",
+      "MISSING",
+      "NOT_MISSING",
+      "BETWEEN",
+      "CONTAINS",
+      "STARTS_WITH"
+    ],
+    "preprocessing_operations": [
+      "filter",
+      "derive",
+      "row_number",
+      "constant",
+      "copy",
+      "rename",
+      "recode",
+      "categorize",
+      "join",
+      "aggregate",
+      "sort",
+      "deduplicate",
+      "first_record",
+      "last_record",
+      "custom"
+    ],
+    "ordering_methods": [
+      "ascending",
+      "descending",
+      "formatted",
+      "frequency_descending",
+      "explicit",
+      "analysis_defined"
+    ]
+  },
+  "tab_fields": [
+    {
+      "key": "tab_number",
+      "excel": "Tab_Number",
+      "label": "TLF number",
+      "type": "text",
+      "required": true,
+      "group": "identity",
+      "placeholder": "Table 9.1.1.1",
+      "help": "Unique identifier for the report. Rows join to it.",
+      "description": "TFL number (i.e. Table 9.1.1.1 )"
+    },
+    {
+      "key": "tab_program_name",
+      "excel": "Tab_Program_Name",
+      "label": "Program name",
+      "type": "text",
+      "required": true,
+      "group": "identity",
+      "placeholder": "t-disp-ENR",
+      "help": "Target SAS program name. The generated file is named from it.",
+      "sas_note": "Matched against %m_get_pgmname to pick the running report.",
+      "description": "SAS program name (i.e. t_admh, t-disp.sas)"
+    },
+    {
+      "key": "tab_study_status",
+      "excel": "Tab_Study_Status",
+      "label": "Study status",
+      "type": "select",
+      "group": "identity",
+      "choices": [
+        "",
+        "active",
+        "not_applicable"
+      ],
+      "help": "Not applicable: kept in the catalogue but never generated, saved, added to the TOC or shells for this study. Blank means active."
+    },
+    {
+      "key": "tab_study_status_reason",
+      "excel": "Tab_Study_Status_Reason",
+      "label": "Reason not applicable",
+      "type": "text",
+      "group": "identity",
+      "help": "Required when Study status is Not applicable."
+    },
+    {
+      "key": "tab_datasets",
+      "excel": "Tab_Datasets",
+      "label": "Input datasets",
+      "type": "pipe",
+      "required": true,
+      "group": "data",
+      "placeholder": "ADSL|ADAE",
+      "help": "Pipe-delimited list. The first dataset drives the merge.",
+      "description": "Input SAS datasets separated by delimiter | (i.e. ADSL|ADAE)"
+    },
+    {
+      "key": "tab_pop",
+      "excel": "Tab_Pop",
+      "label": "Population filters",
+      "type": "pipe",
+      "required": true,
+      "group": "data",
+      "editor": "code",
+      "placeholder": "SAFFL='Y'|SAFFL='Y' and TRTEMFL='Y'",
+      "help": "One WHERE clause per input dataset, in the same order.",
+      "sas_note": "A single filter is reused for every dataset.",
+      "description": "Input data population sub setting condition separated by delimiter | (i.e. BLMEDGRN in (1,2,3,4) |BLMEDGRN =1  and SAFFL='Y')"
+    },
+    {
+      "key": "tab_trtn",
+      "excel": "Tab_TrtN",
+      "label": "Treatment variable (numeric)",
+      "type": "text",
+      "required": false,
+      "group": "treatment",
+      "placeholder": "BLMEDGRN",
+      "description": "Treatment numeric variable from input dataset (i.e. TRT03AN, BLMEDGRN)"
+    },
+    {
+      "key": "tab_trt",
+      "excel": "Tab_Trt",
+      "label": "Treatment variable (character)",
+      "type": "text",
+      "required": false,
+      "group": "treatment",
+      "placeholder": "BLMEDGR",
+      "description": "Treatment character variable from input dataset (i.e. TRT03A, BLMEDGR)"
+    },
+    {
+      "key": "tab_box",
+      "excel": "Tab_Box",
+      "label": "First column header",
+      "type": "pipe",
+      "group": "layout",
+      "placeholder": "System Organ Class|Preferred Term, n (%)",
+      "help": "Pipe separates header lines.",
+      "sas_note": "Becomes _DEFAULT_BOX with '|' expanded to a line break.",
+      "description": "Report label for grouping variable (i.e. Category, n(%), Characteristic (unit)^nCategory)"
+    },
+    {
+      "key": "tab_span_header",
+      "excel": "Tab_Span_Header",
+      "label": "Spanning header",
+      "type": "text",
+      "group": "layout",
+      "placeholder": "Baseline Medication Group",
+      "description": "Report spanning label text (i.e. Baseline Medication Group, Randomized Treatment Group )"
+    },
+    {
+      "key": "tab_total_trt",
+      "excel": "Tab_Total_Trt",
+      "label": "Total column",
+      "type": "select",
+      "choices": [
+        "",
+        "Y",
+        "N"
+      ],
+      "default": "N",
+      "group": "treatment",
+      "help": "Adds an imputed total treatment column with TRTN = 99.",
+      "description": "Option to create a total treatment column with imputed count (i.e. Y, N)"
+    },
+    {
+      "key": "tab_total_trtlab",
+      "excel": "Tab_Total_TrtLab",
+      "label": "Total column label",
+      "type": "text",
+      "group": "treatment",
+      "placeholder": "SAF",
+      "sas_note": "Defaults to 'Total' inside the SAS step when blank.",
+      "description": "Total treatment count label text (i.e. SAF)"
+    },
+    {
+      "key": "tab_club_trt",
+      "excel": "Tab_Club_Trt",
+      "label": "Combined column",
+      "type": "select",
+      "choices": [
+        "",
+        "Y",
+        "N"
+      ],
+      "group": "treatment",
+      "description": "Option to create a combined treatment column with imputed count (i.e. Y, N)"
+    },
+    {
+      "key": "tab_club_trtlab",
+      "excel": "Tab_Club_TrtLab",
+      "label": "Combined column label",
+      "type": "text",
+      "group": "treatment",
+      "placeholder": "Combined SAF",
+      "description": "Combined treatment count label text (i.e. Combined SAF)"
+    },
+    {
+      "key": "tab_club_trt_values",
+      "excel": "Tab_Club_Trt_Values",
+      "label": "Treatments to combine",
+      "type": "text",
+      "group": "treatment",
+      "help": "Space- or comma-separated numeric TRTN codes copied into a combined column.",
+      "sas_note": "Used by Tab_Club_Trt=Y to select source records."
+    },
+    {
+      "key": "tab_club_trtn",
+      "excel": "Tab_Club_TrtN",
+      "label": "Combined treatment number",
+      "type": "int",
+      "group": "treatment",
+      "help": "TRTN code for the combined column; blank uses the generation-profile default.",
+      "sas_note": "Defaults to generation profile treatment.club_value (98)."
+    },
+    {
+      "key": "tab_by_var",
+      "excel": "Tab_By_Var",
+      "label": "By variables",
+      "type": "text",
+      "group": "layout",
+      "placeholder": "paramn paramcd param avisitn avisit",
+      "description": "Table optional sort by variables (i.e. paramn paramcd param avisitn avisit)"
+    },
+    {
+      "key": "tab_page_by_var",
+      "excel": "Tab_Page_By_Var",
+      "label": "Page by variables",
+      "type": "text",
+      "group": "layout",
+      "help": "Report-level BY variables for DESC_PARAM_VISIT, drawn from Tab_By_Var.",
+      "sas_note": "Controls M_AVAL_REPORT BYVAR=, page grouping and visit ordering."
+    },
+    {
+      "key": "tab_by_label",
+      "excel": "Tab_By_Label",
+      "label": "Page title prefix",
+      "type": "text",
+      "group": "layout",
+      "help": "Title prefix for the last page by variable; blank uses the generation profile.",
+      "sas_note": "Controls the DESC parameter BY title."
+    },
+    {
+      "key": "tab_by_varfmt",
+      "excel": "Tab_By_VarFmt",
+      "label": "By variable formats",
+      "type": "text",
+      "group": "layout",
+      "placeholder": "paramft",
+      "help": "Formats for Tab_By_Var in the same order; use . or blank for no format.",
+      "sas_note": "Supplies BYVARFMT= when the row has one by variable and no Row_ByFmt.",
+      "description": "Formats applied to sort by variables (i.e. paramft)"
+    },
+    {
+      "key": "tab_subgrp_var",
+      "excel": "Tab_Subgrp_Var",
+      "label": "Subgroup variable",
+      "type": "text",
+      "group": "layout",
+      "placeholder": "sexn",
+      "help": "Subgroup for *_grp tables. Drives M_BIGN SUBGRP=, the leading sort/BY key and the subgroup title line."
+    },
+    {
+      "key": "tab_subgrp_fmt",
+      "excel": "Tab_Subgrp_Fmt",
+      "label": "Subgroup format",
+      "type": "text",
+      "group": "layout",
+      "placeholder": "sex"
+    },
+    {
+      "key": "tab_subgrp_label",
+      "excel": "Tab_Subgrp_Label",
+      "label": "Subgroup title prefix",
+      "type": "text",
+      "group": "layout",
+      "placeholder": "Sex"
+    },
+    {
+      "key": "tab_stat_layout",
+      "excel": "Tab_Stat_Layout",
+      "label": "Summary block layout",
+      "type": "select",
+      "choices": [
+        "",
+        "ROWS",
+        "COLUMNS"
+      ],
+      "group": "layout",
+      "help": "COLUMNS puts each summary block (Actual, Change, ...) in its own column under a treatment spanning header (dsum_003). ROWS stacks the blocks under each visit (dsum_002). Blank follows the reference template."
+    },
+    {
+      "key": "tab_sort_ord",
+      "excel": "Tab_Sort_Ord",
+      "label": "Sort order",
+      "type": "select",
+      "choices": [
+        "",
+        "ALPHA",
+        "FREQ"
+      ],
+      "group": "layout",
+      "help": "Blank or ALPHA sorts by label; FREQ sorts by descending count.",
+      "description": "Sort order category option (i.e. ALPHA, FREQ)"
+    },
+    {
+      "key": "tab_sort_trt",
+      "excel": "Tab_Sort_Trt",
+      "label": "Sort treatment column",
+      "type": "int",
+      "group": "layout",
+      "placeholder": "99",
+      "sas_note": "Defaults to 99 with a total column, otherwise 1, when FREQ sorting.",
+      "description": "Report treatment sort by variable index appended to TRTN variable name (ie. 1, 2, 99)"
+    },
+    {
+      "key": "tab_shell_template",
+      "excel": "Tab_Shell_Template",
+      "label": "Shell template",
+      "type": "select",
+      "choices": [
+        "",
+        "SOC_PT",
+        "PT_ONLY",
+        "AE_SOC_PT_MAXSEV",
+        "DESC_PARAM_VISIT"
+      ],
+      "group": "identity",
+      "help": "Drives which post-processing block the generator emits.",
+      "description": "Table shell template type ID name (i.e. AE_SOC_PT_MAX, SOC_PT, AE_SOC_PT_MAX, PT_ONLY, DESC_PARAM_VISIT)"
+    },
+    {
+      "key": "tab_description",
+      "excel": "Tab_Description",
+      "label": "Program description",
+      "type": "text",
+      "group": "identity",
+      "help": "Description printed in the generated program header.",
+      "sas_note": "Used for the header DESCRIPTION; generation never reads the template header."
+    },
+    {
+      "key": "tab_page_size",
+      "excel": "Tab_Page_Size",
+      "label": "Page size",
+      "type": "int",
+      "group": "layout",
+      "default": 14,
+      "placeholder": "14",
+      "sas_note": "M_PGBRK falls back to 14 when blank.",
+      "description": "The position count used to break page (i.e. 14)"
+    },
+    {
+      "key": "tab_baseline_visitn",
+      "excel": "Tab_Baseline_VisitN",
+      "label": "Baseline visit number",
+      "type": "text",
+      "group": "layout",
+      "help": "AVISITN value for baseline. Blank uses a summary Row_Where condition when available; otherwise no baseline handling is emitted.",
+      "sas_note": "Controls baseline separation in DESC_PARAM_VISIT reports."
+    },
+    {
+      "key": "tab_continued_text",
+      "excel": "Tab_Continued_Text",
+      "label": "Continued text",
+      "type": "select",
+      "choices": [
+        "",
+        "Y",
+        "N"
+      ],
+      "group": "layout",
+      "description": "Option to apply the continue portion of the report (i.e. Y, N)"
+    },
+    {
+      "key": "tab_breakvar",
+      "excel": "Tab_BreakVar",
+      "label": "Page break variable",
+      "type": "text",
+      "group": "layout",
+      "placeholder": "aval_label",
+      "sas_note": "Falls back to pageno when blank.",
+      "description": "Variable for breaking page (i.e. AVAL_LABEL)"
+    },
+    {
+      "key": "tab_ae_maxvar",
+      "excel": "Tab_AE_MaxVar",
+      "label": "AE maximum variable",
+      "type": "text",
+      "group": "data",
+      "placeholder": "AETOXGRN",
+      "help": "Numeric severity/toxicity/relationship/outcome variable.",
+      "description": "Adverse event numeric variables for imputing worst or maximum severity/toxicity/relationship/outcome  (i.e. AETOXGRN, AERELN)"
+    },
+    {
+      "key": "tab_event_count_yn",
+      "excel": "Tab_Event_Count_YN",
+      "label": "Event counts",
+      "type": "select",
+      "choices": [
+        "",
+        "Y",
+        "N"
+      ],
+      "group": "layout",
+      "help": "Appends [n] event counts beside each subject count.",
+      "description": "Report event count option (i.e. Y, N)"
+    },
+    {
+      "key": "tab_firstcol_nchar",
+      "excel": "Tab_FirstCol_NChar",
+      "label": "First column width",
+      "type": "int",
+      "default": 55,
+      "group": "layout",
+      "placeholder": "55",
+      "sas_note": "m_read_tlf_meta.sas defaults this to 55.",
+      "description": "First Colum Width (i.e. 55)"
+    },
+    {
+      "key": "tab_cellwidth",
+      "excel": "Tab_CellWidth",
+      "label": "Cell width",
+      "type": "text",
+      "group": "layout",
+      "placeholder": "2.5in",
+      "description": "Default cell width for reporting (i.e. 2.5in)"
+    },
+    {
+      "key": "tab_trtuidth",
+      "excel": "Tab_TrtUidth",
+      "label": "Treatment cell width",
+      "type": "text",
+      "group": "layout",
+      "placeholder": "1in",
+      "help": "Original workbook spelling retained for compatibility.",
+      "description": "Treatment cell width for reporting (i.e. 1in)"
+    }
+  ],
+  "row_fields": [
+    {
+      "key": "row_block",
+      "excel": "Row_Block",
+      "label": "Block",
+      "type": "int",
+      "width": 62,
+      "group": "structure",
+      "help": "Logical block number. Rows in a block report together.",
+      "description": "Summary block number identifier to  distinguish summary datasets (i.e. 1, 2, 3)"
+    },
+    {
+      "key": "row_text",
+      "excel": "Row_Text",
+      "label": "Row label",
+      "type": "text",
+      "width": 260,
+      "group": "structure",
+      "placeholder": "Number of Subjects with at Least One TEAE",
+      "description": "Summary text report label (i.e. Preferred Term, Across all Study Periods)"
+    },
+    {
+      "key": "row_var",
+      "excel": "Row_Var",
+      "label": "Variable",
+      "type": "text",
+      "width": 120,
+      "group": "analysis",
+      "placeholder": "aedecod",
+      "description": "Variable name for which macro will produce summary statistics (i.e. aval, aereln, cmdecode)"
+    },
+    {
+      "key": "row_fmt",
+      "excel": "Row_Fmt",
+      "label": "Format",
+      "type": "text",
+      "width": 96,
+      "group": "analysis",
+      "placeholder": "aetoxgr",
+      "description": "The format applied to the analysis variable (i.e. dvscatn, aerel)"
+    },
+    {
+      "key": "row_var_dsin",
+      "excel": "Row_Var_Dsin",
+      "label": "Dataset",
+      "type": "text",
+      "width": 92,
+      "group": "analysis",
+      "placeholder": "adae",
+      "datalist": [
+        "adsl",
+        "adae",
+        "adcm",
+        "admh",
+        "adlb",
+        "addv",
+        "adexsum"
+      ],
+      "help": "Input dataset for this row. Blank or 'target' counts from TARGET; any other value must be one of Tab_Datasets, and every variable the row uses must exist in that dataset.",
+      "sas_note": "Becomes INDSN= on this row's M_AVAL_COUNT / M_AVAL_SUM call (the filtered working dataset, with TRTN/TRT and the total column).",
+      "description": "Input analysis dataset used for summary (i.e. admh, adae)"
+    },
+    {
+      "key": "row_label_line",
+      "excel": "Row_Label_Line",
+      "label": "Label line",
+      "type": "select",
+      "choices": [
+        "",
+        "Y",
+        "N"
+      ],
+      "width": 86,
+      "group": "display",
+      "description": "Option to display label for summary statistics (i.e. Y, N)"
+    },
+    {
+      "key": "row_value_label",
+      "excel": "Row_Value_Label",
+      "label": "First-column source",
+      "type": "select",
+      "choices": [
+        "",
+        "VALUE",
+        "TEXT"
+      ],
+      "group": "display",
+      "help": "VALUE prints the coded variable value; TEXT prints Row_Text. Blank uses the documented inference.",
+      "sas_note": "Controls whether the first report column comes from Row_Var or Row_Text."
+    },
+    {
+      "key": "row_col_label",
+      "excel": "Row_Col_Label",
+      "label": "Summary column header",
+      "type": "text",
+      "group": "display",
+      "help": "Column header for this summary block when Tab_Stat_Layout=COLUMNS.",
+      "sas_note": "Used as the descriptive summary column label."
+    },
+    {
+      "key": "row_where",
+      "excel": "Row_Where",
+      "label": "Where clause",
+      "type": "code",
+      "width": 280,
+      "group": "analysis",
+      "placeholder": "trtemfl='Y'",
+      "description": "Where clause to subset input summary dataset (i.e. mhbodsys ne '', conmfl='Y' and cmatc4 ne '')"
+    },
+    {
+      "key": "row_pct",
+      "excel": "Row_PCT",
+      "label": "Percent",
+      "type": "select",
+      "choices": [
+        "",
+        "Y",
+        "N"
+      ],
+      "width": 82,
+      "group": "display",
+      "default": "Y",
+      "sas_note": "Blank becomes Y for count rows.",
+      "description": "Option to display percentages (Default=Y, i.e. Y, N)"
+    },
+    {
+      "key": "row_indent",
+      "excel": "Row_Indent",
+      "label": "Indent",
+      "type": "int",
+      "width": 72,
+      "group": "display",
+      "default": 0,
+      "sas_note": "Label lines with a format use an effective indent of 2.",
+      "description": "Option to add RTF indentation code specified by number of spaces for row label text (i.e. 1, 2, 3)"
+    },
+    {
+      "key": "row_stat",
+      "excel": "Row_Stat",
+      "label": "Status",
+      "type": "select",
+      "choices": [
+        "",
+        "Draft",
+        "Validating",
+        "Final"
+      ],
+      "width": 100,
+      "group": "structure",
+      "description": "TLF report status (i.e. Draft, Validating, Final)"
+    },
+    {
+      "key": "row_summary",
+      "excel": "Row_Summary",
+      "label": "Summary type",
+      "type": "select",
+      "choices": [
+        "count",
+        "summ"
+      ],
+      "width": 96,
+      "group": "analysis",
+      "required": true,
+      "description": "Type of summary performed (i.e. count, summ)"
+    },
+    {
+      "key": "row_decimal",
+      "excel": "Row_Decimal",
+      "label": "Decimals",
+      "type": "int",
+      "width": 82,
+      "group": "analysis",
+      "default": 0,
+      "sas_note": "Blank becomes 0 for summary rows.",
+      "description": "Significant Digits for the Decimal Precision Of Min/Max (i.e. 0, 1, 2 or 3)"
+    },
+    {
+      "key": "row_count_var",
+      "excel": "Row_Count_Var",
+      "label": "Count variable",
+      "type": "text",
+      "width": 110,
+      "group": "analysis",
+      "default": "usubjid",
+      "sas_note": "Blank becomes usubjid when Row_Var is populated.",
+      "description": "Variable name used to count summary (default=usubjid, i.e. usubjid, subject)"
+    },
+    {
+      "key": "row_bign_where",
+      "excel": "Row_BIGN_Where",
+      "label": "Denominator where",
+      "type": "code",
+      "width": 200,
+      "group": "analysis",
+      "placeholder": "saffl='Y'",
+      "sas_note": "Carried forward from the last non-blank value in the report.",
+      "description": "Subsetting condition used to impute the BIGN (i.e. saffl='Y')"
+    },
+    {
+      "key": "row_byvar",
+      "excel": "Row_Byvar",
+      "label": "By variables",
+      "type": "text",
+      "width": 170,
+      "group": "analysis",
+      "placeholder": "aebodsys aedecod",
+      "description": "Sort by variables (i.e. aebodsys aedecod)"
+    },
+    {
+      "key": "row_byfmt",
+      "excel": "Row_byFmt",
+      "label": "By format",
+      "type": "text",
+      "width": 96,
+      "group": "analysis",
+      "placeholder": "advcat",
+      "description": "Format applied to grouping variable  (i.e. PERFMT.)"
+    },
+    {
+      "key": "row_total_only",
+      "excel": "Row_Total_Only",
+      "label": "Total only",
+      "type": "select",
+      "choices": [
+        "",
+        "Y",
+        "N"
+      ],
+      "width": 88,
+      "group": "display",
+      "description": "Option to impute a total count variable (i.e. Y, No)"
+    },
+    {
+      "key": "row_pageno",
+      "excel": "Row_PageNo",
+      "label": "Page",
+      "type": "int",
+      "width": 66,
+      "group": "display",
+      "description": "Starting page number for report (i.e. 1, 2, 3)"
+    }
+  ],
+  "title_fields": [
+    {
+      "key": "title_type",
+      "excel": "Title_Type",
+      "label": "Type",
+      "type": "select",
+      "choices": [
+        "title",
+        "subtitle"
+      ],
+      "default": "title",
+      "width": 96,
+      "group": "display",
+      "help": "Titles print above subtitles, each in the order given here."
+    },
+    {
+      "key": "title_text",
+      "excel": "Title_Text",
+      "label": "Title text",
+      "type": "text",
+      "required": true,
+      "width": 320,
+      "group": "display",
+      "placeholder": "Summary of Subject Disposition"
+    },
+    {
+      "key": "title_align",
+      "excel": "Title_Align",
+      "label": "Alignment",
+      "type": "select",
+      "choices": [
+        "center",
+        "left",
+        "right"
+      ],
+      "default": "center",
+      "width": 96,
+      "group": "display"
+    }
+  ],
+  "footnote_fields": [
+    {
+      "key": "footnote_type",
+      "excel": "Footnote_Type",
+      "label": "Type",
+      "type": "select",
+      "choices": [
+        "footnote",
+        "source",
+        "abbreviation"
+      ],
+      "default": "footnote",
+      "width": 110,
+      "group": "display",
+      "help": "Labels the intent only; all three print as footnote lines."
+    },
+    {
+      "key": "footnote_text",
+      "excel": "Footnote_Text",
+      "label": "Footnote text",
+      "type": "text",
+      "required": true,
+      "width": 320,
+      "group": "display",
+      "placeholder": "Percentages are based on the number of subjects in the safety population."
+    }
+  ],
+  "row_default_columns": [
+    "row_block",
+    "row_text",
+    "row_var",
+    "row_fmt",
+    "row_var_dsin",
+    "row_summary",
+    "row_where",
+    "row_label_line",
+    "row_pct",
+    "row_indent",
+    "row_byvar",
+    "row_bign_where"
+  ]
+}

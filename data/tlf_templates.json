@@ -1,0 +1,79 @@
+{
+  "version": 2,
+  "templates": [
+    {
+      "id": "",
+      "label": "Generic (count / summary)",
+      "category": "generic",
+      "description": "Default shell. Rows are emitted in metadata order as M_AVAL_COUNT and M_AVAL_SUM calls with no hierarchical grouping. Covers simple count tables, disposition tables and mixed summary/count tables.",
+      "reference_program": "t_demog_001.sas, t_pop_001.sas",
+      "generator": "generic",
+      "supported": true,
+      "requires": [],
+      "expects_byvars": []
+    },
+    {
+      "id": "SOC_PT",
+      "label": "System organ class / preferred term",
+      "category": "hierarchical count",
+      "description": "Two-level count table: a grouping level (SOC, ATC class, body system) with a nested term level (preferred term, drug name). The last two count blocks are collapsed into one reporting block and the term rows are indented beneath their group.",
+      "reference_program": "t_ae_soc_pt_001.sas",
+      "generator": "soc_pt",
+      "supported": true,
+      "requires": [],
+      "expects_byvars": [
+        "aebodsys",
+        "aedecod",
+        "cmatc4",
+        "cmdecod",
+        "mhbodsys",
+        "mhdecod"
+      ]
+    },
+    {
+      "id": "PT_ONLY",
+      "label": "Preferred term only",
+      "category": "flat count",
+      "description": "Single-level count table of terms with no grouping level. Sorting is normally by descending frequency in the total column.",
+      "reference_program": "t_ae_pt_001.sas",
+      "generator": "pt_only",
+      "supported": true,
+      "requires": [],
+      "expects_byvars": [
+        "aedecod",
+        "cmdecod",
+        "mhdecod"
+      ]
+    },
+    {
+      "id": "AE_SOC_PT_MAXSEV",
+      "label": "AE SOC / PT by maximum severity or relationship",
+      "category": "hierarchical count",
+      "description": "Adverse-event table where the treatment axis is replaced by the severity, toxicity, relationship or outcome variable named in Tab_AE_MaxVar. Per-subject maximum flags are derived at subject, subject/SOC and subject/SOC/PT level before counting.",
+      "reference_program": "t_ae_soc_pt_sev_001.sas",
+      "generator": "ae_soc_pt_max",
+      "supported": true,
+      "requires": [
+        "tab_ae_maxvar"
+      ],
+      "expects_byvars": [
+        "aebodsys",
+        "aedecod"
+      ]
+    },
+    {
+      "id": "DESC_PARAM_VISIT",
+      "label": "Descriptive statistics by parameter and visit",
+      "category": "summary",
+      "description": "Descriptive-statistics table for lab, vitals or ECG data, grouped by parameter and visit through Tab_By_Var. Generation emits the metadata-driven skeleton; parameter/visit page handling still needs review against t_lab_dsum_001.sas.",
+      "reference_program": "t_lab_dsum_001.sas",
+      "generator": "desc_param_visit",
+      "supported": true,
+      "partial": true,
+      "requires": [
+        "tab_by_var"
+      ],
+      "expects_byvars": []
+    }
+  ]
+}

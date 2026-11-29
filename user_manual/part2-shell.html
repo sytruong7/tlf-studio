@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 2 · Orientation — the application shell — TLF Studio User Manual</title>
+<meta name="description" content="Part 2 of the TLF Studio user manual: Orientation — the application shell.">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <div class="toc-cols">
+    <div class="toc-h">Start here</div>
+    <a href="part1-start.html#getting-started">Getting started</a>
+    <a href="part1-start.html#anchor-index">Help-link anchor index</a>
+
+    <div class="toc-h">Orientation</div>
+    <a class="is-here" href="#top-bar">Top bar</a>
+    <a class="is-here" href="#run-programs">Run Programs</a>
+    <a class="is-here" href="#study-select">Study Name</a>
+    <a class="is-here" href="#tlfs">TLFs navigator</a>
+    <a class="is-here" href="#report-header">Report header</a>
+    <a class="is-here" href="#program-path">Program path</a>
+    <a class="is-here" href="#details">Details rail</a>
+
+    <div class="toc-h">Editor screens</div>
+    <a href="part3-screens.html#report">Report</a>
+    <a href="part3-screens.html#rows">Rows</a>
+    <a href="part3-screens.html#analysis">Analysis Spec</a>
+    <a href="part3-screens.html#adam-datasets">ADaM Datasets</a>
+    <a href="part3-screens.html#preview">Preview</a>
+    <a href="part3-screens.html#sas">Generated SAS</a>
+    <a href="part3-screens.html#history">History</a>
+
+    <div class="toc-h">Menus and dialogs</div>
+    <a href="part4-dialogs.html#file-menu">File actions menu</a>
+    <a href="part4-dialogs.html#settings">Settings</a>
+    <a href="part4-dialogs.html#confirm-dialogs">Confirmation dialogs</a>
+    <a href="part4-dialogs.html#save-dialog">Save a version</a>
+    <a href="part4-dialogs.html#import-review">Import review</a>
+    <a href="part4-dialogs.html#user-profile">User Profile</a>
+    <a href="part4-dialogs.html#ars-warnings">ARS mapping warnings</a>
+    <a href="part4-dialogs.html#about">About</a>
+
+    <div class="toc-h">Reference</div>
+    <a href="part5-reference.html#visual-language">Visual language</a>
+    <a href="part5-reference.html#keyboard">Keyboard and shortcuts</a>
+    <a href="part5-reference.html#troubleshooting">Troubleshooting</a>
+  </div>
+</nav>
+<main>
+<div class="part"><div class="part-num">Part 2</div><h2 class="part-t">Orientation — the application shell</h2></div>
+
+<div class="part"><div class="part-num">Part 2</div><h2 class="part-t">Orientation — the application shell</h2></div>
+
+<section id="top-bar">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Top bar</div>
+    <h3>Name the study, save it, and generate everything<span class="anchor-tag">#top-bar</span></h3>
+    <p class="lede">The top bar carries the two actions that apply to the whole study rather
+      than to one report, plus the save-state indicator that tells you where your edits
+      stand at any moment.</p>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Click the <b class="ui">TLF Studio</b> mark to open the About dialog.</li>
+      <li>Click <b class="ui">Protocol Number</b> to edit it in place. Press <kbd>Enter</kbd>
+        to commit or <kbd>Esc</kbd> to abandon the edit.</li>
+      <li>Read the save state — <span class="mono">SAVED</span>,
+        <span class="mono">UNSAVED</span> or <span class="mono">SAVING</span> — before you
+        walk away from the machine.</li>
+      <li>Click <b class="ui">Save</b> to open <b class="ui">Save Study Programs</b>. Confirm the study name and location to write the checked SAS programs. See <a class="link" href="part4-dialogs.html#save-programs-folder">Save programs to a folder</a>.</li>
+      <li>Press <kbd>Ctrl</kbd>+<kbd>S</kbd> or <kbd>Cmd</kbd>+<kbd>S</kbd> when you only
+        want to save the TLF Studio file and record a version.</li>
+      <li>Click <b class="ui">Generate SAS</b> to refresh <span class="mono">generated/</span>
+        for every report in the study.</li>
+      <li>Click <b class="ui">⋯</b> to open the file actions menu for import, export and the
+        bulk downloads.</li>
+    </ol>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot">
+        <img src="img/topbar.png" alt="The TLF Studio top bar. From left: the gradient app
+          mark and product name, a slash, the editable Protocol Number, a green SAVED badge.
+          At the right: a black Save button, a gradient Generate SAS button, and a three-dot
+          menu button.">
+        <span class="cal" style="left:5.5%;top:49%">1</span>
+        <span class="cal" style="left:15.4%;top:49%">2</span>
+        <span class="cal" style="left:23.5%;top:49%">3</span>
+        <span class="cal" style="left:85.7%;top:49%">4</span>
+        <span class="cal" style="left:91.9%;top:49%">5</span>
+        <span class="cal" style="left:97.5%;top:49%">6</span>
+      </div>
+      <figcaption>The top bar with the study named and all edits saved.</figcaption>
+    </figure>
+
+    <div class="note"><p><b>Generate SAS is the whole study; Generate this report is one
+      report.</b> The top-bar button regenerates every report. To regenerate only what you
+      are looking at, use <b class="ui">Generate this report</b> on the
+      <a class="link" href="part3-screens.html#sas">Generated SAS</a> screen.</p></div>
+  </div>
+</section>
+
+<section id="run-programs">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Run Programs</div>
+    <h3>Run the selected SAS programs<span class="anchor-tag">#run-programs</span></h3>
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Save programs to a study folder or enter a folder in the <a class="link" href="#program-path">program path</a>. <b class="ui">Run Programs</b> appears once the folder is known.</li>
+      <li>Tick the TLFs to run and click <b class="ui">Run Programs</b>. If a Windows UNC path requires a mapped drive, click <b class="ui">Browse</b> in the alert and choose the mapped folder.</li>
+      <li>Watch the button show the program name and percentage, and the TLF rows show a <b class="ui">Running...</b> spinner.</li>
+      <li>Review the error and warning counts from each SAS log. Programs that are missing or have multiple matching files are marked as missing or ambiguous.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="study-select">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Study Name</div>
+    <h3>Switch between registered studies<span class="anchor-tag">#study-select</span></h3>
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Save programs for each study through <a class="link" href="part4-dialogs.html#save-programs-folder">Save Study Programs</a>.</li>
+      <li>When at least two studies are registered, choose a study from <b class="ui">Study Name</b> in the top bar. TLF Studio updates the protocol and program folder, refreshes the navigator, and remembers your selection.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="tlfs">
+  <span id="tlf-navigator"></span>
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>TLFs</div>
+    <h3>Find one report among hundreds<span class="anchor-tag">#tlfs</span></h3>
+    <p class="lede">The left navigator lists every report in the study. It stays put while
+      you work, and its coloured dot tells you the validation state of each report without
+      opening it.</p>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Click <b class="ui">Select All</b> to tick every report in the study at once, for a
+        bulk download. Once every report is ticked it becomes <b class="ui">Deselect All</b>,
+        which clears them. It ignores the search box and <b class="ui">Show only</b>, so
+        reports hidden by a filter are ticked too.</li>
+      <li>Click <b class="ui">+ New</b> to add an empty report.</li>
+      <li>Type in <b class="ui">Search reports…</b> to filter by TLF number or program name.</li>
+      <li>Choose a <b class="ui">Group by</b> option to reorganise the list, or one of the
+        <b class="ui">Show only</b> options to restrict it to tables, listings or figures.</li>
+      <li>Click any report in the list to open it in the editor.</li>
+      <li>Read the counts at the foot of the rail for the study totals.</li>
+    </ol>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot shot-narrow">
+        <img src="img/rail.png" alt="The left TLFs navigator. Top row: a Select All link, the
+          heading TLFs, and a plus New button. Below: a search box, a Group by dropdown, then
+          a scrolling tree of reports each showing a status dot, a TLF number, a program name
+          and a row count. A footer strip shows tlfs, rows and issues totals.">
+        <span class="cal" style="left:15.5%;top:3%">1</span>
+        <span class="cal" style="left:82.5%;top:3%">2</span>
+        <span class="cal" style="left:8%;top:7.3%">3</span>
+        <span class="cal" style="left:8%;top:11.4%">4</span>
+        <span class="cal" style="left:8%;top:30%">5</span>
+        <span class="cal" style="left:8%;top:96.9%">6</span>
+      </div>
+      <figcaption>The navigator grouped by shell. Each row carries its own validation dot.</figcaption>
+    </figure>
+
+    <h4>Reading the status dot</h4>
+    <table>
+      <thead><tr><th style="width:130px">Dot</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sw" style="background:#639922"></span>Green</td>
+            <td>No errors and no warnings. Ready to generate.</td></tr>
+        <tr><td><span class="sw" style="background:#f5a623"></span>Amber</td>
+            <td>Warnings only. Generation will succeed; review the
+              <a class="link" href="#details">Validation</a> card before you trust the output.</td></tr>
+        <tr><td><span class="sw" style="background:#d64545"></span>Red</td>
+            <td>Errors. Fix them before generating.</td></tr>
+      </tbody>
+    </table>
+
+    <p>A report marked <b class="ui">Not applicable</b> shows an <b class="ui">N/A</b> badge. Hover over it to read the reason. These reports start unticked.</p>
+    <p>Drag the right edge of the navigator to resize it. When the edge has keyboard focus, use the arrow keys or press <kbd>Home</kbd> or <kbd>End</kbd> for the minimum or maximum width.</p>
+
+    <details>
+      <summary>Selecting reports for a bulk download</summary>
+      <div class="dbody">
+        <p>Reports are ticked by default except those marked <b class="ui">Not applicable</b>.
+          Tick at least one TLF for Download Programs, Download TOC, Export Metadata,
+          Download TLF Shells, QC Against Template from the menu, Save, or Run Programs.
+          If no reports are ticked, the action stops and prompts you to select a TLF.
+          <b class="ui">Select All</b> selects across the study, including reports outside the current filter.</p>
+        <p>Ticking or unticking a report also opens it in the middle panel. Toggling the
+          report already open preserves its Rows grid selection.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="report-header">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Report header</div>
+    <h3>Confirm you are editing the right report<span class="anchor-tag">#report-header</span></h3>
+    <p class="lede">The header sits above the tabs and never changes as you move between
+      them, so it is the one place that always answers "which report is this, and is it
+      ready?"</p>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li><span id="program-path"></span>Read or edit the program path above the TLF number. Enter a folder and press <kbd>Enter</kbd> to filter the navigator to programs found there and set the Run Programs folder. Press <kbd>Esc</kbd> to restore the previous path. The field is read-only in standalone mode.</li>
+      <li>Read the <b class="ui">TLF number</b>, shown large in monospace.</li>
+      <li>Scan the chips for the program name, input datasets, row count, readiness, and analysis status. The analysis pill reads <b class="ui">analytically complete</b> or shows how many analysis specs are required.</li>
+      <li>Click <b class="ui">Duplicate</b> to copy this report as a starting point for a
+        similar one.</li>
+      <li>Click <b class="ui">Delete</b> to remove it. You are asked to confirm.</li>
+    </ol>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot">
+        <img src="img/workhead.png" alt="The report header. A small eyebrow reads Attributes
+          and Metadata, below it the TLF number Table 9.10.02.17 in large monospace, and
+          below that a row of chips: t_ae_soc_001.sas, ADSL and ADAE, 4 rows, a green READY
+          badge and an amber 2 ANALYSIS SPECS REQUIRED badge. At the right are Duplicate and
+          Delete buttons.">
+        <span class="cal" style="left:5%;top:20.6%">1</span>
+        <span class="cal" style="left:5%;top:47.2%">2</span>
+        <span class="cal" style="left:5%;top:80.6%">3</span>
+        <span class="cal" style="left:86.9%;top:22.4%">4</span>
+        <span class="cal" style="left:94.6%;top:22.4%">5</span>
+      </div>
+      <figcaption>Chips summarise the report without leaving the tab you are on.</figcaption>
+    </figure>
+
+    <div class="stop"><p><b>Delete is not undone by Cancel elsewhere.</b> It removes the
+      report from the working file immediately. It is recoverable only through
+      <a class="link" href="part3-screens.html#history">History</a>, and only if you had saved a version
+      beforehand. Save before any bulk tidy-up.</p></div>
+  </div>
+</section>
+
+<section id="details">
+  <span id="details-rail"></span>
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Details</div>
+    <h3>Watch validation while you type<span class="anchor-tag">#details</span></h3>
+    <p class="lede">The right rail is a live read-out of the open report. It updates as you
+      edit, so you find out a value is wrong while you still remember why you typed it.</p>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Read <b class="ui">Summary</b> for the resolved values the generator will actually
+        use — program, shell, datasets, row counts, denominators, page size and column
+        widths.</li>
+      <li>Read <b class="ui">Validation</b> for the errors and warnings on this report. An
+        empty list and a <span class="mono">clean</span> badge mean it is ready.</li>
+      <li>Read <b class="ui">Versions</b> for the most recent saves.</li>
+      <li>Click <b class="ui">Open history</b> to jump to the full
+        <a class="link" href="part3-screens.html#history">History</a> screen.</li>
+    </ol>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot shot-narrow">
+        <img src="img/ctxrail.png" alt="The right Details rail, three stacked cards. Summary
+          shows program, shell, datasets, rows, denominators, page size and column settings
+          with a green ready to generate badge. Validation shows a clean badge and the text
+          No problems found. Versions shows a zero badge and an Open history button.">
+        <span class="cal" style="left:9%;top:5%">1</span>
+        <span class="cal" style="left:9%;top:44%">2</span>
+        <span class="cal" style="left:9%;top:55%">3</span>
+        <span class="cal" style="left:26.7%;top:61.9%">4</span>
+      </div>
+      <figcaption>The rail on a report with no outstanding problems.</figcaption>
+    </figure>
+
+    <details>
+      <summary>The Row inspector replaces Summary on the Rows screen</summary>
+      <div class="dbody">
+        <p>When you click a row on the <a class="link" href="part3-screens.html#rows">Rows</a> screen, a
+          <b class="ui">Row inspector</b> card appears at the top of this rail with every
+          field for that row, including the ones hidden from the grid. It is the fastest way
+          to edit a row that has many populated attributes.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+
+<nav class="partnav" aria-label="Manual parts">
+  <a class="partnav-prev" href="part1-start.html">‹ Part 1 · Start here</a>
+  <a class="partnav-next" href="part3-screens.html">Part 3 · The six editor screens ›</a>
+</nav>
+<footer>
+  <span>TLF Studio User Manual · Beta v1.0 · Build 2026.09.02</span>
+  <span>© 2026 Sy Truong and Meta-Xceed, Inc.</span>
+</footer>
+</main>
+</div>
+</body>
+</html>

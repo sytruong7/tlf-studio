@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use TLF Studio, please cite it as below."
+title: "TLF Studio: a metadata editor and deterministic SAS generator for clinical-trial TLF shells"
+type: software
+authors:
+  - family-names: Truong
+    given-names: Sy
+  - name: "Meta-Xceed, Inc."
+license: Apache-2.0
+version: "1.0.0-beta"
+date-released: "2026-09-26"
+repository-code: "https://github.com/<owner>/tlf-studio"
+keywords:
+  - clinical trials
+  - statistical programming
+  - SAS
+  - CDISC
+  - TLF
+  - metadata

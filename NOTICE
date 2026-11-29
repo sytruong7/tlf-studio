@@ -1,0 +1,24 @@
+TLF Studio
+Copyright (c) 2026 Sy Truong and Meta-Xceed, Inc.
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes SAS macros (macros/) and SAS template programs and
+workbooks (templates/) that were contributed by several statistical
+programmers over time. They are distributed here under the Apache License,
+Version 2.0 with the permission of their respective copyright holders.
+Client- and study-specific details (paths, product and study codes, sponsor
+names, individual names) were removed before publication; see
+docs/decisions/0001-content-scope.md.
+
+This product bundles third-party software:
+
+  * fflate (js/vendor/fflate.min.js) - MIT License, see js/vendor/fflate.LICENSE
+
+and relies at run time on openpyxl and python-docx (MIT License). The full
+list, with license texts or links, is in THIRD_PARTY_NOTICES.md.
+
+SAS is a registered trademark of SAS Institute Inc. CDISC is a trademark of
+the Clinical Data Interchange Standards Consortium. Microsoft, Excel and Word
+are trademarks of Microsoft Corporation. TLF Studio is not affiliated with or
+endorsed by any of these organizations.

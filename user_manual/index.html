@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLF Studio — User Manual</title>
+<meta name="description" content="Task-based user manual for TLF Studio, with per-screen anchors for in-application help links.">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="manual.css">
+<script>
+/* Section anchors moved into part files when the manual was split. Any link
+   that still names this page with a section anchor is forwarded to the file
+   that now owns that section, so every anchor ever published keeps resolving.
+   replace() rather than assign() so the reader's Back button is not trapped. */
+(function () {
+  var MAP = {"about":"part4-dialogs.html","adam-datasets":"part3-screens.html","analysis":"part3-screens.html","analysis-spec":"part3-screens.html","anchor-index":"part1-start.html","ars-warnings":"part4-dialogs.html","confirm-dialogs":"part4-dialogs.html","details":"part2-shell.html","details-rail":"part2-shell.html","editor-tabs":"part3-screens.html","file-menu":"part4-dialogs.html","generated-sas":"part3-screens.html","getting-started":"part1-start.html","history":"part3-screens.html","import-export":"part3-screens.html","import-review":"part4-dialogs.html","keyboard":"part5-reference.html","preview":"part3-screens.html","program-path":"part2-shell.html","report":"part3-screens.html","report-header":"part2-shell.html","rows":"part3-screens.html","run-programs":"part2-shell.html","sas":"part3-screens.html","save-dialog":"part4-dialogs.html","save-programs-folder":"part4-dialogs.html","save-programs-results":"part4-dialogs.html","settings":"part4-dialogs.html","study-select":"part2-shell.html","tlf-navigator":"part2-shell.html","tlf-studio-json-file":"part3-screens.html","tlfs":"part2-shell.html","top-bar":"part2-shell.html","troubleshooting":"part5-reference.html","user-profile":"part4-dialogs.html","version-history":"part3-screens.html","visual-language":"part5-reference.html"};
+  function route() {
+    var id = decodeURIComponent(location.hash.replace(/^#/, ''));
+    if (!id || document.getElementById(id)) return;
+    var target = MAP[id];
+    if (target) location.replace(target + '#' + id);
+  }
+  route();
+  window.addEventListener('hashchange', route);
+})();
+</script>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <div class="toc-cols">
+    <div class="toc-h">Start here</div>
+    <a href="part1-start.html#getting-started">Getting started</a>
+    <a href="part1-start.html#anchor-index">Help-link anchor index</a>
+
+    <div class="toc-h">Orientation</div>
+    <a href="part2-shell.html#top-bar">Top bar</a>
+    <a href="part2-shell.html#run-programs">Run Programs</a>
+    <a href="part2-shell.html#study-select">Study Name</a>
+    <a href="part2-shell.html#tlfs">TLFs navigator</a>
+    <a href="part2-shell.html#report-header">Report header</a>
+    <a href="part2-shell.html#program-path">Program path</a>
+    <a href="part2-shell.html#details">Details rail</a>
+
+    <div class="toc-h">Editor screens</div>
+    <a href="part3-screens.html#report">Report</a>
+    <a href="part3-screens.html#rows">Rows</a>
+    <a href="part3-screens.html#analysis">Analysis Spec</a>
+    <a href="part3-screens.html#adam-datasets">ADaM Datasets</a>
+    <a href="part3-screens.html#preview">Preview</a>
+    <a href="part3-screens.html#sas">Generated SAS</a>
+    <a href="part3-screens.html#history">History</a>
+
+    <div class="toc-h">Menus and dialogs</div>
+    <a href="part4-dialogs.html#file-menu">File actions menu</a>
+    <a href="part4-dialogs.html#settings">Settings</a>
+    <a href="part4-dialogs.html#confirm-dialogs">Confirmation dialogs</a>
+    <a href="part4-dialogs.html#save-dialog">Save a version</a>
+    <a href="part4-dialogs.html#import-review">Import review</a>
+    <a href="part4-dialogs.html#user-profile">User Profile</a>
+    <a href="part4-dialogs.html#ars-warnings">ARS mapping warnings</a>
+    <a href="part4-dialogs.html#about">About</a>
+
+    <div class="toc-h">Reference</div>
+    <a href="part5-reference.html#visual-language">Visual language</a>
+    <a href="part5-reference.html#keyboard">Keyboard and shortcuts</a>
+    <a href="part5-reference.html#troubleshooting">Troubleshooting</a>
+  </div>
+</nav>
+<main>
+
+
+<!-- ============================== masthead ============================== -->
+<header class="mast">
+  <div class="mast-brand">
+    <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+      <defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ff7a59"/><stop offset="48%" stop-color="#ff4d8d"/>
+        <stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+      <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="url(#mk)"/>
+      <g fill="#fff">
+        <rect x="9" y="10" width="18" height="3.4" rx="1.2"/>
+        <rect x="9" y="16.4" width="8" height="2.6" rx="1.1" opacity=".95"/>
+        <rect x="19.4" y="16.4" width="7.6" height="2.6" rx="1.1" opacity=".7"/>
+        <rect x="9" y="21.4" width="8" height="2.6" rx="1.1" opacity=".95"/>
+        <rect x="19.4" y="21.4" width="7.6" height="2.6" rx="1.1" opacity=".7"/>
+      </g>
+    </svg>
+    <span>TLF Studio</span>
+  </div>
+  <h1>User Manual</h1>
+  <p class="mast-sub">Author table, listing and figure metadata, check the shell before you
+    write a line of code, and generate the SAS that produces it — with every save recorded
+    as a version you can compare and restore.</p>
+  <div class="mast-meta">
+    <span class="pill pill-grad">Beta v1.0</span>
+    <span class="pill pill-soft">Build 2026.09.02</span>
+    <span class="pill pill-soft">Meta-Xceed, Inc.</span>
+  </div>
+</header>
+
+<!-- ============================ how to read ============================ -->
+<section id="how-to-read">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>How this manual is built</div>
+    <h3>Three tiers, so you can stop reading as soon as you know enough</h3>
+    <p class="lede">Every task below is laid out the same way. Skim the diagram if you only
+      need to know where you are. Read the steps if you need to do the task. Check the
+      screenshot if you cannot find a control.</p>
+    <table>
+      <thead><tr><th style="width:78px">Tier</th><th style="width:150px">What it is</th><th>Use it when</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tier tier-1">Orient</span></td><td>Workflow diagram</td>
+            <td>You want the shape of the process and where the decision points are, before any clicking.</td></tr>
+        <tr><td><span class="tier tier-2">Execute</span></td><td>Numbered steps</td>
+            <td>You are doing the task now. Exact screen labels appear in <b class="ui">underlined bold</b>.</td></tr>
+        <tr><td><span class="tier tier-3">Validate</span></td><td>Annotated screenshot</td>
+            <td>You cannot find a control, or you want to confirm the screen looks right.
+                Badges ① ② ③ match the step numbers above them.</td></tr>
+      </tbody>
+    </table>
+    <p>Edge cases, warnings and background sit inside collapsed <b class="ui">▸</b> sections so
+      the main path stays short. Open them only when the main path does not fit your situation.</p>
+  </div>
+</section>
+
+
+<section id="parts">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>The manual</div>
+    <h3>Five parts</h3>
+    <p class="lede">Each part is its own file, so a help link
+      opens only the pages it needs.</p>
+    <div class="partlist">
+    <a href="part1-start.html"><b>Part 1</b>Start here</a>
+    <a href="part2-shell.html"><b>Part 2</b>Orientation — the application shell</a>
+    <a href="part3-screens.html"><b>Part 3</b>The six editor screens</a>
+    <a href="part4-dialogs.html"><b>Part 4</b>Menus and dialogs</a>
+    <a href="part5-reference.html"><b>Part 5</b>Reference</a>
+    </div>
+  </div>
+</section>
+<footer>
+  <span>TLF Studio User Manual · Beta v1.0 · Build 2026.09.02</span>
+  <span>© 2026 Sy Truong and Meta-Xceed, Inc.</span>
+</footer>
+</main>
+</div>
+</body>
+</html>

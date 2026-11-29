@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 3 · The six editor screens — TLF Studio User Manual</title>
+<meta name="description" content="Part 3 of the TLF Studio user manual: The six editor screens.">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <div class="toc-cols">
+    <div class="toc-h">Start here</div>
+    <a href="part1-start.html#getting-started">Getting started</a>
+    <a href="part1-start.html#anchor-index">Help-link anchor index</a>
+
+    <div class="toc-h">Orientation</div>
+    <a href="part2-shell.html#top-bar">Top bar</a>
+    <a href="part2-shell.html#run-programs">Run Programs</a>
+    <a href="part2-shell.html#study-select">Study Name</a>
+    <a href="part2-shell.html#tlfs">TLFs navigator</a>
+    <a href="part2-shell.html#report-header">Report header</a>
+    <a href="part2-shell.html#program-path">Program path</a>
+    <a href="part2-shell.html#details">Details rail</a>
+
+    <div class="toc-h">Editor screens</div>
+    <a class="is-here" href="#report">Report</a>
+    <a class="is-here" href="#rows">Rows</a>
+    <a class="is-here" href="#analysis">Analysis Spec</a>
+    <a class="is-here" href="#adam-datasets">ADaM Datasets</a>
+    <a class="is-here" href="#preview">Preview</a>
+    <a class="is-here" href="#sas">Generated SAS</a>
+    <a class="is-here" href="#history">History</a>
+
+    <div class="toc-h">Menus and dialogs</div>
+    <a href="part4-dialogs.html#file-menu">File actions menu</a>
+    <a href="part4-dialogs.html#settings">Settings</a>
+    <a href="part4-dialogs.html#confirm-dialogs">Confirmation dialogs</a>
+    <a href="part4-dialogs.html#save-dialog">Save a version</a>
+    <a href="part4-dialogs.html#import-review">Import review</a>
+    <a href="part4-dialogs.html#user-profile">User Profile</a>
+    <a href="part4-dialogs.html#ars-warnings">ARS mapping warnings</a>
+    <a href="part4-dialogs.html#about">About</a>
+
+    <div class="toc-h">Reference</div>
+    <a href="part5-reference.html#visual-language">Visual language</a>
+    <a href="part5-reference.html#keyboard">Keyboard and shortcuts</a>
+    <a href="part5-reference.html#troubleshooting">Troubleshooting</a>
+  </div>
+</nav>
+<main>
+<div class="part"><div class="part-num">Part 3</div><h2 class="part-t">The six editor screens</h2></div>
+
+<div class="part"><div class="part-num">Part 3</div><h2 class="part-t">The six editor screens</h2></div>
+
+<section id="editor-tabs">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Editor tabs</div>
+    <h3>The order of the tabs is the order of the work</h3>
+    <p class="lede">The six tabs run left to right in the sequence you would naturally work
+      through a report: describe it, build its body, confirm the analysis is expressible,
+      look at the shell, read the code, then save it.</p>
+
+    <span class="tier tier-1">Tier 1 — Orient</span>
+    <figure>
+      <div class="diagram">
+        <svg viewBox="0 0 860 250" role="img" aria-labelledby="d2t d2d">
+          <title id="d2t">Editing one TLF, tab by tab</title>
+          <desc id="d2d">Report defines identity, titles, data and layout. Rows define the
+            body. Analysis Spec reports whether the analysis is language-independent.
+            Preview renders the shell. Generated SAS produces the program. If the preview or
+            the code is wrong you return to Report or Rows; if it is right you save a
+            version.</desc>
+          <defs>
+            <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6"
+                    markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#6f655c"/></marker>
+            <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ff7a59"/><stop offset="50%" stop-color="#ff4d8d"/>
+              <stop offset="100%" stop-color="#8b5cf6"/></linearGradient>
+          </defs>
+          <g font-family="'IBM Plex Sans',sans-serif" font-size="12.5">
+            <rect x="6" y="34" width="128" height="56" rx="11" fill="#f2edfe" stroke="#8b5cf6"/>
+            <text x="70" y="56" text-anchor="middle" font-weight="600" fill="#1c1815">Report</text>
+            <text x="70" y="72" text-anchor="middle" font-size="10.5" fill="#6f655c">identity, titles,</text>
+            <text x="70" y="84" text-anchor="middle" font-size="10.5" fill="#6f655c">data, layout</text>
+
+            <rect x="160" y="34" width="128" height="56" rx="11" fill="#f2edfe" stroke="#8b5cf6"/>
+            <text x="224" y="56" text-anchor="middle" font-weight="600" fill="#1c1815">Rows</text>
+            <text x="224" y="72" text-anchor="middle" font-size="10.5" fill="#6f655c">the body of</text>
+            <text x="224" y="84" text-anchor="middle" font-size="10.5" fill="#6f655c">the table</text>
+
+            <rect x="314" y="34" width="128" height="56" rx="11" fill="#fff" stroke="rgba(28,24,21,.16)"/>
+            <text x="378" y="56" text-anchor="middle" font-weight="600" fill="#1c1815">Analysis Spec</text>
+            <text x="378" y="72" text-anchor="middle" font-size="10.5" fill="#6f655c">read only —</text>
+            <text x="378" y="84" text-anchor="middle" font-size="10.5" fill="#6f655c">what is missing</text>
+
+            <rect x="468" y="34" width="128" height="56" rx="11" fill="#fff" stroke="rgba(28,24,21,.16)"/>
+            <text x="532" y="56" text-anchor="middle" font-weight="600" fill="#1c1815">Preview</text>
+            <text x="532" y="72" text-anchor="middle" font-size="10.5" fill="#6f655c">approximate</text>
+            <text x="532" y="84" text-anchor="middle" font-size="10.5" fill="#6f655c">shell</text>
+
+            <rect x="622" y="34" width="128" height="56" rx="11" fill="#fff" stroke="rgba(28,24,21,.16)"/>
+            <text x="686" y="56" text-anchor="middle" font-weight="600" fill="#1c1815">Generated SAS</text>
+            <text x="686" y="72" text-anchor="middle" font-size="10.5" fill="#6f655c">the program</text>
+            <text x="686" y="84" text-anchor="middle" font-size="10.5" fill="#6f655c">itself</text>
+
+            <path d="M686 132 l52 26 -52 26 -52 -26 z" fill="#fdf3e0" stroke="#f5a623"/>
+            <text x="686" y="162" text-anchor="middle" font-size="11" fill="#1c1815">Correct?</text>
+
+            <rect x="782" y="34" width="72" height="56" rx="11" fill="url(#g2)"/>
+            <text x="818" y="60" text-anchor="middle" font-weight="600" fill="#fff">Save</text>
+            <text x="818" y="76" text-anchor="middle" font-size="10.5" fill="#fff" opacity=".92">version</text>
+
+            <g stroke="#6f655c" stroke-width="1.4" fill="none" marker-end="url(#ar2)">
+              <path d="M134 62 H154"/><path d="M288 62 H308"/><path d="M442 62 H462"/>
+              <path d="M596 62 H616"/>
+              <path d="M686 94 V126"/>
+              <path d="M738 158 H798 V96"/>
+              <path d="M634 158 H70 V96"/>
+            </g>
+            <text x="768" y="150" font-size="10.5" fill="#639922" font-weight="600">yes</text>
+            <text x="600" y="150" font-size="10.5" fill="#d64545" font-weight="600">no</text>
+            <text x="352" y="196" text-anchor="middle" font-size="10.5" fill="#6f655c"
+                  font-style="italic">back to Report or Rows and edit the metadata — never the generated file</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>The loop closes back on the metadata, not on the code. Generated programs
+        are rebuilt from metadata every time, so hand-edits to them are lost.</figcaption>
+    </figure>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot">
+        <img src="img/tabs.png" alt="The segmented tab control with six tabs in order:
+          Report, Rows, Analysis Spec, Preview, Generated SAS, History. History is currently
+          selected and shown as a raised white pill.">
+        <span class="cal" style="left:7.7%;top:50%">1</span>
+        <span class="cal" style="left:21.6%;top:50%">2</span>
+        <span class="cal" style="left:38.3%;top:50%">3</span>
+        <span class="cal" style="left:56.2%;top:50%">4</span>
+        <span class="cal" style="left:74%;top:50%">5</span>
+        <span class="cal" style="left:91.9%;top:50%">6</span>
+      </div>
+      <figcaption>The selected tab is the raised white pill. Each badge links to its section
+        below.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="report">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Report</div>
+    <h3>Describe what the report is and where its data comes from<span class="anchor-tag">#report</span></h3>
+    <p class="lede">Everything except the body of the table is set here: the titles that
+      print above it, the identifiers that name the program, the datasets and population
+      filters that feed it, and the layout that decides how it paginates.</p>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Open <b class="ui">Titles</b> and enter the lines that print above the table. Use
+        the <b class="ui">↑</b> and <b class="ui">↓</b> buttons to order them and
+        <b class="ui">+ Title</b> to add another. Choose <b class="ui">center</b> or
+        <b class="ui">left</b> per line.</li>
+      <li>Open <b class="ui">Identification</b> and set the <b class="ui">TLF number</b>,
+        the <b class="ui">Program name</b> and, if the report follows a standard shape, a
+        <b class="ui">Shell template</b>. Set <b class="ui">Study status</b> to <b class="ui">Active</b> or <b class="ui">Not applicable</b>. Enter the <b class="ui">Reason not applicable</b> when the report does not apply.</li>
+      <li>Open <b class="ui">Data and population</b> and enter the
+        <b class="ui">Input datasets</b>, one per line with the merge driver first, then the
+        <b class="ui">Population filters</b> that define the analysis set.</li>
+      <li>Review the seven field groups: Identification, Data and population, Treatment columns, Layout and reporting, Structure, Analysis, and Display. Then check the <a class="link" href="part2-shell.html#details">Validation</a> card.</li>
+      <li>Click <b class="ui">Download RTF</b> above the fields when it appears after Run Programs has produced an RTF for this report.</li>
+    </ol>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot">
+        <img src="img/tab-report.png" alt="The Report screen, three collapsible field groups.
+          Titles holds two ordered title lines each with a type dropdown, a text box, an
+          alignment dropdown and reorder and remove buttons. Identification holds TLF number,
+          Program name, Study status, Reason not applicable, Shell template and Program
+          description; the Program name help notes that it is matched against
+          %m_get_pgmname. Data and population begins at the bottom with the Input datasets
+          box.">
+        <span class="cal" style="left:4%;top:5.2%">1</span>
+        <span class="cal" style="left:4%;top:38.5%">2</span>
+        <span class="cal" style="left:4%;top:87.6%">3</span>
+      </div>
+      <figcaption>Field groups collapse independently, and the count at the right of each
+        header shows how many of its fields are populated.</figcaption>
+    </figure>
+
+    <h4>How to read the field labels</h4>
+    <table>
+      <thead><tr><th style="width:150px">Marker</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><span style="color:#ff4d8d;font-weight:700">*</span> after a label</td>
+            <td>Required. Leaving it empty produces a validation error and blocks generation.</td></tr>
+        <tr><td><span class="mono" style="font-size:12px">Tab_Number</span></td>
+            <td>The original Excel column name, shown in grey monospace beside each label so
+              the mapping between this editor and the workbook is never in doubt.</td></tr>
+        <tr><td><span class="mono">2/3</span> in a group header</td>
+            <td>Two of the three fields in that group are populated.</td></tr>
+      </tbody>
+    </table>
+
+    <details>
+      <summary>Titles and footnotes, and where the study TOC fits</summary>
+      <div class="dbody">
+        <p>Titles and footnotes are optional ordered lists on the report. They are edited
+          here, rendered on <a class="link" href="#preview">Preview</a>, and carried on their
+          own worksheets in the Excel export. In generated SAS, printed titles come from
+          the study TOC through <code>%M_TF</code>, including the table number and population
+          line, so correct the TOC when the printed title is wrong. TLF Studio does not
+          write literal <code>TITLE</code> statements after <code>%M_TF</code>; report footnotes
+          may still be written below the standard macro footnote block.</p>
+        <p><a class="link" href="part4-dialogs.html#save-programs-folder">Save Programs</a> syncs the study
+          <code>TLF_TOC.xlsx</code> for the programs it saves. To refresh a separate
+          workbook, choose <b class="ui">Refresh existing TOC…</b>
+          or run <code>python tlf_studio.py toc --refresh master.xlsx --out refreshed.xlsx</code>.
+          Replace the SAS master with the refreshed copy, keeping its original filename and a backup.
+          Refresh preserves the master's rows and other columns. <b class="ui">Download TOC (all TLFs)</b>
+          builds a new workbook for every TLF; <b class="ui">Download TOC</b> exports checked TLFs and rows.
+          Use <code>python tlf_studio.py toc-check master.xlsx</code> to find stale or repeated lines.
+          Programs print each TOC title line once and write a <code>[TLF Studio]</code> log warning when the TOC row repeats or differs from TLF Studio; refresh the server TOC when you see it.
+          Reload an editor tab after changing metadata with a command.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Why row order is stored rather than inferred</summary>
+      <div class="dbody">
+        <p>Row order is meaningful: it becomes <code>BLOCK_NUM</code>, which is passed
+          as the <code>BLOCK=</code> parameter of <code>%M_AVAL_COUNT</code> /
+          <code>%M_AVAL_SUM</code> and stored in the output variable
+          <code>JM_BLOCK</code>, which decides reporting order in the output. TLF Studio
+          stores <code>order</code> explicitly rather than inferring it from array position,
+          so an edit somewhere else cannot silently renumber a table.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="rows">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Rows</div>
+    <h3>Build the body of the table, row by row<span class="anchor-tag">#rows</span></h3>
+    <p class="lede">Each row in this grid becomes one row block in the finished output. The
+      grid shows the columns you need most; the Row inspector on the right shows all of them.</p>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Click <b class="ui">+ Row</b> to append an empty row.</li>
+      <li>Click <b class="ui">Duplicate</b> to copy the selected row, which is usually faster
+        than starting from empty.</li>
+      <li>Use <b class="ui">↑</b> and <b class="ui">↓</b> to move the selected row, or drag
+        the handle at the left of the row.</li>
+      <li>Click <b class="ui">Delete</b> to remove the selected row.</li>
+      <li>Type in <b class="ui">Filter rows…</b> to narrow a long grid.</li>
+      <li>Tick <b class="ui">All columns</b> to reveal every column rather than the common
+        subset.</li>
+      <li>Click a cell to edit it in place; click the row to open it in the
+        <b class="ui">Row inspector</b>.</li>
+    </ol>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot">
+        <img src="img/tab-rows.png" alt="The Rows screen. A toolbar holds plus Row,
+          Duplicate, up and down arrows and a red Delete button on the left, and a Filter
+          rows box and an All columns checkbox on the right. Below is a grid with columns for
+          drag handle, number, a select checkbox, Block, Row label, Variable, Format,
+          Dataset, Label line and Where. Four rows are shown, the first highlighted violet.">
+        <span class="cal" style="left:4.1%;top:8.7%">1</span>
+        <span class="cal" style="left:11.8%;top:8.7%">2</span>
+        <span class="cal" style="left:17.9%;top:8.7%">3</span>
+        <span class="cal" style="left:26.6%;top:8.7%">4</span>
+        <span class="cal" style="left:79.1%;top:8.7%">5</span>
+        <span class="cal" style="left:88.9%;top:8.7%">6</span>
+        <span class="cal" style="left:4%;top:58.3%">7</span>
+      </div>
+      <figcaption>The selected row is tinted violet and its focused cell carries a violet
+        ring. The grid scrolls horizontally when <b class="ui">All columns</b> is on.</figcaption>
+    </figure>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot shot-narrow">
+        <img src="img/inspector.png" alt="The Row inspector card in the right rail, showing
+          grouped fields for the selected row with their Excel column names beside each
+          label.">
+      </div>
+      <figcaption>The Row inspector carries every field for the selected row, including the
+        ones the grid hides.</figcaption>
+    </figure>
+
+    <p>A label line prints <code>Row_Text</code> as a heading; the values of <code>Row_Var</code> sit two spaces in under it, and <code>Row_Indent = N</code> moves the heading to N and the values to N + 2.</p>
+
+    <div class="note"><p><b>Block number is not the same as row order.</b> Two rows can share
+      a block number when they belong to the same reporting block. The <span class="mono">#</span>
+      column is position; <span class="mono">BLOCK</span> is the block the row belongs to.</p></div>
+
+    <details>
+      <summary>Moving through the grid from the keyboard</summary>
+      <div class="dbody">
+        <p><kbd>Enter</kbd> and <kbd>Ctrl</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> move between
+          rows without leaving the keyboard. The hint line beneath the grid repeats this,
+          so you do not have to come back here for it.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="analysis">
+  <span id="analysis-spec"></span>
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Analysis Spec</div>
+    <h3>Check whether the analysis is expressible without SAS<span class="anchor-tag">#analysis</span></h3>
+    <p class="lede">The specification shown here is read-only. It restates the open report as an
+      engine-neutral analysis specification and tells you what is still missing before that
+      specification could be proven language-independent.</p>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Read the banner at the top: <b class="ui">Language Independent: Complete</b> or
+        <b class="ui">Incomplete</b>, with the count of outstanding findings.</li>
+      <li>Work through <b class="ui">Review Findings</b>. Each names the specific thing that
+        cannot yet be resolved without a human decision.</li>
+      <li>Check <b class="ui">Inputs</b>, <b class="ui">Population</b>,
+        <b class="ui">Treatment</b> and the sections below them against your SAP.</li>
+      <li>Fix anything wrong on the <a class="link" href="#report">Report</a> or
+        <a class="link" href="#rows">Rows</a> screen, then return here to review the updated specification.</li>
+    </ol>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot">
+        <img src="img/tab-analysis.png" alt="The Analysis Spec screen. A banner reads
+          Language Independent: Incomplete, 2 metadata-review findings, with an amber NOT
+          CROSS-LANGUAGE VALIDATED badge. Below are stacked read-only sections: Review
+          Findings with two items about treatment labels and input variable inventories,
+          Inputs listing ADSL and ADAE, Population showing the subject variable and filter,
+          and Treatment showing the treatment variables and levels.">
+        <span class="cal" style="left:4%;top:3.5%">1</span>
+        <span class="cal" style="left:4%;top:14%">2</span>
+        <span class="cal" style="left:4%;top:42%">3</span>
+      </div>
+      <figcaption>An incomplete specification. The amber badge is a statement about
+        cross-language proof, not an error in the report.</figcaption>
+    </figure>
+
+    <div class="warn"><p><b>Incomplete does not block generation.</b> A report can be
+      <span class="mono">READY</span> and still show findings here. The badge means TLF
+      Studio cannot yet prove the analysis would produce identical results in another
+      engine — not that the SAS it generates is wrong.</p></div>
+  </div>
+</section>
+
+<section id="adam-datasets">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>ADaM Datasets</div>
+    <h3>Update the analysis specification from ADaM files<span class="anchor-tag">#adam-datasets</span></h3>
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>From <b class="ui">Analysis Spec</b>, click <b class="ui">ADaM Datasets</b>. Reading SAS datasets requires <code>pyreadstat</code>. The Python launcher checks for the package when it starts.</li>
+      <li>Enter the <b class="ui">Dataset folder</b> and press <kbd>Enter</kbd>, or click <b class="ui">…</b> to browse.</li>
+      <li>Select the <code>.sas7bdat</code> files. Use Ctrl or Cmd to toggle, Shift for a range, or Ctrl+A, Cmd+A, or <b class="ui">Select All</b> for every file.</li>
+      <li>Click <b class="ui">Import</b>. Review the change list for analysis specs and population filters. The updates remain unsaved until you save.</li>
+      <li>Click <b class="ui">Excel Export</b> to download <code>adam_import_&lt;stamp&gt;.xlsx</code>.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="preview">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Preview</div>
+    <h3>See the shell before anyone writes code<span class="anchor-tag">#preview</span></h3>
+    <p class="lede">Preview renders the report the way it will print: titles above, the
+      column layout and row labels in the middle, footnotes below. It is the cheapest place
+      to catch a wrong label or a missing column.</p>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Read the titles above the table and confirm they match the SAP.</li>
+      <li>Check the column headers, the span header above them and the indentation of each
+        row label.</li>
+      <li>Read the footnote area. <em>No footnotes on this report</em> means the study TOC
+        supplies them.</li>
+      <li>Click <b class="ui">Download TLF Shells</b> to export Word shells for the selected
+        reports. Tick at least one TLF before downloading.</li>
+    </ol>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot">
+        <img src="img/tab-preview.png" alt="The Preview screen. A grey note says Approximate
+          shell only, indentation, label lines and column layout come from the metadata,
+          counts come from SAS at run time. Below, two centred title lines, then a shell
+          table with a Baseline Medication Group span header over Treatment 1, Treatment 2
+          and Total columns, and four labelled rows each showing xx (xx.x) placeholders. At
+          the foot, an italic line about footnotes and a Download TLF Shells button.">
+        <span class="cal" style="left:5%;top:16.5%">1</span>
+        <span class="cal" style="left:5%;top:45%">2</span>
+        <span class="cal" style="left:5%;top:80.5%">3</span>
+        <span class="cal" style="left:90.3%;top:93.3%">4</span>
+      </div>
+      <figcaption>Counts appear as <span class="mono">xx (xx.x)</span> placeholders because
+        they come from SAS at run time.</figcaption>
+    </figure>
+
+    <div class="note"><p><b>Approximate by design.</b> Indentation, label lines and column
+      layout come from your metadata and are accurate. Numbers do not: they are produced by
+      the generated SAS against real data. Use Preview to check structure, never to check
+      results.</p></div>
+  </div>
+</section>
+
+<section id="sas">
+  <span id="generated-sas"></span>
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Generated SAS</div>
+    <h3>Read, check and take away the program<span class="anchor-tag">#sas</span></h3>
+    <p class="lede">The generated program is a plain SAS file with every branch resolved up
+      front. It still calls the production macros; only the metadata reading and the code
+      generation moved into TLF Studio.</p>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Read the output path at the left of the strip to confirm which file you are
+        looking at.</li>
+      <li>Click <b class="ui">Generate this report</b> to regenerate just this program.</li>
+      <li>Click <b class="ui">QC Against Template</b> to compare the generated program with
+        its shell template.</li>
+      <li>Click <b class="ui">Reload</b> to re-read the file from disk without regenerating.</li>
+      <li>Click <b class="ui">Copy</b> to put the program on the clipboard.</li>
+      <li>Click <b class="ui">Download</b> to save this one program.</li>
+      <li>Use <b class="ui">Expand panel</b> and <b class="ui">Enter fullscreen</b> to give
+        the code more room. <kbd>Esc</kbd> leaves fullscreen.</li>
+      <li>Click <b class="ui">Download SAS Programs</b> at the foot of the screen for the
+        whole bundle rather than this one file.</li>
+    </ol>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot">
+        <img src="img/tab-sas.png" alt="The Generated SAS screen. A strip shows the path
+          generated slash t_ae_soc_001.sas at the left, and at the right the buttons Generate
+          this report, QC Against Template, Reload, Copy and Download. Below, a line count and
+          three small icon buttons for expand, fullscreen and collapse. The code view shows a
+          syntax-highlighted SAS program header block in green comment colour, line numbered
+          from 1, that names %m_read_tlf_meta and %M_TF.">
+        <span class="cal" style="left:11.2%;top:3.5%">1</span>
+        <span class="cal" style="left:53.9%;top:3.5%">2</span>
+        <span class="cal" style="left:69.2%;top:3.5%">3</span>
+        <span class="cal" style="left:80.6%;top:3.5%">4</span>
+        <span class="cal" style="left:87.2%;top:3.5%">5</span>
+        <span class="cal" style="left:94.7%;top:3.5%">6</span>
+        <span class="cal cal-d" style="left:84%;top:9.7%;transform:translate(-50%,-50%)">7</span>
+        <span class="cal" style="left:4%;top:66.3%">8</span>
+      </div>
+      <figcaption>The code view follows the time-of-day theme: light during the day, dark in
+        the evening, with VS Code token colours in both.</figcaption>
+    </figure>
+
+    <div class="stop"><p><b>Never hand-edit a generated program.</b> Everything under
+      <code>generated/</code> is rebuilt from the metadata on the next generate, so edits
+      there are lost without warning. Change the metadata on the
+      <a class="link" href="#report">Report</a> or <a class="link" href="#rows">Rows</a>
+      screen and regenerate.</p></div>
+
+    <details>
+      <summary>What QC Against Template actually compares</summary>
+      <div class="dbody">
+        <p>It checks the generated program against the shell template named in
+          <b class="ui">Identification</b>, and reports the differences in the status line
+          above the code view. It needs the server running: in standalone mode it reports
+          <em>QC Against Template needs the server</em>.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Download here versus Download SAS Programs</summary>
+      <div class="dbody">
+        <p><b class="ui">Download</b> in the strip exports only the file currently displayed.
+          <b class="ui">Download SAS Programs</b> at the foot of the screen, and the matching
+          item in the <a class="link" href="part4-dialogs.html#file-menu">file actions menu</a>, exports a
+          timestamped ZIP of the ticked reports. Tick at least one TLF before downloading.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="history">
+  <span id="version-history"></span><span id="import-export"></span>
+  <span id="tlf-studio-json-file"></span>
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>History</div>
+    <h3>Compare versions, and move metadata in and out<span class="anchor-tag">#history</span></h3>
+    <p class="lede">Three panels stack on this screen: the version history of the whole
+      study, the raw TLF Studio JSON file, and the Excel import and export controls.</p>
+
+    <span class="tier tier-1">Tier 1 — Orient</span>
+    <figure>
+      <div class="diagram">
+        <svg viewBox="0 0 860 210" role="img" aria-labelledby="d3t d3d">
+          <title id="d3t">The Excel round trip</title>
+          <desc id="d3d">Export metadata to a workbook, edit it in Excel, import it back.
+            The import review gate validates the workbook: a workbook with errors cannot be
+            imported and must be fixed first, while a clean workbook shows a summary of what
+            would change and is applied only after you confirm. Finally save a version.</desc>
+          <defs>
+            <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6"
+                    markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#6f655c"/></marker>
+          </defs>
+          <g font-family="'IBM Plex Sans',sans-serif" font-size="12.5">
+            <rect x="6" y="30" width="120" height="50" rx="11" fill="#fff" stroke="#217346"/>
+            <text x="66" y="52" text-anchor="middle" font-weight="600" fill="#1c1815">Export</text>
+            <text x="66" y="68" text-anchor="middle" font-size="10.5" fill="#217346">Metadata .xlsx</text>
+
+            <rect x="152" y="30" width="120" height="50" rx="11" fill="#fff" stroke="rgba(28,24,21,.16)"/>
+            <text x="212" y="52" text-anchor="middle" font-weight="600" fill="#1c1815">Edit in Excel</text>
+            <text x="212" y="68" text-anchor="middle" font-size="10.5" fill="#6f655c">bulk changes</text>
+
+            <rect x="298" y="30" width="120" height="50" rx="11" fill="#fff" stroke="#217346"/>
+            <text x="358" y="52" text-anchor="middle" font-weight="600" fill="#1c1815">Import</text>
+            <text x="358" y="68" text-anchor="middle" font-size="10.5" fill="#217346">Metadata .xlsx</text>
+
+            <path d="M512 20 l72 35 -72 35 -72 -35 z" fill="#fdf3e0" stroke="#f5a623"/>
+            <text x="512" y="52" text-anchor="middle" font-size="11" fill="#1c1815">Import review</text>
+            <text x="512" y="66" text-anchor="middle" font-size="10" fill="#6f655c">any errors?</text>
+
+            <rect x="614" y="120" width="128" height="50" rx="11" fill="#fdeeee" stroke="#d64545"/>
+            <text x="678" y="142" text-anchor="middle" font-weight="600" fill="#1c1815">Fix the workbook</text>
+            <text x="678" y="158" text-anchor="middle" font-size="10.5" fill="#6f655c">import is refused</text>
+
+            <rect x="614" y="30" width="112" height="50" rx="11" fill="#f0f6e7" stroke="#639922"/>
+            <text x="670" y="52" text-anchor="middle" font-weight="600" fill="#1c1815">Apply</text>
+            <text x="670" y="68" text-anchor="middle" font-size="10.5" fill="#6f655c">then Save</text>
+
+            <g stroke="#6f655c" stroke-width="1.4" fill="none" marker-end="url(#ar3)">
+              <path d="M126 55 H146"/><path d="M272 55 H292"/><path d="M418 55 H434"/>
+              <path d="M584 55 H608"/>
+              <path d="M512 90 V145 H608"/>
+              <path d="M614 145 H520 V182 H212 V84"/>
+            </g>
+            <text x="592" y="46" font-size="10.5" fill="#639922" font-weight="600">no</text>
+            <text x="522" y="112" font-size="10.5" fill="#d64545" font-weight="600">yes</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>A workbook with validation errors cannot be imported at all. Nothing is
+        applied before you have read the summary, so Cancel really does leave the study
+        untouched.</figcaption>
+    </figure>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <h4>Compare and restore a version</h4>
+    <ol class="steps">
+      <li>Read the count and location at the left of the <b class="ui">Version History</b>
+        strip.</li>
+      <li>Type in <b class="ui">Search versions…</b> to find a save by its description.</li>
+      <li>Click <b class="ui">Refresh</b> if you have saved from another window.</li>
+      <li>Click a version in the list on the left.</li>
+      <li>Read the diff on the right, then restore from there if you want that state back.</li>
+      <li>Use the expand and fullscreen controls at the top right of the panel when a diff is
+        long.</li>
+    </ol>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot">
+        <img src="img/tab-history.png" alt="The History screen. The Version History panel
+          shows a strip reading 0 versions with a Search versions box and a Refresh button,
+          and expand and fullscreen icon buttons at the top right. Below, an empty version
+          list on the left and a detail pane on the right reading Pick a version to view or
+          compare. Beneath it the TLF Studio JSON File panel shows the selected report
+          serialised as syntax-coloured JSON with line numbers.">
+        <span class="cal" style="left:6.8%;top:9.7%">1</span>
+        <span class="cal" style="left:80.6%;top:9.7%">2</span>
+        <span class="cal" style="left:93.5%;top:9.7%">3</span>
+        <span class="cal" style="left:23.6%;top:20%">4</span>
+        <span class="cal" style="left:71.5%;top:29%">5</span>
+        <span class="cal cal-d" style="left:93.8%;top:4.7%">6</span>
+      </div>
+      <figcaption>Restoring adds a new version rather than rewriting history, so nothing you
+        restore away from is lost.</figcaption>
+    </figure>
+
+    <h4>Take a copy of the JSON file</h4>
+    <ol class="steps">
+      <li>Click <b class="ui">Copy</b> to put the displayed JSON on the clipboard.</li>
+      <li>Click <b class="ui">Normalized</b> to switch between what you typed and the
+        defaulted view the generator actually reads.</li>
+      <li>Click <b class="ui">Download</b> to save the complete metadata file as
+        <code>tlf_metadata_yyyymmdd_hhmm.json</code>.</li>
+    </ol>
+
+    <h4>Move metadata through Excel</h4>
+    <ol class="steps">
+      <li>Tick the TLFs to export, then click <b class="ui">Export Metadata</b>. The workbook has one sheet per structure, joined on <code>Tab_Number</code>.</li>
+      <li>Edit the workbook in Excel.</li>
+      <li>Click <b class="ui">Import Metadata</b> and choose the file. The
+        <a class="link" href="part4-dialogs.html#import-review">import review</a> opens.</li>
+      <li>Click <b class="ui">Export CDISC ARS</b> instead when you need the interchange
+        format rather than the editable workbook.</li>
+      <li>With the server running, a confirmed import saves automatically and records a version. Review it in History.</li>
+    </ol>
+
+    <div class="stop"><p><b>Import and Export are not how you save your work.</b> With the
+      server running, your edits already write straight to
+      <code>data/tlf_metadata.json</code>. These controls exist for moving metadata between
+      machines, bulk-editing in Excel, or taking a copy.</p></div>
+
+    <details>
+      <summary>Downloading JSON on a large study takes a moment</summary>
+      <div class="dbody">
+        <p>The button shows <em>Preparing TLF Studio JSON…</em> with a spinner while it
+          works. Serialising a study of several hundred reports is synchronous, so the
+          spinner is your signal that the click registered. Wait for the success message
+          rather than clicking again.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Why JSON on disk and Excel for interchange</summary>
+      <div class="dbody">
+        <p>JSON remains the internal format: it is what the server reads, what versions are
+          taken of, and what the generator consumes. The Excel workbook is the interchange
+          format, because that is what reviewers and statisticians can actually open and
+          bulk-edit. Every original Excel column name is preserved in the schema, so the
+          round trip is lossless.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+
+<nav class="partnav" aria-label="Manual parts">
+  <a class="partnav-prev" href="part2-shell.html">‹ Part 2 · Orientation — the application shell</a>
+  <a class="partnav-next" href="part4-dialogs.html">Part 4 · Menus and dialogs ›</a>
+</nav>
+<footer>
+  <span>TLF Studio User Manual · Beta v1.0 · Build 2026.09.02</span>
+  <span>© 2026 Sy Truong and Meta-Xceed, Inc.</span>
+</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+
+# Node / UI tests
+node_modules/
+playwright-report/
+test-results/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+~$*
+*.lnk
+.idea/
+.vscode/
+
+# TLF Studio runtime state (never commit)
+.edge-profile/
+.tlf-history/
+logs/
+generated/
+data/versions/
+data/current_selections.json
+data/tlf_change_log.json
+data/tlf_generation_profile.json
+user-name.txt
+*.zip
+
+# Private working files
+*.orig
+macros/archive/
+tlf-studio-internal/
+/tlf-studio-public/
+
+/tools/prepublish_terms.txt

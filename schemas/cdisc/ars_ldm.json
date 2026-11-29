@@ -1,0 +1,175 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/<owner>/tlf-studio/schemas/cdisc/ars_ldm.tlf-studio-export.schema.json",
+  "title": "CDISC ARS ReportingEvent export contract for TLF Studio",
+  "description": "Local validation contract for the conservative CDISC ARS ReportingEvent shape emitted by TLF Studio. The public CDISC ARS logical model is published at https://cdisc-org.github.io/analysis-results-standard/ with URI https://www.cdisc.org/ars/1-0 and name ars_ldm.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "mainListOfContents", "outputs"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "version": { "type": "integer" },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "label": { "type": "string" },
+    "mainListOfContents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "contentsList"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "contentsList": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["listItems"],
+          "properties": {
+            "listItems": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["level", "order", "name", "outputId"],
+                "properties": {
+                  "level": { "type": "integer", "minimum": 1 },
+                  "order": { "type": "integer", "minimum": 1 },
+                  "name": { "type": "string", "minLength": 1 },
+                  "outputId": { "type": "string", "minLength": 1 },
+                  "label": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "referenceDocuments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "location"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "location": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" },
+          "label": { "type": "string" }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "label", "displays", "programmingCode"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "version": { "type": "integer" },
+          "name": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" },
+          "label": { "type": "string", "minLength": 1 },
+          "displays": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["order", "display"],
+              "properties": {
+                "order": { "type": "integer", "minimum": 1 },
+                "display": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "name", "label"],
+                  "properties": {
+                    "id": { "type": "string", "minLength": 1 },
+                    "version": { "type": "integer" },
+                    "name": { "type": "string", "minLength": 1 },
+                    "label": { "type": "string", "minLength": 1 },
+                    "displayTitle": { "type": "string" },
+                    "displaySections": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["sectionType", "orderedSubSections"],
+                        "properties": {
+                          "sectionType": {
+                            "type": "string",
+                            "enum": [
+                              "Header",
+                              "Title",
+                              "Rowlabel Header",
+                              "Legend",
+                              "Abbreviation",
+                              "Footnote",
+                              "Footer"
+                            ]
+                          },
+                          "orderedSubSections": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": ["order", "subSection"],
+                              "properties": {
+                                "order": { "type": "integer", "minimum": 1 },
+                                "subSection": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": ["id", "text"],
+                                  "properties": {
+                                    "id": { "type": "string", "minLength": 1 },
+                                    "text": { "type": "string", "minLength": 1 }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "programmingCode": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["context", "parameters"],
+            "properties": {
+              "context": { "type": "string", "minLength": 1 },
+              "documentRef": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["referenceDocumentId"],
+                "properties": {
+                  "referenceDocumentId": { "type": "string", "minLength": 1 }
+                }
+              },
+              "parameters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["name", "value"],
+                  "properties": {
+                    "name": { "type": "string", "minLength": 1 },
+                    "value": {
+                      "type": "array",
+                      "maxItems": 1,
+                      "items": { "type": "string" }
+                    },
+                    "description": { "type": "string" },
+                    "label": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

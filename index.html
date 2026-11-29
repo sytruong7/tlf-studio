@@ -1,0 +1,940 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0
+     Copyright (c) 2026 Sy Truong and Meta-Xceed, Inc. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Matches the pattern the editor keeps this at: "TLF Studio - <label>", where
+     the label is the editable one in the nav. Set here so the tab reads right
+     before any script runs; tlf-studio.js takes it over from there. -->
+<title>TLF Studio</title>
+<meta name="description" content="TLF Studio: edit table, listing and figure metadata directly, with Git-backed version history. Replaces the Excel-driven TLF specification workflow with a TLF Studio metadata file and Python SAS generation.">
+
+<!-- The tab mark is the nav logo, kept as its own file because the browser
+     fetches a favicon rather than reading it out of the page. Prefer SVG,
+     then give Chrome and Windows small raster fallbacks for file://, stale
+     cache and server MIME edge cases. -->
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" type="image/png" sizes="16x16">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<link rel="stylesheet" href="css/fonts.css">
+
+<!-- Theme follows the clock in Pacific time, not the visitor's OS preference.
+     This runs inline in <head>, synchronously, so data-theme is on <html>
+     before the first paint — loading it with the rest of the JS at the end of
+     <body> would show a light flash before flipping to dark. Same contract as
+     the rest of the site. -->
+<script>
+(function () {
+  'use strict';
+  var DAY_START = 6;    // light from 06:00 PT…
+  var DAY_END   = 18;   // …until 17:59 PT
+
+  function pacificHour(now) {
+    now = now || new Date();
+    try {
+      return parseInt(new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Los_Angeles', hour: 'numeric', hour12: false
+      }).format(now), 10) % 24;
+    } catch (e) {
+      // No IANA time-zone data: fall back to a fixed UTC-8. Off by an hour
+      // through daylight saving, which moves the switch, never breaks it.
+      return (now.getUTCHours() + 16) % 24;
+    }
+  }
+
+  function themeForHour(h) { return (h >= DAY_START && h < DAY_END) ? 'light' : 'dark'; }
+
+  function apply() {
+    var theme = themeForHour(pacificHour());
+    var root = document.documentElement;
+    if (root.getAttribute('data-theme') !== theme) root.setAttribute('data-theme', theme);
+    return theme;
+  }
+
+  apply();
+
+  window.MXTheme = {
+    apply: apply, themeForHour: themeForHour, pacificHour: pacificHour,
+    DAY_START: DAY_START, DAY_END: DAY_END
+  };
+
+  if (window.setInterval) window.setInterval(apply, 60000);
+})();
+</script>
+
+<link rel="stylesheet" href="css/tlf-studio.css">
+<link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+
+<a class="skip-link" id="skipToEditor" href="#work">Skip to editor</a>
+
+<!-- ============================== top bar ============================== -->
+<nav>
+  <div class="nav-inner">
+    <button type="button" class="logo" id="btnAbout"
+            aria-label="About TLF Studio" title="About TLF Studio">
+      <!-- The TLF Studio mark: a table shell reduced to a header row and three
+           body rows. Inlined as SVG so this tool has no dependency on any file
+           outside this folder. -->
+      <svg class="logo-img" width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+        <defs>
+          <linearGradient id="tlfMark" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ff7a59"/>
+            <stop offset="48%" stop-color="#ff4d8d"/>
+            <stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+        </defs>
+        <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="url(#tlfMark)"/>
+        <g fill="#fff">
+          <rect x="9" y="10" width="18" height="3.4" rx="1.2"/>
+          <rect x="9" y="16.4" width="8" height="2.6" rx="1.1" opacity=".95"/>
+          <rect x="19.4" y="16.4" width="7.6" height="2.6" rx="1.1" opacity=".7"/>
+          <rect x="9" y="21.4" width="8" height="2.6" rx="1.1" opacity=".95"/>
+          <rect x="19.4" y="21.4" width="7.6" height="2.6" rx="1.1" opacity=".7"/>
+        </g>
+      </svg>
+      <span class="logo-app">TLF Studio</span>
+    </button>
+
+    <!-- The product name above is fixed; this is the part that is yours to
+         name. It sits outside the logo link so that clicking to rename cannot
+         navigate. The button is what shows; the input replaces it while
+         editing, which keeps the resting state a plain focusable control
+         rather than a contenteditable span. -->
+    <div class="nav-label-wrap">
+      <span class="nav-label-sep" aria-hidden="true">/</span>
+      <label class="study-label" id="studyLabel" for="studySelect" hidden>Study Name</label>
+      <select class="nav-select" id="studySelect" hidden></select>
+      <button type="button" class="nav-label" id="navLabel"
+              title="Click to edit Protocol Number">Protocol Number</button>
+      <input type="text" class="nav-label-input" id="navLabelInput" hidden
+             maxlength="60" spellcheck="false" autocomplete="off"
+             aria-label="Protocol Number — used in generated SAS and TLF shells">
+    </div>
+
+    <div class="nav-state">
+      <span id="saveState" class="save-state mono" title="Where your edits stand">loading…</span>
+    </div>
+
+    <div class="nav-cta">
+      <button class="btn btn-sm btn-run" id="btnRunPrograms" type="button" hidden>Run Programs</button>
+      <span class="sr-only" id="runProgramsStatus" aria-live="polite"></span>
+      <button class="btn btn-sm btn-dark" id="btnSave" type="button"
+              title="Choose the program folder, save the TLF Studio file and write the generated SAS programs there (Ctrl/Cmd+S saves the file only)">Save</button>
+      <button class="btn btn-sm btn-primary" id="btnGenerate" type="button">Generate&nbsp;SAS</button>
+
+      <div class="menu-wrap">
+        <button class="btn btn-sm btn-icon" id="btnFileMenu" type="button"
+                aria-haspopup="menu" aria-controls="fileMenu" aria-expanded="false"
+                aria-label="File actions" title="File actions">⋯</button>
+        <div class="menu" id="fileMenu" role="menu" aria-labelledby="btnFileMenu" hidden>
+          <button type="button" role="menuitem" data-action="import">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3v10"></path><path d="m8 9 4 4 4-4"></path><path d="M5 14v5h14v-5"></path></svg>
+            </span>
+            <span class="menu-label">Import Metadata (.xlsx)</span>
+          </button>
+          <button type="button" role="menuitem" data-action="export-excel">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 13V3"></path><path d="m8 7 4-4 4 4"></path><path d="M5 14v5h14v-5"></path></svg>
+            </span>
+            <span class="menu-label">Export Metadata (.xlsx)</span>
+          </button>
+          <button type="button" role="menuitem" data-action="download-sas">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"></path><path d="M14 2v5h5"></path><path d="m10 13-2 2 2 2"></path><path d="m14 13 2 2-2 2"></path></svg>
+            </span>
+            <span class="menu-label">Download Programs (.zip)</span>
+          </button>
+          <button type="button" role="menuitem" data-action="save-programs">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+            </span>
+            <span class="menu-label">Save Programs (.sas)</span>
+          </button>
+          <button type="button" role="menuitem" data-action="download-toc">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M8 6h11"></path><path d="M8 12h11"></path><path d="M8 18h11"></path><path d="M5 6h.01"></path><path d="M5 12h.01"></path><path d="M5 18h.01"></path></svg>
+            </span>
+            <span class="menu-label">Download TOC</span>
+          </button>
+          <button type="button" role="menuitem" data-action="download-toc-all">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M8 6h11"></path><path d="M8 12h11"></path><path d="M8 18h11"></path><path d="M5 6h.01"></path><path d="M5 12h.01"></path><path d="M5 18h.01"></path></svg>
+            </span>
+            <span class="menu-label">Download TOC (all TLFs)</span>
+          </button>
+          <button type="button" role="menuitem" data-action="refresh-toc">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M8 6h11"></path><path d="M8 12h11"></path><path d="M8 18h11"></path><path d="M5 6h.01"></path><path d="M5 12h.01"></path><path d="M5 18h.01"></path></svg>
+            </span>
+            <span class="menu-label">Refresh existing TOC…</span>
+          </button>
+          <button type="button" role="menuitem" data-action="download-tlf-shells">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"></path><path d="M14 2v5h5"></path><path d="M9 13h6"></path><path d="M9 17h6"></path></svg>
+            </span>
+            <span class="menu-label">Download TLF Shells</span>
+          </button>
+          <button type="button" role="menuitem" data-action="save-macros">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M12 10v6"></path><path d="m9 13 3 3 3-3"></path></svg>
+            </span>
+            <span class="menu-label">Save SAS Macros</span>
+          </button>
+          <button type="button" role="menuitem" data-action="qc-template">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M9 11 12 14 22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            </span>
+            <span class="menu-label">QC Against Template</span>
+          </button>
+          <button type="button" role="menuitem" data-action="generation-profile">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path><circle cx="9" cy="7" r="2"></circle><circle cx="15" cy="12" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>
+            </span>
+            <span class="menu-label">Settings</span>
+          </button>
+          <button type="button" role="menuitem" data-action="user-manual">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"></path></svg>
+            </span>
+            <span class="menu-label">User Manual</span>
+          </button>
+          <div class="menu-sep"></div>
+          <button id="menuUserProfile" type="button" role="menuitem"
+                  data-action="author">
+            <span class="menu-avatar" id="menuUserProfileAvatar"
+                  aria-hidden="true">U</span>
+            <span class="menu-label" id="menuUserProfileLabel">User Profile</span>
+          </button>
+          <div class="menu-sep"></div>
+          <button type="button" role="menuitem" data-action="logout">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>
+            </span>
+            <span class="menu-label">Log Out</span>
+          </button>
+        </div>
+      </div>
+
+      <button class="nav-burger" aria-label="Menu" aria-expanded="false"
+              aria-controls="navRail"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<input type="file" id="toc-upload" accept=".xlsx" hidden>
+<input type="file" id="fileInput" hidden
+       accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/json,.json">
+
+<!-- Git missing: a setup problem, surfaced at startup rather than at Save -->
+<div class="banner banner-warn" id="gitBanner" hidden>
+  <span class="banner-mark mono" id="gitBannerMark">version history off</span>
+  <div class="banner-body">
+    <span class="banner-text" id="gitBannerText"></span>
+    <ul class="banner-steps mono" id="gitBannerSteps" hidden></ul>
+  </div>
+  <div class="banner-actions">
+    <button class="btn btn-xs btn-dark" id="btnInstallGit" type="button">Install Git</button>
+    <button class="btn btn-xs" id="btnRecheckGit" type="button" hidden>Check again</button>
+    <button class="btn btn-xs" id="btnDismissGit" type="button">Continue without Git</button>
+  </div>
+</div>
+
+<!-- offline / server-missing banner -->
+<div class="banner" id="modeBanner" hidden>
+  <span class="banner-mark mono" id="modeBannerMark">standalone</span>
+  <span class="banner-text" id="modeBannerText"></span>
+  <button class="btn btn-xs" id="btnDismissBanner" type="button">Dismiss</button>
+</div>
+
+<div class="load-state" id="loadState">
+  <span class="status-spinner" aria-hidden="true"></span> Loading the TLF Studio file…
+</div>
+
+<!-- ============================== app frame ============================ -->
+<div class="app-frame" id="appFrame" hidden>
+
+  <!-- ----------------------- left: report navigator ------------------- -->
+  <aside class="nav-rail" id="navRail" aria-label="TLFs">
+    <div class="rail-head">
+      <div class="rail-title">
+        <button
+          type="button"
+          class="rail-select-link"
+          id="btnSelectAll"
+          aria-pressed="false"
+          title="Select all TLFs">Select All</button>
+        <span class="rail-eyebrow">TLFs</span>
+      </div>
+      <button class="btn btn-xs" id="btnAddReport" type="button" title="Add a report">+ New</button>
+      <a class="help-btn" data-help="tlfs"
+         href="user_manual/index.html#tlfs" target="_blank" rel="noopener"
+         title="Open the manual on finding a report"
+         aria-label="Help for the TLFs navigator"></a>
+    </div>
+
+    <div class="rail-controls">
+      <input type="search" id="reportFilter" class="rail-search"
+             placeholder="Search reports…" aria-label="Search reports">
+      <div class="rail-groupby">
+        <label class="sr-only" for="groupBy">Filter or group reports</label>
+        <select id="groupBy" class="mini-select mono"
+                aria-label="Filter or group reports">
+          <optgroup label="Show only">
+            <option value="tables">Tables</option>
+            <option value="listings">Listings</option>
+            <option value="figures">Figures</option>
+          </optgroup>
+          <optgroup label="Group by">
+            <option value="shell" selected>Group by shell</option>
+            <option value="dataset">Group by dataset</option>
+            <option value="state">Group by state</option>
+            <option value="none">No grouping</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <nav class="rail-tree" id="railTree" aria-label="Report list"></nav>
+
+    <div class="rail-foot">
+      <div class="rail-stat"><span class="k mono">tlfs</span><span class="v mono" id="statReports">0</span></div>
+      <div class="rail-stat"><span class="k mono">rows</span><span class="v mono" id="statRows">0</span></div>
+      <div class="rail-stat"><span class="k mono">issues</span><span class="v mono" id="statIssues">0</span></div>
+    </div>
+    <div class="rail-resizer" id="railResizer" role="separator" aria-orientation="vertical" aria-controls="navRail" aria-label="Resize TLF list" tabindex="0"></div>
+  </aside>
+
+  <!-- ----------------------- centre: the editor ----------------------- -->
+  <main class="work" id="work" tabindex="-1">
+
+    <header class="work-head">
+      <div class="work-title">
+        <input type="text" id="workPath" class="work-path mono" aria-label="Program path" spellcheck="false" autocomplete="off">
+        <h1 id="workTitle">—</h1>
+        <div class="work-meta" id="workMeta"></div>
+      </div>
+      <div class="work-actions">
+        <button class="btn btn-xs" id="btnDuplicateReport" type="button">Duplicate</button>
+        <button class="btn btn-xs btn-danger" id="btnDeleteReport" type="button">Delete</button>
+      </div>
+    </header>
+
+    <!-- One help control for all six screens. tlf-help.js repoints it at the
+         active tab; the manual's anchor for each screen IS its data-tab
+         value, so there is no lookup table on either side. -->
+    <div class="tab-row">
+      <div class="seg tab-seg" role="tablist" id="editorTabs" aria-label="Report editor">
+        <button class="seg-btn is-on" role="tab" id="tabReport" data-tab="report" aria-controls="panelReport" aria-selected="true">Report</button>
+        <button class="seg-btn" role="tab" id="tabRows" data-tab="rows" aria-controls="panelRows" aria-selected="false" tabindex="-1">Rows</button>
+        <button class="seg-btn" role="tab" id="tabAnalysis" data-tab="analysis" aria-controls="panelAnalysis" aria-selected="false" tabindex="-1">Analysis Spec</button>
+        <button class="seg-btn" role="tab" id="tabPreview" data-tab="preview" aria-controls="panelPreview" aria-selected="false" tabindex="-1">Preview</button>
+        <button class="seg-btn" role="tab" id="tabSas" data-tab="sas" aria-controls="panelSas" aria-selected="false" tabindex="-1">Generated SAS</button>
+        <button class="seg-btn" role="tab" id="tabHistory" data-tab="history" aria-controls="panelHistory" aria-selected="false" tabindex="-1">History</button>
+      </div>
+      <a class="help-btn" id="btnTabHelp" data-help="report"
+         href="user_manual/index.html#report" target="_blank" rel="noopener"
+         title="Open the manual on Report"
+         aria-label="Help for the Report tab"></a>
+    </div>
+
+    <!-- report metadata, in grouped containers -->
+    <section class="tab-panel is-on" id="panelReport" role="tabpanel" aria-labelledby="tabReport" data-panel="report">
+      <div class="report-rtf-bar" id="reportRtfBar" hidden><button class="download-rtf-btn" id="btnDownloadRtf" type="button">
+        <svg class="word-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="2.5" width="18" height="19" rx="2" fill="#fff" stroke="#2563eb" stroke-width="1.6"/><text x="12" y="16.4" text-anchor="middle" font-size="9.5" font-family="Arial" font-weight="700" fill="#2563eb">W</text></svg>
+        <span>Download RTF</span>
+        <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+      </button></div>
+      <div id="reportFields" class="fgroups"></div>
+    </section>
+
+    <!-- row metadata -->
+    <section class="tab-panel" id="panelRows" role="tabpanel" aria-labelledby="tabRows" data-panel="rows">
+      <div class="grid-toolbar">
+        <div class="grid-toolbar-left">
+          <button class="btn btn-xs" id="btnAddRow" type="button">+ Row</button>
+          <button class="btn btn-xs" id="btnDuplicateRow" type="button">Duplicate</button>
+          <button class="btn btn-xs" id="btnMoveUp" type="button" title="Move the selected row up">↑</button>
+          <button class="btn btn-xs" id="btnMoveDown" type="button" title="Move the selected row down">↓</button>
+          <button class="btn btn-xs btn-danger" id="btnDeleteRow" type="button">Delete</button>
+        </div>
+        <div class="grid-toolbar-right">
+          <input type="search" id="rowFilter" class="mini-search"
+                 placeholder="Filter rows…" aria-label="Filter rows">
+          <label class="mini-check">
+            <input type="checkbox" id="showAllColumns"> <span>All columns</span>
+          </label>
+        </div>
+      </div>
+      <div class="grid-scroll" id="rowGridWrap">
+        <table class="row-grid" id="rowGrid">
+          <thead id="rowGridHead"></thead>
+          <tbody id="rowGridBody"></tbody>
+        </table>
+      </div>
+      <p class="grid-hint mono">
+        Click a row to open it in the inspector · Enter / Ctrl+↑↓ move between rows · drag the handle to reorder
+      </p>
+    </section>
+
+    <!-- engine-neutral analysis specification -->
+    <section class="tab-panel" id="panelAnalysis" role="tabpanel" aria-labelledby="tabAnalysis" data-panel="analysis">
+      <div class="grid-toolbar">
+        <div class="grid-toolbar-left">
+          <button id="btnAdamDatasets" class="btn btn-xs" type="button">ADaM Datasets</button>
+        </div>
+      </div>
+      <div id="analysisSpecView" class="analysis-spec"></div>
+    </section>
+
+    <!-- preview -->
+    <section class="tab-panel" id="panelPreview" role="tabpanel" aria-labelledby="tabPreview" data-panel="preview">
+      <div class="panel-note">
+        Approximate shell only. Indentation, label lines and column layout come
+        from the metadata; counts come from SAS at run time.
+      </div>
+      <!-- Titles above, footnotes below, the way the printed report reads.
+           Both are drawn from the same titles/footnotes metadata the Report
+           tab edits — there is no second copy of them here. -->
+      <div class="preview-page">
+        <div class="preview-titles" id="previewTitles"></div>
+        <div class="table-scroll">
+          <table class="shell-preview" id="shellPreview"></table>
+        </div>
+        <div class="preview-footnotes" id="previewFootnotes"></div>
+      </div>
+      <div class="tab-download-actions">
+        <button class="btn btn-sm" id="btnDownloadTlfShellsPreview" type="button">
+          Download TLF Shells
+        </button>
+      </div>
+    </section>
+
+    <!-- generated SAS -->
+    <section class="tab-panel" id="panelSas" role="tabpanel" aria-labelledby="tabSas" data-panel="sas">
+      <div class="strip">
+        <span class="mono strip-path" id="sasPath">generated/…</span>
+        <div class="strip-actions">
+          <button class="btn btn-xs" id="btnGenerateThis" type="button">Generate this report</button>
+          <button class="btn btn-xs" id="btnQcTemplate" type="button">QC Against Template</button>
+          <button class="btn btn-xs" id="btnReloadSas" type="button">Reload</button>
+          <button class="btn btn-xs" id="btnCopySas" type="button">Copy</button>
+          <button class="btn btn-xs" id="btnDownloadSas" type="button">Download</button>
+        </div>
+      </div>
+      <div class="sas-panel" id="sasPanel">
+        <div class="sas-panel-head" id="sasPanelHeader">
+          <div id="sasStatus" class="strip-status"></div>
+          <div class="sas-view-controls" aria-label="Generated SAS view controls">
+            <button class="sas-icon-btn" id="btnExpandSasPanel" type="button"
+                    aria-label="Expand panel" aria-pressed="false"
+                    title="Expand panel"></button>
+            <button class="sas-icon-btn" id="btnFullscreenSasPanel" type="button"
+                    aria-label="Enter fullscreen" aria-pressed="false"
+                    title="Enter fullscreen"></button>
+            <button class="sas-icon-btn" id="btnCollapseSasPanel" type="button"
+                    aria-label="Collapse viewer" aria-pressed="false"
+                    title="Collapse viewer"></button>
+          </div>
+        </div>
+        <div class="code-view sas-code-view" id="sasCodeView"><pre class="mono" id="sasCode"></pre></div>
+      </div>
+      <div class="tab-download-actions">
+        <button class="btn btn-sm" id="btnDownloadSasProgramsScreen" type="button">
+          Download SAS Programs
+        </button>
+      </div>
+    </section>
+
+    <!-- version history, JSON view and metadata import/export -->
+    <section class="tab-panel" id="panelHistory" role="tabpanel" aria-labelledby="tabHistory" data-panel="history">
+      <div class="fgroups">
+        <section class="fgroup is-open history-panel" id="historyPanel">
+          <button class="fgroup-head" type="button" aria-expanded="true">
+            <span class="fgroup-chevron">▸</span>
+            <span class="fgroup-title">Version History</span>
+          </button>
+          <div class="history-view-controls" aria-label="Version History view controls">
+            <button class="sas-icon-btn" id="btnExpandHistoryPanel" type="button"
+                    aria-label="Expand panel" aria-pressed="false"
+                    title="Expand panel"></button>
+            <button class="sas-icon-btn" id="btnFullscreenHistoryPanel" type="button"
+                    aria-label="Enter fullscreen" aria-pressed="false"
+                    title="Enter fullscreen"></button>
+          </div>
+          <div class="fgroup-body history-group-body">
+            <div class="strip">
+              <span class="mono strip-path" id="historyStatus">—</span>
+              <div class="strip-actions">
+                <input type="search" id="historyFilter" class="mini-search"
+                       placeholder="Search versions…" aria-label="Search versions">
+                <button class="btn btn-xs" id="btnRefreshHistory" type="button">Refresh</button>
+              </div>
+            </div>
+            <div class="history-split">
+              <div class="history-list" id="historyList"></div>
+              <div class="history-detail" id="historyDetail">
+                <div class="detail-title">Pick a version to view or compare</div>
+                <p class="detail-note">
+                  Every Save records a version of the whole TLF Studio file. Restoring
+                  adds a new version rather than rewriting history, so nothing you
+                  restore away from is lost.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="fgroup is-open">
+          <button class="fgroup-head" type="button" aria-expanded="true">
+            <span class="fgroup-chevron">▸</span>
+            <span class="fgroup-title">TLF Studio JSON File</span>
+          </button>
+          <div class="fgroup-body">
+            <div class="code-view file-json-view"><pre class="mono" id="jsonCode"></pre></div>
+            <div class="strip file-json-toolbar">
+              <span class="mono strip-path" id="jsonScope">selected report</span>
+              <div class="strip-actions">
+                <button class="btn btn-xs" id="btnCopyJson" type="button">Copy</button>
+                <button class="btn btn-xs" id="btnNormalized" type="button"
+                        aria-pressed="false"
+                        title="Show the defaulted view the generator uses">Normalized</button>
+                <button class="btn btn-xs" id="btnDownloadJson" type="button"
+                        title="Download the latest TLF Studio JSON file">
+                  <span class="file-type-icon file-type-json" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="0.6" y="3" width="22.8" height="18" rx="2.6"
+                            stroke-width="1.2"/>
+                      <text x="12" y="15.96" text-anchor="middle" font-size="11"
+                            textLength="17.4" lengthAdjust="spacingAndGlyphs"
+                            font-family="'IBM Plex Mono',ui-monospace,monospace"
+                            font-weight="700">JSON</text>
+                    </svg>
+                  </span>
+                  <span>Download</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="fgroup is-open">
+          <button class="fgroup-head" type="button" aria-expanded="true">
+            <span class="fgroup-chevron">▸</span>
+            <span class="fgroup-title">Import and Export</span>
+          </button>
+          <div class="fgroup-body">
+            <p class="panel-note">
+              Editing here writes straight to <span class="mono" id="filePathLabel">data/tlf_metadata.json</span>
+              when the TLF Studio server is running. Import and Export are for
+              moving metadata between machines, bulk-editing it in Excel or
+              taking a copy — they are not how you save your work.
+            </p>
+            <p class="panel-note">
+              The Excel workbook is the interchange format: one sheet per
+              structure, joined on <span class="mono">Tab_Number</span>. Export
+              it, edit it in Excel, import it back, and TLF Studio checks every
+              sheet before it changes anything. JSON remains the internal
+              format on disk.
+            </p>
+            <div class="file-actions">
+              <div class="file-actions-main">
+                <button class="btn btn-sm" id="btnImport2" type="button"
+                        title="Import TLF metadata from an Excel workbook">
+                  <span class="file-type-icon file-type-excel" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 3h9l4.5 4.5V21H5z"/>
+                      <path d="M14 3v4.5h4.5"/>
+                      <path d="M9.3 12.6l5 6.2M14.3 12.6l-5 6.2"/>
+                    </svg>
+                  </span>
+                  <span>Import Metadata</span>
+                </button>
+                <button class="btn btn-sm" id="btnExportXlsx" type="button"
+                        title="Export TLF metadata as an Excel workbook">
+                  <span class="file-type-icon file-type-excel" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 3h9l4.5 4.5V21H5z"/>
+                      <path d="M14 3v4.5h4.5"/>
+                      <path d="M9.3 12.6l5 6.2M14.3 12.6l-5 6.2"/>
+                    </svg>
+                  </span>
+                  <span>Export Metadata</span>
+                </button>
+              </div>
+              <div class="file-actions-ars">
+                <button class="btn btn-sm" id="btnExportArsJson" type="button"
+                        title="Export the CDISC ARS JSON file">
+                  <span class="file-type-icon file-type-json" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="0.6" y="3" width="22.8" height="18" rx="2.6"
+                            stroke-width="1.2"/>
+                      <text x="12" y="15.96" text-anchor="middle" font-size="11"
+                            textLength="17.4" lengthAdjust="spacingAndGlyphs"
+                            font-family="'IBM Plex Mono',ui-monospace,monospace"
+                            font-weight="700">JSON</text>
+                    </svg>
+                  </span>
+                  <span>Export CDISC ARS</span>
+                </button>
+                <button class="btn btn-sm" id="btnViewArsWarnings" type="button" hidden>View Mapping Warnings</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- ----------------------- right: contextual rail ------------------- -->
+  <aside class="context-rail" id="contextRail" aria-label="Details">
+
+    <!-- row inspector, shown on the Rows tab -->
+    <section class="ctx-card" id="inspectorCard" hidden>
+      <header class="ctx-head">
+        <span class="ctx-eyebrow">Row inspector</span>
+        <span class="ctx-badge mono" id="inspectorBadge">—</span>
+      </header>
+      <div class="ctx-body">
+        <div id="inspectorFields" class="fgroups compact"></div>
+      </div>
+    </section>
+
+    <!-- report summary -->
+    <section class="ctx-card" id="summaryCard">
+      <header class="ctx-head">
+        <span class="ctx-eyebrow">Summary</span>
+        <span class="ctx-badge" id="summaryBadge">no report</span>
+      </header>
+      <div class="ctx-body">
+        <dl class="ctx-lines" id="summaryLines"></dl>
+      </div>
+    </section>
+
+    <!-- validation -->
+    <section class="ctx-card">
+      <header class="ctx-head">
+        <span class="ctx-eyebrow">Validation</span>
+        <span class="ctx-badge mono" id="issueBadge">—</span>
+      </header>
+      <div class="ctx-body">
+        <ul class="issue-list" id="issueList">
+          <li class="issue-empty">Nothing to check yet.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- versions at a glance -->
+    <section class="ctx-card">
+      <header class="ctx-head">
+        <span class="ctx-eyebrow">Versions</span>
+        <span class="ctx-badge mono" id="versionBadge">—</span>
+      </header>
+      <div class="ctx-body">
+        <ul class="mini-versions" id="miniVersions">
+          <li class="issue-empty">No versions yet.</li>
+        </ul>
+        <button class="btn btn-xs" id="btnOpenHistory" type="button">Open history</button>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<!-- ============================== dialogs ============================== -->
+<dialog class="dialog gen-settings-dialog" id="genSettingsDialog" aria-labelledby="genSettingsTitle">
+  <form method="dialog" id="genSettingsForm">
+    <div class="gen-settings-head">
+      <h2 id="genSettingsTitle">Settings</h2>
+      <button class="dialog-x" id="btnGenSettingsClose" type="button" aria-label="Close">×</button>
+    </div>
+    <p class="dialog-note gen-settings-source" id="genSettingsSource"></p>
+    <p class="dialog-warn" id="genSettingsIgnored" hidden></p>
+    <p class="dialog-note">Changing settings marks generated programs as out of date.</p>
+    <div class="seg" role="tablist" id="genSettingsTabs" aria-label="Settings sections"></div>
+    <div class="gen-settings-grid" role="tabpanel" id="genSettingsPanel"></div>
+    <p class="dialog-note gen-settings-status" id="genSettingsStatus" role="status" aria-live="polite"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-sm" id="btnGenSettingsCancel" type="button">Cancel</button>
+      <button class="btn btn-sm btn-dark" id="btnGenSettingsSave" type="button" disabled>Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog adam-dialog" id="adamDialog" aria-labelledby="adamTitle">
+  <form method="dialog" id="adamForm">
+    <h2 id="adamTitle">ADaM Datasets</h2>
+    <div class="field">
+      <label for="adamFolder">Dataset folder</label>
+      <div class="adam-folder-row">
+        <input id="adamFolder" type="text" autocomplete="off" placeholder="Enter a folder path and press Enter or Tab">
+        <button class="btn btn-sm" id="btnAdamPickFolder" type="button" aria-label="Browse for folder">…</button>
+      </div>
+    </div>
+    <p class="dialog-note" id="adamListHelp">Click to select; Ctrl/Cmd toggles, Shift selects a range. Use arrow keys, Space, or Ctrl/Cmd+A.</p>
+    <div id="adamList" class="adam-list" role="listbox" aria-label="ADaM dataset files"
+         aria-multiselectable="true" aria-describedby="adamListHelp" tabindex="0"></div>
+    <div class="adam-count-row">
+      <p id="adamCount" class="dialog-note" aria-live="polite">0 of 0 selected</p>
+      <button class="btn btn-xs" id="btnAdamSelectAll" type="button">Select All</button>
+    </div>
+    <p id="adamStatus" class="dialog-note" role="status" aria-live="polite"></p>
+    <div class="adam-results-panel" id="adamResultsPanel" hidden>
+      <div class="sas-panel-head">
+        <div class="sas-view-controls" aria-label="ADaM results view controls">
+          <button class="sas-icon-btn" id="btnExpandAdamResults" type="button"
+                  aria-label="Expand panel" aria-pressed="false"
+                  title="Expand panel"></button>
+          <button class="sas-icon-btn" id="btnFullscreenAdamResults" type="button"
+                  aria-label="Enter fullscreen" aria-pressed="false"
+                  title="Enter fullscreen"></button>
+        </div>
+      </div>
+      <div id="adamResults" class="adam-results" hidden></div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-sm" id="btnAdamExport" type="button" hidden>Excel Export</button>
+      <button class="btn btn-sm" id="btnAdamClose" type="button">Close</button>
+      <button class="btn btn-sm btn-dark" id="btnAdamImport" type="button" disabled>Import</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="saveDialog">
+  <form method="dialog" id="saveForm">
+    <h2>Save a version
+      <a class="help-btn" data-help="save-dialog"
+       href="user_manual/index.html#save-dialog" target="_blank" rel="noopener"
+       title="Open the manual on saving a version" aria-label="Help for saving a version"></a></h2>
+    <p class="dialog-note" id="saveTarget">Writes the TLF Studio file and records a version.</p>
+
+    <div class="field">
+      <label for="saveDescription">What changed</label>
+      <textarea id="saveDescription" rows="3" maxlength="200" autofocus
+                placeholder="e.g. Table 9.3.1.2.1: added preferred-term row"></textarea>
+      <div class="hint">Shown against this version in the history list.</div>
+    </div>
+
+    <div class="dialog-changes" id="saveChanges"></div>
+    <div class="dialog-warn" id="saveWarn" hidden></div>
+
+    <div class="dialog-actions">
+      <button class="btn btn-sm" type="button" data-close>Cancel</button>
+      <button class="btn btn-sm btn-dark" type="submit" id="saveConfirm" value="save">Save version</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="folderPathDialog">
+  <form method="dialog" id="folderPathForm">
+    <h2>Program folder</h2>
+    <p class="dialog-note">
+      Enter or paste the program folder path.
+    </p>
+    <div class="field">
+      <label for="folderPathInput">Folder path</label>
+      <input type="text" id="folderPathInput" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-sm" type="button" data-close>Cancel</button>
+      <button class="btn btn-sm btn-dark" type="submit">Use folder</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog study-dialog" id="studyDialog" aria-labelledby="studyDialogTitle" aria-describedby="studyDialogNote">
+  <form method="dialog" id="studyForm">
+    <h2 id="studyDialogTitle">Save Study Programs</h2>
+    <p class="dialog-note" id="studyDialogNote">Save TLF programs to study program folder</p>
+    <div class="field">
+      <label for="studyNameInput">Study Name</label>
+      <input type="text" id="studyNameInput" required maxlength="60" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="studyPathInput">Study Location</label>
+      <div class="path-row">
+        <input type="text" class="mono" id="studyPathInput" required autocomplete="off" spellcheck="false">
+        <button type="button" class="btn btn-sm" id="studyBrowse">Browse</button>
+      </div>
+      <div class="hint">Select the folder where study programs will be saved.</div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-sm" data-close>Cancel</button>
+      <button type="submit" class="btn btn-sm btn-dark" id="studySave">Save Programs</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog study-dialog" id="macroDialog" aria-labelledby="macroDialogTitle">
+  <form method="dialog" id="macroForm">
+    <h2 id="macroDialogTitle">Save SAS TLF Macros</h2>
+    <div class="field">
+      <label for="macroPathInput">Study Macro Location</label>
+      <div class="path-row">
+        <input type="text" class="mono" id="macroPathInput" required autocomplete="off" spellcheck="false">
+        <button type="button" class="btn btn-sm" id="macroBrowse">Browse</button>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-sm" data-close>Cancel</button>
+      <button type="submit" class="btn btn-sm btn-dark" id="macroSave">Save Macros</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog alert-dialog" id="uncPathDialog" aria-labelledby="uncPathTitle">
+  <form method="dialog">
+    <div class="alert-head">
+      <span class="alert-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3.6 1.9 20.4h20.2z"/><path d="M12 9.8v4.6"/><path d="M12 17.6h.01"/></svg>
+      </span>
+      <h2 id="uncPathTitle">Drive-Letter Path Required</h2>
+    </div>
+    <p class="dialog-note">The selected path uses a network UNC format. Please replace it with a mapped drive path, such as <span class="mono">C:\StudyData</span>.</p>
+    <p class="dialog-note mono alert-path" id="uncPathValue"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-sm btn-dark" type="submit" autofocus>OK</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog save-programs-dialog" id="saveProgramsDialog">
+  <form method="dialog">
+    <h2>Saved SAS programs</h2>
+    <p class="dialog-note" id="saveProgramsTarget"></p>
+    <div class="dialog-note" id="saveProgramsCounts"></div>
+    <div class="dialog-changes save-programs-list" id="saveProgramsList"></div>
+    <div class="dialog-actions">
+      <button class="btn btn-sm btn-dark" type="submit">Close</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog status-info-dialog" id="statusInfoDialog" aria-labelledby="statusInfoTitle">
+  <form method="dialog">
+    <h2 id="statusInfoTitle">Program status</h2>
+    <p id="statusInfoMeaning"></p>
+    <h3>Why this happened</h3>
+    <ul id="statusInfoCauses"></ul>
+    <h3>What to do next</h3>
+    <p id="statusInfoFix"></p>
+    <div id="statusInfoDetails"></div>
+    <div class="dialog-actions">
+      <button class="btn btn-sm btn-dark" type="submit" autofocus>OK</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="authorDialog">
+  <form method="dialog" id="authorForm">
+    <h2>User Profile</h2>
+    <p class="dialog-note">
+      User name to be inserted into program headers and TLF Shells title pages.
+    </p>
+    <div class="field">
+      <label for="authorName">Name</label>
+      <input type="text" id="authorName" autocomplete="name" required autofocus>
+    </div>
+    <div class="field">
+      <label for="authorEmail">Email</label>
+      <input type="email" id="authorEmail" autocomplete="email">
+    </div>
+    <p class="line-issue" role="alert"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-sm" type="button" data-close>Cancel</button>
+      <button class="btn btn-sm btn-dark" type="submit">Save author</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="confirmDialog">
+  <form method="dialog" id="confirmForm">
+    <h2 id="confirmTitle">Are you sure?</h2>
+    <p class="dialog-note" id="confirmBody"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-sm" type="button" data-close>Cancel</button>
+      <button class="btn btn-sm btn-dark" type="submit" id="confirmOk">Continue</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog about-dialog" id="aboutDialog">
+  <form method="dialog" id="aboutForm">
+    <h2 class="about-title">TLF Studio</h2>
+    <div class="about-body">
+      <span class="about-badge">Beta v1.0</span>
+      <p>Metadata editor and deterministic SAS generator for clinical-trial TLF shells.</p>
+      <p>Created by Sy Truong &middot; Meta-Xceed, Inc. &middot; Apache License 2.0</p>
+      <p class="about-build">Build 2026.09.02</p>
+      <p class="about-build">Log path appears here when connected to the server.</p>
+      <a href="https://github.com/&lt;owner&gt;/tlf-studio" target="_blank" rel="noopener noreferrer">Source code and issues</a>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-sm btn-dark about-ok" type="submit" value="ok">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog ars-warnings-dialog" id="arsWarningsDialog">
+  <form method="dialog">
+    <h2>CDISC ARS Mapping Warnings
+      <a class="help-btn" data-help="ars-warnings"
+       href="user_manual/index.html#ars-warnings" target="_blank" rel="noopener"
+       title="Open the manual on ARS mapping warnings" aria-label="Help for ARS mapping warnings"></a></h2>
+    <p class="dialog-note">
+      These warnings did not block export. TLF Studio preserved the original
+      metadata as programming-code parameters where a native ARS mapping was not safe.
+    </p>
+    <div class="ars-warning-list" id="arsWarningsList"></div>
+    <div class="dialog-actions">
+      <button class="btn btn-sm btn-dark" type="submit" value="ok" autofocus>OK</button>
+    </div>
+  </form>
+</dialog>
+
+<footer>
+  <div class="foot">
+    <span class="foot-mark mono">TLF Studio</span>
+    <span>© 2026 Sy Truong and Meta-Xceed, Inc.</span>
+    <span class="right mono" id="footState">—</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- Fallback copies of the TLF Studio file and its companions in data/,
+     written by the Python importer so the page still works when it is opened
+     straight off disk over file:// (where fetch is blocked). When the TLF
+     Studio server is running, its API is used instead and this is ignored. -->
+<script src="data/tlf_bootstrap.js"></script>
+
+<!-- The zip container for .xlsx. The only third-party file in the tool, kept
+     here rather than fetched from a CDN so Excel export and import work with
+     no network and off a file:// page like everything else. MIT; the licence
+     sits beside it. -->
+<script src="js/vendor/fflate.min.js"></script>
+<script src="js/vendor/json-schema-draft.min.js"></script>
+
+<script src="js/tlf-validation.js"></script>
+<script src="js/tlf-excel.js"></script>
+<script src="js/tlf-workbook.js"></script>
+<script src="js/tlf-import-review.js"></script>
+<script src="js/tlf-api.js"></script>
+<script src="js/tlf-fields.js"></script>
+<script src="js/tlf-grid.js"></script>
+<script src="js/tlf-history.js"></script>
+<script src="js/tlf-ars.js"></script>
+<script src="js/tlf-help.js"></script>
+<script src="js/tlf-adam-import.js"></script>
+<script src="js/tlf-generation-settings.js"></script>
+<script src="js/tlf-rail-width.js"></script>
+<script src="js/tlf-run-progress.js"></script>
+<script src="js/tlf-studio.js"></script>
+</body>
+</html>

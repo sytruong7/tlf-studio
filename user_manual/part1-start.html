@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 1 · Start here — TLF Studio User Manual</title>
+<meta name="description" content="Part 1 of the TLF Studio user manual: Start here.">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <div class="toc-cols">
+    <div class="toc-h">Start here</div>
+    <a class="is-here" href="#getting-started">Getting started</a>
+    <a class="is-here" href="#anchor-index">Help-link anchor index</a>
+
+    <div class="toc-h">Orientation</div>
+    <a href="part2-shell.html#top-bar">Top bar</a>
+    <a href="part2-shell.html#run-programs">Run Programs</a>
+    <a href="part2-shell.html#study-select">Study Name</a>
+    <a href="part2-shell.html#tlfs">TLFs navigator</a>
+    <a href="part2-shell.html#report-header">Report header</a>
+    <a href="part2-shell.html#program-path">Program path</a>
+    <a href="part2-shell.html#details">Details rail</a>
+
+    <div class="toc-h">Editor screens</div>
+    <a href="part3-screens.html#report">Report</a>
+    <a href="part3-screens.html#rows">Rows</a>
+    <a href="part3-screens.html#analysis">Analysis Spec</a>
+    <a href="part3-screens.html#adam-datasets">ADaM Datasets</a>
+    <a href="part3-screens.html#preview">Preview</a>
+    <a href="part3-screens.html#sas">Generated SAS</a>
+    <a href="part3-screens.html#history">History</a>
+
+    <div class="toc-h">Menus and dialogs</div>
+    <a href="part4-dialogs.html#file-menu">File actions menu</a>
+    <a href="part4-dialogs.html#settings">Settings</a>
+    <a href="part4-dialogs.html#confirm-dialogs">Confirmation dialogs</a>
+    <a href="part4-dialogs.html#save-dialog">Save a version</a>
+    <a href="part4-dialogs.html#import-review">Import review</a>
+    <a href="part4-dialogs.html#user-profile">User Profile</a>
+    <a href="part4-dialogs.html#ars-warnings">ARS mapping warnings</a>
+    <a href="part4-dialogs.html#about">About</a>
+
+    <div class="toc-h">Reference</div>
+    <a href="part5-reference.html#visual-language">Visual language</a>
+    <a href="part5-reference.html#keyboard">Keyboard and shortcuts</a>
+    <a href="part5-reference.html#troubleshooting">Troubleshooting</a>
+  </div>
+</nav>
+<main>
+<div class="part"><div class="part-num">Part 1</div><h2 class="part-t">Start here</h2></div>
+
+<div class="part"><div class="part-num">Part 1</div><h2 class="part-t">Start here</h2></div>
+
+<section id="getting-started">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Getting started</div>
+    <h3>Take a study from metadata to generated SAS<span class="anchor-tag">#getting-started</span></h3>
+    <p class="lede">This is the whole product in one picture. Every other section in this
+      manual is one box on this diagram.</p>
+
+    <span class="tier tier-1">Tier 1 — Orient</span>
+    <figure>
+      <div class="diagram">
+        <svg viewBox="0 0 860 190" role="img" aria-labelledby="d1t d1d">
+          <title id="d1t">End-to-end TLF Studio workflow</title>
+          <desc id="d1d">Six sequential stages: start the server, choose a TLF, edit its
+            metadata, check the preview, generate SAS, then save a version. Editing and
+            checking form a loop until validation is clean.</desc>
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ff7a59"/><stop offset="50%" stop-color="#ff4d8d"/>
+              <stop offset="100%" stop-color="#8b5cf6"/></linearGradient>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6"
+                    markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#6f655c"/></marker>
+          </defs>
+          <g font-family="'IBM Plex Sans',sans-serif" font-size="12.5">
+            <rect x="4" y="46" width="122" height="52" rx="11" fill="#fff" stroke="rgba(28,24,21,.16)"/>
+            <text x="65" y="67" text-anchor="middle" font-weight="600" fill="#1c1815">Start</text>
+            <text x="65" y="84" text-anchor="middle" font-size="10.5" font-family="'IBM Plex Mono',monospace" fill="#6f655c">tlf_studio.py</text>
+
+            <rect x="152" y="46" width="122" height="52" rx="11" fill="#fff" stroke="rgba(28,24,21,.16)"/>
+            <text x="213" y="67" text-anchor="middle" font-weight="600" fill="#1c1815">Choose a TLF</text>
+            <text x="213" y="84" text-anchor="middle" font-size="10.5" fill="#6f655c">left navigator</text>
+
+            <rect x="300" y="46" width="122" height="52" rx="11" fill="#f2edfe" stroke="#8b5cf6"/>
+            <text x="361" y="67" text-anchor="middle" font-weight="600" fill="#1c1815">Edit metadata</text>
+            <text x="361" y="84" text-anchor="middle" font-size="10.5" fill="#6f655c">Report · Rows</text>
+
+            <rect x="448" y="46" width="122" height="52" rx="11" fill="#f2edfe" stroke="#8b5cf6"/>
+            <text x="509" y="67" text-anchor="middle" font-weight="600" fill="#1c1815">Check the shell</text>
+            <text x="509" y="84" text-anchor="middle" font-size="10.5" fill="#6f655c">Preview · Validation</text>
+
+            <rect x="596" y="46" width="122" height="52" rx="11" fill="#fff" stroke="rgba(28,24,21,.16)"/>
+            <text x="657" y="67" text-anchor="middle" font-weight="600" fill="#1c1815">Generate SAS</text>
+            <text x="657" y="84" text-anchor="middle" font-size="10.5" fill="#6f655c">and download</text>
+
+            <rect x="744" y="46" width="112" height="52" rx="11" fill="url(#g1)"/>
+            <text x="800" y="67" text-anchor="middle" font-weight="600" fill="#fff">Save</text>
+            <text x="800" y="84" text-anchor="middle" font-size="10.5" fill="#fff" opacity=".92">a version</text>
+
+            <g stroke="#6f655c" stroke-width="1.4" fill="none" marker-end="url(#ar)">
+              <path d="M126 72 H146"/><path d="M274 72 H294"/><path d="M422 72 H442"/>
+              <path d="M570 72 H590"/><path d="M718 72 H738"/>
+              <path d="M509 102 V132 H361 V104"/>
+            </g>
+            <text x="435" y="148" text-anchor="middle" font-size="10.5" fill="#6f655c"
+                  font-style="italic">while validation still reports problems</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Editing and checking form a loop. Generation is deliberately downstream of
+        validation, so a report with errors cannot quietly produce SAS.</figcaption>
+    </figure>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <h4>Open TLF Studio</h4>
+    <ol class="steps">
+      <li>Open a terminal in the <code>TLF_Studio</code> folder.</li>
+      <li>Run <code>python tlf_studio.py</code>. That is the whole command.</li>
+      <li>Wait for the editor to open. On Windows it opens in a Microsoft Edge app window
+        with no address bar and its own taskbar entry; on macOS and Linux it opens in your
+        default browser.</li>
+      <li>Click <b class="ui">Protocol Number</b> in the top bar and type your protocol
+        identifier. Generation is blocked until this is set.</li>
+    </ol>
+
+    <div class="warn"><p><b>Set the Protocol Number first.</b> Pressing
+      <b class="ui">Generate SAS</b> without it returns
+      <em>Protocol Number is required before generating SAS programs.</em> The value is
+      written into every generated program header and every TLF shell title page.</p></div>
+
+    <details>
+      <summary>The port is not fixed, and that is deliberate</summary>
+      <div class="dbody">
+        <p>Startup uses port <code>8770</code> when it is free, then checks
+          <code>8771</code> through <code>8819</code>, reporting each busy port before
+          starting on the first available one. Read the address from the startup banner
+          rather than assuming a port. Pass <code>--port 9000</code> to force one.</p>
+      </div>
+    </details>
+    <details>
+      <summary>If the banner says version history is off</summary>
+      <div class="dbody">
+        <p>TLF Studio checks for Git at startup rather than at the moment you press Save.
+          Without Git, every save keeps a dated copy under <code>data/versions/</code>
+          instead of a commit. History, compare and restore all still work — nothing is
+          switched off. Click <b class="ui">Install Git</b> to let TLF Studio run the right
+          installer for the machine, or <b class="ui">Continue without Git</b> to dismiss
+          the banner for good.</p>
+      </div>
+    </details>
+    <details>
+      <summary>If the banner says standalone</summary>
+      <div class="dbody">
+        <p>You have opened <code>index.html</code> directly off disk rather than through the
+          server. Everything loads and everything is editable, but the browser cannot write
+          to disk: <b class="ui">Save</b> downloads a copy and there is no version history.
+          Close it and run <code>python tlf_studio.py</code> instead. Standalone is a
+          fallback, not a way to work.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="anchor-index">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>For implementers</div>
+    <h3>Help-link anchor index<span class="anchor-tag">#anchor-index</span></h3>
+    <p class="lede">Every screen in TLF Studio has a section in this manual whose anchor is
+      the screen's own identifier. A help control can therefore build its target from the
+      value it already holds, with no lookup table.</p>
+
+    <div class="note"><p>For the six editor screens the anchor <b>is</b> the
+      <code>data-tab</code> value already on the segmented control, so one line covers all
+      six:<br>
+      <code>TlfHelp.point(btn, tabName)</code> sets the link to <code>user_manual/index.html#&lt;anchor&gt;</code></p></div>
+
+    <table>
+      <thead><tr><th style="width:31%">Screen as labelled in the app</th>
+        <th style="width:31%">Element or identifier</th><th>Anchor</th></tr></thead>
+      <tbody>
+        <tr><td>Report</td><td class="mono">data-tab="report"</td><td class="mono">#report</td></tr>
+        <tr><td>Rows</td><td class="mono">data-tab="rows"</td><td class="mono">#rows</td></tr>
+        <tr><td>Analysis Spec</td><td class="mono">data-tab="analysis"</td><td class="mono">#analysis</td></tr>
+        <tr><td>Preview</td><td class="mono">data-tab="preview"</td><td class="mono">#preview</td></tr>
+        <tr><td>Generated SAS</td><td class="mono">data-tab="sas"</td><td class="mono">#sas</td></tr>
+        <tr><td>History</td><td class="mono">data-tab="history"</td><td class="mono">#history</td></tr>
+        <tr><td>Top bar</td><td class="mono">body &gt; nav</td><td class="mono">#top-bar</td></tr>
+        <tr><td>TLFs</td><td class="mono">#navRail</td><td class="mono">#tlfs</td></tr>
+        <tr><td>Report header</td><td class="mono">.work-head</td><td class="mono">#report-header</td></tr>
+        <tr><td>Details</td><td class="mono">#contextRail</td><td class="mono">#details</td></tr>
+        <tr><td>File actions</td><td class="mono">#fileMenu</td><td class="mono">#file-menu</td></tr>
+        <tr><td>Save a version</td><td class="mono">#saveDialog</td><td class="mono">#save-dialog</td></tr>
+        <tr><td>Program folder fallback</td><td class="mono">#folderPathDialog</td><td class="mono">#save-programs-folder</td></tr>
+        <tr><td>Saved SAS programs</td><td class="mono">#saveProgramsDialog</td><td class="mono">#save-programs-results</td></tr>
+        <tr><td>Import review</td><td class="mono">.import-dialog</td><td class="mono">#import-review</td></tr>
+        <tr><td>User Profile</td><td class="mono">#authorDialog</td><td class="mono">#user-profile</td></tr>
+        <tr><td>CDISC ARS Mapping Warnings</td><td class="mono">#arsWarningsDialog</td><td class="mono">#ars-warnings</td></tr>
+        <tr><td>About TLF Studio</td><td class="mono">#aboutDialog</td><td class="mono">#about</td></tr>
+        <tr><td>Run Programs</td><td class="mono">#btnRunPrograms</td><td class="mono">#run-programs</td></tr>
+        <tr><td>Study Name</td><td class="mono">#studySelect</td><td class="mono">#study-select</td></tr>
+        <tr><td>Program path</td><td class="mono">#workPath</td><td class="mono">#program-path</td></tr>
+        <tr><td>ADaM Datasets</td><td class="mono">#btnAdamDatasets</td><td class="mono">#adam-datasets</td></tr>
+        <tr><td>Settings</td><td class="mono">#genSettingsTabs</td><td class="mono">#settings</td></tr>
+        <tr><td>Confirmation dialogs</td><td class="mono">#confirmDialog</td><td class="mono">#confirm-dialogs</td></tr>
+      </tbody>
+    </table>
+
+    <details>
+      <summary>Spelled-out aliases, if you would rather link by label</summary>
+      <div class="dbody">
+        <p>Each of these resolves to the same section as its primary anchor above:
+          <code>#analysis-spec</code>, <code>#generated-sas</code>,
+          <code>#tlf-navigator</code>, <code>#details-rail</code>,
+          <code>#version-history</code>, <code>#import-export</code>,
+          <code>#tlf-studio-json-file</code>. Use whichever reads better in your code; both
+          are permanent.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+
+<nav class="partnav" aria-label="Manual parts">
+  <a class="partnav-prev" href="index.html">‹ Contents</a>
+  <a class="partnav-next" href="part2-shell.html">Part 2 · Orientation — the application shell ›</a>
+</nav>
+<footer>
+  <span>TLF Studio User Manual · Beta v1.0 · Build 2026.09.02</span>
+  <span>© 2026 Sy Truong and Meta-Xceed, Inc.</span>
+</footer>
+</main>
+</div>
+</body>
+</html>

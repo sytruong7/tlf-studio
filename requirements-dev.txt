@@ -1,0 +1,5 @@
+-r requirements.txt
+# Optional: the regression suite runs with plain `python tests/test_tlf_studio.py`
+pytest>=7
+# Optional: build the stand-alone desktop bundle from TLFStudio.spec
+pyinstaller>=6

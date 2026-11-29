@@ -1,0 +1,249 @@
+/* ===========================================================================
+ * TLF Studio user manual
+ *
+ * The same visual language as the application: IBM Plex Sans for prose, IBM
+ * Plex Mono for anything technical, warm off-white ground, white cards, thin
+ * borders, coral -> pink -> violet accent. Tokens are copied from
+ * css/tlf-studio.css so the manual reads as part of the product rather than
+ * as separate documentation.
+ * ======================================================================== */
+:root{
+  --bg:#fcfbf8;
+  --ink:#1c1815;
+  --muted:#6f655c;
+  --heading:#403c38;
+  --line:rgba(28,24,21,.1);
+  --card:#ffffff;
+  --coral:#ff7a59;
+  --pink:#ff4d8d;
+  --violet:#8b5cf6;
+  --blue:#378add;
+  --green:#639922;
+  --amber:#f5a623;
+  --red:#d64545;
+  --file-excel:#217346;
+  --file-json:#b45309;
+  --grad:linear-gradient(92deg,var(--coral) 0%,var(--pink) 48%,var(--violet) 100%);
+  --tint-coral:#fff1ec;
+  --tint-violet:#f2edfe;
+  --tint-blue:#eaf3fc;
+  --tint-green:#f0f6e7;
+  --tint-amber:#fdf3e0;
+  --tint-red:#fdeeee;
+  --surface-2:#f4f1ea;
+  --surface-3:#faf8f4;
+  --radius:14px;
+  --shadow-1:rgba(28,24,21,.06);
+  --shadow-2:rgba(28,24,21,.1);
+  --btn-dark-bg:#1c1815;
+  --code-bg:#faf8f4;
+  --code-key:#0451a5;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'IBM Plex Sans',-apple-system,'Segoe UI',sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.62;
+  -webkit-font-smoothing:antialiased;font-size:15.5px;
+}
+.mono,code,kbd{font-family:'IBM Plex Mono',ui-monospace,monospace}
+a{color:inherit}
+a.link{color:#9333a8;text-decoration:none;border-bottom:1px solid rgba(147,51,168,.32)}
+a.link:hover{border-bottom-color:#9333a8}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---- shell ------------------------------------------------------------ */
+.wrap{display:grid;grid-template-columns:262px minmax(0,1fr);gap:44px;
+  max-width:1240px;margin:0 auto;padding:0 28px 96px}
+.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;
+  padding:28px 0 40px}
+.toc-h{font-size:10.5px;font-weight:600;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--muted);margin:22px 0 8px}
+.toc-h:first-child{margin-top:0}
+.toc a{display:block;padding:4px 10px;border-radius:8px;font-size:13.5px;
+  color:var(--muted);text-decoration:none;border-left:2px solid transparent}
+.toc a:hover{background:var(--surface-2);color:var(--ink)}
+main{padding-top:28px;min-width:0}
+
+/* ---- masthead --------------------------------------------------------- */
+.mast{border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:34px}
+.mast-brand{display:flex;align-items:center;gap:11px;margin-bottom:16px}
+.mast-brand svg{flex:none}
+.mast-brand span{font-size:19px;font-weight:700;letter-spacing:-.01em}
+h1{font-size:38px;line-height:1.14;letter-spacing:-.022em;font-weight:700;
+  margin-bottom:10px}
+.mast-sub{color:var(--muted);font-size:16px;max-width:60ch}
+.mast-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;
+  border-radius:999px;font-family:'IBM Plex Mono',monospace;font-size:11px;
+  font-weight:600;letter-spacing:.03em}
+.pill-grad{background:var(--grad);color:#fff}
+.pill-soft{background:var(--surface-2);color:var(--muted)}
+
+/* ---- sections --------------------------------------------------------- */
+section{scroll-margin-top:20px}
+.part{margin:56px 0 26px;padding-top:8px}
+.part-num{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+h2.part-t{font-size:15px;font-weight:600;letter-spacing:.02em;color:var(--heading);
+  padding-bottom:10px;border-bottom:2px solid var(--ink);margin-top:4px}
+
+.screen{background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:28px 30px;margin-bottom:26px;
+  box-shadow:0 1px 2px var(--shadow-1)}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:7px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--grad)}
+h3{font-size:25px;line-height:1.24;letter-spacing:-.016em;font-weight:600;
+  margin-bottom:6px}
+h4{font-size:15.5px;font-weight:600;color:var(--heading);
+  margin:26px 0 9px;letter-spacing:-.005em}
+.anchor-tag{display:inline-block;font-family:'IBM Plex Mono',monospace;
+  font-size:11px;color:var(--file-json);background:var(--tint-amber);
+  padding:2px 8px;border-radius:6px;margin-left:8px;vertical-align:2px;
+  font-weight:600}
+.lede{color:var(--muted);font-size:15.5px;max-width:66ch;margin-bottom:4px}
+p{max-width:70ch;margin-bottom:12px}
+p:last-child{margin-bottom:0}
+
+/* ---- tier 1: diagrams ------------------------------------------------- */
+.tier{display:inline-flex;align-items:center;gap:6px;
+  font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;
+  letter-spacing:.09em;text-transform:uppercase;padding:2px 8px;
+  border-radius:6px;margin-bottom:10px}
+.tier-1{background:var(--tint-violet);color:#6d3fd4}
+.tier-2{background:var(--tint-blue);color:#1e6ba8}
+.tier-3{background:var(--tint-coral);color:#c4472a}
+figure{margin:0 0 18px;padding-top:28px}
+.diagram{background:var(--surface-3);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px 18px;overflow-x:auto}
+.diagram svg{display:block;width:100%;height:auto;max-width:860px;margin:0 auto}
+figcaption{font-size:13px;color:var(--muted);margin-top:9px;max-width:70ch}
+
+/* ---- tier 2: steps ---------------------------------------------------- */
+ol.steps{list-style:none;counter-reset:s;margin:4px 0 16px}
+ol.steps>li{counter-increment:s;position:relative;padding-left:38px;
+  margin-bottom:11px;max-width:70ch}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;
+  width:24px;height:24px;border-radius:50%;background:var(--grad);color:#fff;
+  font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;
+  display:flex;align-items:center;justify-content:center}
+ul.bul{list-style:none;margin:4px 0 16px}
+ul.bul>li{position:relative;padding-left:20px;margin-bottom:8px;max-width:70ch}
+ul.bul>li::before{content:"";position:absolute;left:5px;top:10px;width:5px;
+  height:5px;border-radius:50%;background:var(--muted)}
+b.ui{font-weight:600;color:var(--ink);
+  border-bottom:1.5px solid rgba(139,92,246,.34)}
+code{background:var(--surface-2);padding:1.5px 6px;border-radius:5px;
+  font-size:.88em;color:var(--ink)}
+kbd{background:var(--card);border:1px solid var(--line);
+  border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-size:.83em;
+  font-weight:500}
+
+/* ---- tier 3: annotated screenshots ------------------------------------ */
+.shot{position:relative;display:block;border:1px solid var(--line);
+  border-radius:var(--radius);overflow:visible;background:var(--surface-3);
+  box-shadow:0 2px 10px var(--shadow-1)}
+.shot img{display:block;width:100%;height:auto;
+  border-radius:calc(var(--radius) - 1px)}
+/* Sidebar cards, menus and dialogs are captured at their true narrow width.
+   Cap them so they read at roughly life size rather than blown up to the
+   full text column. Callout badges are positioned in percentages, so they
+   follow the cap without adjustment. */
+.shot-narrow{max-width:340px}
+.shot-mid{max-width:560px}
+/* Badges sit just ABOVE the element they point at, so the control, field or
+   label being called out stays fully visible. The extra -26px lifts the badge
+   by roughly its own diameter from the anchor point; figure's padding-top and
+   .shot's visible overflow give badges near the top edge room to sit. */
+.cal{position:absolute;transform:translate(-50%,-50%) translateY(-26px);
+  width:24px;height:24px;
+  border-radius:50%;background:var(--grad);color:#fff;
+  font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 2.5px #fff,0 2px 7px rgba(28,24,21,.34);z-index:2}
+.cal-d{box-shadow:0 0 0 2.5px var(--card),0 2px 7px rgba(28,24,21,.34)}
+
+/* ---- callout boxes / progressive disclosure --------------------------- */
+details{border:1px solid var(--line);border-radius:12px;background:var(--surface-3);
+  margin:14px 0;overflow:hidden}
+details+details{margin-top:-4px}
+summary{cursor:pointer;padding:11px 16px;font-size:14px;font-weight:600;
+  color:var(--heading);list-style:none;display:flex;align-items:center;gap:9px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";font-size:11px;color:var(--muted);
+  transition:transform .16s ease;display:inline-block}
+details[open] summary::before{transform:rotate(90deg)}
+details .dbody{padding:0 16px 15px 34px;font-size:14.5px;color:var(--muted)}
+details .dbody p{max-width:64ch}
+details .dbody b.ui{color:var(--heading)}
+
+.note{border-left:3px solid var(--violet);background:var(--tint-violet);
+  padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;font-size:14.5px}
+.warn{border-left:3px solid var(--amber);background:var(--tint-amber);
+  padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;font-size:14.5px}
+.stop{border-left:3px solid var(--red);background:var(--tint-red);
+  padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;font-size:14.5px}
+.note b,.warn b,.stop b{font-weight:600}
+.note p,.warn p,.stop p{max-width:64ch}
+
+/* ---- tables ----------------------------------------------------------- */
+table{border-collapse:collapse;width:100%;margin:14px 0 18px;font-size:14px}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--muted);background:var(--surface-2);padding:9px 12px;
+  border-bottom:1px solid var(--line)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even){background:var(--surface-3)}
+td .mono{font-size:13px}
+
+/* ---- swatches --------------------------------------------------------- */
+.sw{display:inline-block;width:13px;height:13px;border-radius:4px;
+  border:1px solid var(--line);vertical-align:-2px;margin-right:7px}
+.btnex{display:inline-flex;align-items:center;justify-content:center;
+  padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:600;
+  border:1px solid var(--line);background:transparent}
+.btnex.primary{background:var(--grad);color:#fff;border:none}
+.btnex.dark{background:var(--btn-dark-bg);color:#fff;border-color:var(--btn-dark-bg)}
+.btnex.danger{color:var(--red);border-color:rgba(214,69,69,.3)}
+
+footer{border-top:1px solid var(--line);margin-top:56px;padding-top:22px;
+  font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:14px;
+  justify-content:space-between}
+
+@media (max-width:940px){
+  .wrap{grid-template-columns:1fr;gap:0}
+  .toc{position:static;max-height:none;padding:24px 0 8px;
+    border-bottom:1px solid var(--line);margin-bottom:8px}
+  .toc-cols{columns:2;column-gap:24px}
+  h1{font-size:30px}
+  .screen{padding:22px 18px}
+}
+@media print{
+  .toc{display:none}.wrap{grid-template-columns:1fr;max-width:none}
+  .screen{break-inside:avoid;box-shadow:none}
+  details{open:true}details .dbody{display:block}
+}
+
+/* ---- multi-file chrome ------------------------------------------------- */
+/* Added by build.py. The manual is a set of linked files rather than one
+   document, so it needs a way back to the contents and on to the next part. */
+.partnav{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin:44px 0 0;padding-top:20px;border-top:1px solid var(--line);
+  font-size:14px;font-weight:600}
+.partnav a{color:var(--muted);text-decoration:none}
+.partnav a:hover{color:var(--ink)}
+.partnav-next{margin-left:auto;text-align:right}
+.toc a.is-here{color:var(--ink);font-weight:600;
+  border-left:2px solid var(--pink);margin-left:-9px;padding-left:7px}
+.partlist a{display:block;padding:7px 0;border-bottom:1px solid var(--line);
+  color:var(--ink);text-decoration:none;font-size:14.5px}
+.partlist a:last-child{border-bottom:0}
+.partlist a:hover{color:var(--pink)}
+.partlist b{font-family:'IBM Plex Mono',monospace;font-size:12.5px;
+  letter-spacing:.04em;color:var(--muted);margin-right:10px}
+@media print{.partnav{display:none}}

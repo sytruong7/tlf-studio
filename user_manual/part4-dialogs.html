@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 4 · Menus and dialogs — TLF Studio User Manual</title>
+<meta name="description" content="Part 4 of the TLF Studio user manual: Menus and dialogs.">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <div class="toc-cols">
+    <div class="toc-h">Start here</div>
+    <a href="part1-start.html#getting-started">Getting started</a>
+    <a href="part1-start.html#anchor-index">Help-link anchor index</a>
+
+    <div class="toc-h">Orientation</div>
+    <a href="part2-shell.html#top-bar">Top bar</a>
+    <a href="part2-shell.html#run-programs">Run Programs</a>
+    <a href="part2-shell.html#study-select">Study Name</a>
+    <a href="part2-shell.html#tlfs">TLFs navigator</a>
+    <a href="part2-shell.html#report-header">Report header</a>
+    <a href="part2-shell.html#program-path">Program path</a>
+    <a href="part2-shell.html#details">Details rail</a>
+
+    <div class="toc-h">Editor screens</div>
+    <a href="part3-screens.html#report">Report</a>
+    <a href="part3-screens.html#rows">Rows</a>
+    <a href="part3-screens.html#analysis">Analysis Spec</a>
+    <a href="part3-screens.html#adam-datasets">ADaM Datasets</a>
+    <a href="part3-screens.html#preview">Preview</a>
+    <a href="part3-screens.html#sas">Generated SAS</a>
+    <a href="part3-screens.html#history">History</a>
+
+    <div class="toc-h">Menus and dialogs</div>
+    <a class="is-here" href="#file-menu">File actions menu</a>
+    <a class="is-here" href="#settings">Settings</a>
+    <a class="is-here" href="#confirm-dialogs">Confirmation dialogs</a>
+    <a class="is-here" href="#save-dialog">Save a version</a>
+    <a class="is-here" href="#import-review">Import review</a>
+    <a class="is-here" href="#user-profile">User Profile</a>
+    <a class="is-here" href="#ars-warnings">ARS mapping warnings</a>
+    <a class="is-here" href="#about">About</a>
+
+    <div class="toc-h">Reference</div>
+    <a href="part5-reference.html#visual-language">Visual language</a>
+    <a href="part5-reference.html#keyboard">Keyboard and shortcuts</a>
+    <a href="part5-reference.html#troubleshooting">Troubleshooting</a>
+  </div>
+</nav>
+<main>
+<div class="part"><div class="part-num">Part 4</div><h2 class="part-t">Menus and dialogs</h2></div>
+
+<div class="part"><div class="part-num">Part 4</div><h2 class="part-t">Menus and dialogs</h2></div>
+
+<section id="file-menu">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>File actions</div>
+    <h3>Everything that applies to the study, in one menu<span class="anchor-tag">#file-menu</span></h3>
+    <p class="lede">The <b class="ui">⋯</b> button in the top bar opens the study-level
+      actions. Several also appear as buttons on the screen where they are most useful; they
+      are the same action either way.</p>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot shot-narrow">
+        <img src="img/filemenu.png" alt="The file actions menu, a white rounded panel with
+          seven items each preceded by a line icon: Import Metadata, Export Metadata,
+          Download SAS Programs, Download TOC, Download TLF Shells, QC Against Template, then
+          a separator, User Profile with a circular avatar, another separator, and Log Out.">
+      </div>
+      <figcaption>Separators group the metadata actions, the account item and the exit.</figcaption>
+    </figure>
+
+    <table>
+      <thead><tr><th style="width:38%">Item</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><b class="ui">Import Metadata (.xlsx)</b></td><td>Opens the <a class="link" href="#import-review">import review</a>.</td></tr>
+        <tr><td><b class="ui">Export Metadata (.xlsx)</b></td><td>Writes the ticked TLFs to an Excel workbook.</td></tr>
+        <tr><td><b class="ui">Download Programs (.zip)</b></td><td>Downloads a timestamped ZIP of programs for the ticked TLFs.</td></tr>
+        <tr><td><b class="ui">Save Programs (.sas)</b></td><td>Opens <a class="link" href="#save-programs-folder">Save Study Programs</a>.</td></tr>
+        <tr><td><b class="ui">Download TOC</b></td><td>Downloads the table of contents for the ticked TLFs.</td></tr>
+        <tr><td><b class="ui">Download TOC (all TLFs)</b></td><td>Downloads the table of contents for every TLF.</td></tr>
+        <tr><td><b class="ui">Refresh existing TOC…</b></td><td>Updates an existing TOC workbook.</td></tr>
+        <tr><td><b class="ui">Download TLF Shells</b></td><td>Downloads Word shells for the ticked TLFs.</td></tr>
+        <tr><td><b class="ui">QC Against Template</b></td><td>Downloads a text comparison against the shell templates for the ticked TLFs.</td></tr>
+        <tr><td><b class="ui">Settings</b></td><td>Opens generation and run settings.</td></tr>
+        <tr><td><b class="ui">User Manual</b></td><td>Opens this manual in its own browser tab. Later help links reuse that tab.</td></tr>
+        <tr><td><b class="ui">User Profile</b></td><td>Opens the <a class="link" href="#user-profile">User Profile</a> dialog.</td></tr>
+        <tr><td><b class="ui">Log Out</b></td><td>Offers to save unsaved edits, remembers the open TLF and tab if a User Profile is set, then stops the server and closes the tab.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="save-dialog">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Save a version</div>
+    <h3>Describe the change while you still remember it<span class="anchor-tag">#save-dialog</span></h3>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Press <kbd>Ctrl</kbd>+<kbd>S</kbd> or <kbd>Cmd</kbd>+<kbd>S</kbd>. If you clicked
+        <b class="ui">Save</b> and had unsaved edits, this same dialog appears after you
+        choose the program folder.</li>
+      <li>Type what changed in <b class="ui">What changed</b>. Be specific — this line is
+        what you will be scanning in six months.</li>
+      <li>Read the change list beneath the box. It is what will be recorded.</li>
+      <li>Click <b class="ui">Save version</b>.</li>
+    </ol>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot shot-mid">
+        <img src="img/dlg-save.png" alt="The Save a version dialog. A heading Save a version,
+          a note about writing the TLF Studio file and recording a version, a What changed
+          text area with the placeholder example Table 9.3.1.2.1 colon added preferred-term
+          row, a hint that it is shown against this version in the history list, and Cancel
+          and Save version buttons at the foot.">
+        <span class="cal" style="left:50%;top:38%">2</span>
+        <span class="cal" style="left:88%;top:92%">4</span>
+      </div>
+      <figcaption>The placeholder shows the level of detail worth writing.</figcaption>
+    </figure>
+
+    <div class="note"><p><b>Saving is not the same as writing the file.</b> With the server
+      running, your edits are already on disk as you type. Save is what creates the
+      recoverable, described version.</p></div>
+  </div>
+</section>
+
+<section id="save-programs-folder">
+  <span id="save-programs-results"></span>
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Save programs to a folder</div>
+    <h3>Write generated SAS into the study program tree<span class="anchor-tag">#save-programs-folder</span></h3>
+    <p class="lede">The top-bar <b class="ui">Save</b> button is for handing generated
+      programs back to the study folder. It uses the reports checked in the TLF navigator,
+      keeps the TLF Studio file versioned, and writes each SAS program where it belongs
+      under the folder you choose.</p>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Tick the TLFs you want in the navigator. If none are checked, Save stops before it
+        asks for a folder.</li>
+      <li>Click <b class="ui">Save</b> to open <b class="ui">Save Study Programs</b>.
+        <b class="ui">Study Name</b> starts with the Protocol Number. Enter the
+        <b class="ui">Study Location</b> or use <b class="ui">Browse</b>, then click
+        <b class="ui">Save Programs</b>. If <b class="ui">Drive-Letter Path Required</b>
+        appears for a UNC path, choose the corresponding mapped drive.</li>
+      <li>If you have unsaved edits, complete the <a class="link" href="#save-dialog">Save a
+        version</a> dialog. Cancelling either dialog stops the whole operation.</li>
+      <li>Read <b class="ui">Saved SAS programs</b> for paths and statuses. Click a status pill to open <b class="ui">Program status</b> and read <b class="ui">Why this happened</b> and <b class="ui">What to do next</b>.</li>
+    </ol>
+
+    <p>Save Programs looks for <code>utilities/TLF_TOC.xlsx</code> in each saved
+      program’s folder and up to four parent folders. For matching TOC rows, it syncs
+      titles, footnotes, Type, and Number, preserving existing values when the metadata
+      leaves them blank. A changed workbook gets a backup in <code>_tlf_toc_backup</code>.</p>
+    <p>The completion toast summarizes the TOC result. <b class="ui">Saved SAS programs</b>
+      lists the details, including missing TOC rows or a workbook you need to close before
+      retrying.</p>
+
+    <h4>Where files are written</h4>
+    <ul>
+      <li>TLF Studio scans the selected folder recursively for existing <span class="mono">.sas</span>
+        files, skipping hidden and symlinked folders and the <code>archive</code> and <code>_not_applicable</code> folders.</li>
+      <li>If exactly one existing file has the same name, that file is updated in place and
+        keeps its current filename casing.</li>
+      <li>If no matching file exists, the new program is written at the selected folder root.</li>
+      <li>If the same filename exists in more than one subfolder, TLF Studio does not guess:
+        the file is marked <span class="mono">ambiguous</span> and each matching path is
+        shown for you to resolve.</li>
+      <li>If the generated content is identical to the existing file, the file is marked
+        <span class="mono">unchanged</span> and its modified date is left alone.</li>
+    </ul>
+
+    <h4>Status meanings</h4>
+    <table>
+      <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><span class="mono">created</span></td><td>A new file was written at the
+          selected folder root.</td></tr>
+        <tr><td><span class="mono">updated</span></td><td>An existing file was archived before being replaced in place.</td></tr>
+        <tr><td><span class="mono">unchanged</span></td><td>The target already matched the
+          generated SAS, so it was not rewritten.</td></tr>
+        <tr><td><span class="mono">ambiguous</span></td><td>More than one existing file had
+          the same name, so nothing was written for that file.</td></tr>
+        <tr><td><span class="mono">failed</span></td><td>The program could not be generated
+          or written. Fix the listed error and run Save again.</td></tr>
+        <tr><td><span class="mono">stale</span></td><td>A file for a Not applicable TLF was left in place because it was not an untouched Studio placeholder or the name was shared.</td></tr>
+        <tr><td><span class="mono">removed</span></td><td>An untouched Studio placeholder for a Not applicable TLF was deleted.</td></tr>
+        <tr><td><span class="mono">not_applicable</span></td><td>Generation was skipped because the report is Not applicable for the study.</td></tr>
+        <tr><td><span class="mono">archived</span></td><td>A Studio program whose report is absent from the metadata was moved to the archive folder.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note"><p><b>Generate SAS still works the same way.</b> Save to folder is an
+      extra export. The <span class="mono">generated/</span> folder and generation manifest
+      are still refreshed, and <b class="ui">Generate SAS</b>, ZIP download and
+      <kbd>Ctrl</kbd>+<kbd>S</kbd> keep their existing jobs.</p></div>
+  </div>
+</section>
+
+<section id="import-review">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Import review</div>
+    <h3>The gate between a workbook and a changed study<span class="anchor-tag">#import-review</span></h3>
+    <p class="lede">Choosing a file does not import it. TLF Studio parses the workbook,
+      compares it with the open study and shows you the result first. A workbook marked <code>Export Scope = selected</code> merges the included TLFs into the study and keeps omitted TLFs. Full-study and legacy workbooks replace the study.</p>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Read the summary of what the file contains and what it would change.</li>
+      <li>Read any validation errors. A workbook with errors cannot be imported at all.</li>
+      <li>Click <b class="ui">Cancel</b> to abandon, which leaves the open study completely
+        untouched, or confirm to apply.</li>
+      <li>With the server running, confirmation saves a version with the description <code>Imported from Excel — &lt;file&gt; — &lt;stamp&gt;</code>. In standalone mode, the import remains an unsaved edit.</li>
+    </ol>
+
+    <div class="warn"><p><b>Two rules this dialog exists to enforce.</b> Excel is forgiving
+      in ways SAS metadata is not — a controlled value pasted over a dropdown, a TLF number
+      typed with a trailing space — and the cost of letting that through is a study that
+      generates wrong SAS. And nothing is applied before the summary is read, so
+      <b class="ui">Cancel</b> is always safe.</p></div>
+  </div>
+</section>
+
+<section id="settings">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Settings</div>
+    <h3>Configure SAS generation and execution<span class="anchor-tag">#settings</span></h3>
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Open <b class="ui">⋯</b> and choose <b class="ui">Settings</b>. Check whether the source reads <b class="ui">Saved file: …</b> or <b class="ui">Using built-in defaults</b>.</li>
+      <li>Review the <b class="ui">Session &amp; Style</b>, <b class="ui">TOC &amp; Paging</b>, <b class="ui">Data &amp; Treatment</b>, <b class="ui">Layout &amp; Display</b>, <b class="ui">Summary</b>, and <b class="ui">Descriptive</b> tabs.</li>
+      <li>On the <b class="ui">Run SAS</b> tab, set <b class="ui">SAS path</b> and <b class="ui">SAS options</b>. Choose sequential or simultaneous execution. For simultaneous execution, set <b class="ui">Simultaneous jobs</b> to 2–8.</li>
+      <li><b class="ui">Play a sound when runs and saves finish</b> is on by default.
+        A single high tone indicates success, and two low tones mean the result needs attention.
+        Clear the checkbox and save Settings to mute future completions.</li>
+      <li>Save the settings. Changes to generation settings mark generated programs out of date.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="confirm-dialogs">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Confirmation dialogs</div>
+    <h3>Review changes before confirming<span class="anchor-tag">#confirm-dialogs</span></h3>
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>When <b class="ui">This file changed on disk</b> appears, review the conflict before choosing <b class="ui">Overwrite with mine</b>.</li>
+      <li>Confirm <b class="ui">Restore</b> to restore a version from History or <b class="ui">Delete</b> to remove the current TLF.</li>
+      <li>If <b class="ui">Unsaved changes</b> appears on Log Out, choose <b class="ui">OK</b> to save before logging out, or <b class="ui">Cancel</b> to keep working.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="user-profile">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>User Profile</div>
+    <h3>Set the name that appears in program headers<span class="anchor-tag">#user-profile</span></h3>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Open the <a class="link" href="#file-menu">file actions menu</a> and click
+        <b class="ui">User Profile</b>.</li>
+      <li>Enter your <b class="ui">Name</b>. It is written into generated program headers and
+        TLF shell title pages, and it becomes the author on every version you record.</li>
+      <li>Enter your <b class="ui">Email</b>.</li>
+      <li>Click <b class="ui">Save author</b>.</li>
+    </ol>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot shot-mid">
+        <img src="img/dlg-author.png" alt="The User Profile dialog. A heading User Profile, a
+          note that the user name is inserted into program headers and TLF Shells title
+          pages, a Name field, an Email field, and Cancel and Save author buttons.">
+        <span class="cal" style="left:50%;top:47%">2</span>
+        <span class="cal" style="left:50%;top:70%">3</span>
+        <span class="cal" style="left:88%;top:91%">4</span>
+      </div>
+      <figcaption>The menu avatar shows your initials once a full name is set.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="ars-warnings">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>CDISC ARS Mapping Warnings</div>
+    <h3>Understand what did not map cleanly to ARS<span class="anchor-tag">#ars-warnings</span></h3>
+    <p class="lede">This dialog opens from <b class="ui">View Mapping Warnings</b>, which
+      appears on the <a class="link" href="part3-screens.html#history">History</a> screen after a CDISC ARS
+      export that produced warnings.</p>
+    <div class="note"><p><b>Warnings did not block the export.</b> Where a native ARS mapping
+      was not safe, TLF Studio preserved your original metadata as programming-code
+      parameters rather than guessing at an equivalent. Nothing was dropped. Review each
+      warning before you hand the file to anyone who will consume it as ARS.</p></div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>About TLF Studio</div>
+    <h3>Confirm the build you are running<span class="anchor-tag">#about</span></h3>
+    <p class="lede">Click the <b class="ui">TLF Studio</b> mark at the far left of the top
+      bar. Quote the version, build number and log path in any defect report.</p>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot shot-mid">
+        <img src="img/dlg-about.png" alt="The About dialog. A heading TLF Studio, a gradient
+          Beta v1.0 badge, product description, creator and license line, the build number,
+          source-code link, and a black OK button.">
+      </div>
+      <figcaption>Version and build, as documented on this manual's masthead.</figcaption>
+    </figure>
+    <p>The About dialog also shows the local log path,
+      <code>logs/tlf_studio_server.log</code>, with a copy-path control.</p>
+  </div>
+</section>
+
+
+<nav class="partnav" aria-label="Manual parts">
+  <a class="partnav-prev" href="part3-screens.html">‹ Part 3 · The six editor screens</a>
+  <a class="partnav-next" href="part5-reference.html">Part 5 · Reference ›</a>
+</nav>
+<footer>
+  <span>TLF Studio User Manual · Beta v1.0 · Build 2026.09.02</span>
+  <span>© 2026 Sy Truong and Meta-Xceed, Inc.</span>
+</footer>
+</main>
+</div>
+</body>
+</html>
