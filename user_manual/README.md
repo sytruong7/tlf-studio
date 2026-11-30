@@ -1,6 +1,6 @@
 # TLF Studio User Manual — package contents
 
-Build 2026.09.02 · Beta v1.0 · Meta-Xceed, Inc.
+Build 2026.11.29 · 1.0.0-beta.1 · Meta-Xceed, Inc.
 
 ## What is in this folder
 

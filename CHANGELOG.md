@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the
 application's release label. The SAS generator also has its own
-`GENERATOR_VERSION` (currently 1.12), which changes whenever generated SAS
+`GENERATOR_VERSION`, which changes whenever generated SAS
 changes.
 
 ## [Unreleased]
@@ -67,7 +67,7 @@ changes.
   replacements are added, **Download TLF Shells** reports that the Word
   template is missing.
 
-## [Beta v1.0] - 2026-09-26
+## [v1.0 Beta] - 2026-09-26
 
 Internal beta: metadata editor, deterministic SAS generator (generator 1.5)
 with SOC/PT hierarchy ordering, record-expansion preprocessing, generation

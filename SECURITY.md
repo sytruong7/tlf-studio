@@ -4,7 +4,7 @@
 
 | Version | Supported |
 |---|---|
-| Latest release on `main` (Beta v1.0) | Yes |
+| Latest release on `main` (1.0.0-beta.1) | Yes |
 | Older snapshots | No |
 
 ## Reporting a vulnerability

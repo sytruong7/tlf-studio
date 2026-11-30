@@ -159,7 +159,7 @@ ROUTER = """<script>
 """
 
 FOOTER = """<footer>
-  <span>TLF Studio User Manual · Beta v1.0 · Build 2026.09.02</span>
+  <span>TLF Studio User Manual · 1.0.0-beta.1 · Build 2026.11.29</span>
   <span>© 2026 Sy Truong and Meta-Xceed, Inc.</span>
 </footer>
 """
