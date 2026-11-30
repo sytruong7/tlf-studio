@@ -1317,9 +1317,7 @@
 
   function renderWorkHead() {
     var report = currentReport();
-    var folder = Api.connected
-      ? (state.programFolder || (state.server && state.server.generatedDir) || 'generated')
-      : 'generated';
+    var folder = runFolder() || 'generated';
     state.workPathShown = report ? joinProgramPath(folder, sasFileName(report)) : '';
     dom.workPath.value = state.workPathShown;
     dom.workPath.title = state.workPathShown;
@@ -1406,8 +1404,9 @@
     var report = currentReport();
     if (!report || dom.btnDownloadRtf.disabled) return;
     var name = sasFileName(report);
+    var run = state.runResults[name];
     dom.btnDownloadRtf.disabled = true;
-    Api.downloadRtf(name).then(function (result) {
+    Api.downloadRtf(name, run && run.folder).then(function (result) {
       download(result.fileName, base64ToBytes(result.content), 'application/rtf');
     }).catch(function (error) {
       toast('Could not download RTF: ' + (error.message || error), 'err');
@@ -2898,8 +2897,13 @@
     if (saved && next && typeof next.run === 'function') next.run();
   }
 
+  function runFolder() {
+    if (!Api.connected) return '';
+    return state.programFolder || (state.server && state.server.generatedDir) || '';
+  }
+
   function renderRunProgramsButton() {
-    dom.btnRunPrograms.hidden = !(Api.connected && state.programFolder);
+    dom.btnRunPrograms.hidden = !runFolder();
     dom.btnRunPrograms.disabled = !!state.runningPrograms;
     if (!state.runningPrograms) dom.btnRunPrograms.textContent = 'Run Programs';
   }
@@ -2915,7 +2919,8 @@
 
   function runCheckedPrograms() {
     if (state.runningPrograms) return;
-    if (!Api.connected || !state.programFolder) {
+    var folder = runFolder();
+    if (!folder) {
       toast('Save programs to a folder while connected before running them.', 'err');
       return;
     }
@@ -2924,7 +2929,7 @@
       toast('Select at least one TLF before running programs.', 'err');
       return;
     }
-    if (isUncPath(state.programFolder)) {
+    if (isUncPath(folder)) {
       toast('Could not run programs: The program folder uses a network UNC path. Use a mapped drive path, such as C:\\StudyData.',
         'err', {label: 'Browse', run: browseProgramFolder});
       return;
@@ -2943,12 +2948,15 @@
       dom.runProgramsStatus.textContent = message;
     }
     progress(0, programs.length, '');
-    Api.runPrograms(state.programFolder, programs, progress).then(function (payload) {
+    Api.runPrograms(folder, programs, progress).then(function (payload) {
       var counts = payload.counts || {};
       var failures = (counts.error || 0) + (counts.missing || 0) + (counts.ambiguous || 0);
       var files = payload.files || [];
       files.forEach(function (file) {
-        state.runResults[file.fileName] = {status: file.status, issues: file.issues, log: file.log, rtf: file.rtf};
+        state.runResults[file.fileName] = {
+          status: file.status, issues: file.issues, log: file.log, rtf: file.rtf,
+          folder: payload.folder || folder
+        };
       });
       renderRail();
       renderRtfButton();

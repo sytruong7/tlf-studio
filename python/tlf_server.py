@@ -767,6 +767,20 @@ def _validate_export_folder(value: object, label: str = "program folder") -> Pat
     return folder
 
 
+def _validate_run_folder(value: object) -> Path:
+    folder = Path(S.as_text(value).strip())
+    generated = GENERATED_DIR.resolve()
+    try:
+        in_generated_folder = folder.is_absolute() and folder.resolve() == generated
+    except (OSError, RuntimeError):
+        in_generated_folder = False
+    if in_generated_folder:
+        if not generated.is_dir():
+            raise ValueError("Generate SAS first, then Run Programs.")
+        return generated
+    return _validate_export_folder(value)
+
+
 def _refused_export_roots() -> tuple[set, tuple]:
     """Return exact folders and folder trees refused for program export."""
     home = Path.home().resolve()
@@ -1059,7 +1073,7 @@ def validate_run_settings(body) -> list[str]:
 
 def api_run_programs(query: dict, body: dict, progress=None) -> tuple:
     try:
-        folder = _validate_export_folder(body.get("folder"))
+        folder = _validate_run_folder(body.get("folder"))
         raw = body.get("programs")
         if not isinstance(raw, list) or not raw:
             raise ValueError("Select at least one TLF before running programs.")
@@ -1120,10 +1134,8 @@ def api_run_programs(query: dict, body: dict, progress=None) -> tuple:
 def api_rtf(query: dict, body: dict) -> tuple:
     try:
         program = _validate_program_name(body.get("program"))
-        saved_folder = _read_program_folder()
-        if not saved_folder:
-            raise ValueError("Save Programs to a folder before downloading RTF output.")
-        folder = _validate_export_folder(saved_folder)
+        run_folder = body.get("folder") or _read_program_folder() or str(GENERATED_DIR)
+        folder = _validate_run_folder(run_folder)
     except ValueError as exc:
         return {"ok": False, "error": str(exc)}, HTTPStatus.BAD_REQUEST
     _, target, _ = _root_target(folder, _index_sas_targets(folder), program)

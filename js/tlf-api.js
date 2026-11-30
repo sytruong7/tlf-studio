@@ -374,11 +374,11 @@
       : request('/api/programs-bundle', { method: 'POST', body: body });
   };
 
-  api.downloadRtf = function (program) {
+  api.downloadRtf = function (program, folder) {
     if (!api.connected) {
       return Promise.reject(new Error('Download RTF needs the TLF Studio server.'));
     }
-    return request('/api/rtf', { method: 'POST', body: { program: program } });
+    return request('/api/rtf', { method: 'POST', body: { program: program, folder: folder } });
   };
 
   api.downloadToc = function (payload) {

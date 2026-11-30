@@ -266,10 +266,77 @@ def test_state_without_git():
             equal(payload["git"]["storage"], "files", "server state uses file versioning")
 
 
+def test_run_folder_fallback():
+    print("\nRun Programs generated folder fallback")
+    import os
+    from unittest import mock
+
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp).resolve()
+        generated = root / "generated"
+        with mock.patch.dict(os.environ, {"TLF_STUDIO_HOME":
+                             os.environ.get("TLF_STUDIO_HOME") or str(root)}):
+            import tlf_server as server
+        with mock.patch.multiple(server, ROOT=root, DATA_DIR=root, GENERATED_DIR=generated,
+                                 PROGRAM_FOLDER_FILE=root / "program_folder.json"):
+            try:
+                server._validate_run_folder(str(generated))
+            except ValueError as error:
+                check("Generate SAS first" in str(error), "missing generated folder prompts generation")
+            else:
+                check(False, "missing generated folder is rejected")
+
+            generated.mkdir()
+            equal(server._validate_run_folder(str(generated)), generated,
+                  "Run Programs accepts the generated folder")
+            subfolder = generated / "nested"
+            subfolder.mkdir()
+            for validate, folder in ((server._validate_export_folder, generated),
+                                     (server._validate_run_folder, subfolder)):
+                try:
+                    validate(str(folder))
+                except ValueError as error:
+                    check("outside TLF Studio's generated folder" in str(error),
+                          "generated folder exception applies only to runs in the exact folder")
+                else:
+                    check(False, "folder still requires export validation")
+
+            program = generated / "t_x.sas"
+            program.touch()
+            output = generated / "t_x.rtf"
+            output.write_bytes(b"{\\rtf1 Test}")
+            with mock.patch.object(server.RUN, "find_rtf_outputs",
+                                   return_value=[str(output)]) as find_rtf:
+                payload, status = server.api_rtf({}, {"program": program.name})
+                equal(int(status), 200, "Download RTF works without a saved program folder")
+                equal(payload.get("fileName"), output.name, "Download RTF returns the generated output")
+                equal(find_rtf.call_args, mock.call(program.with_suffix(".log")),
+                      "Download RTF checks the log in the generated folder")
+
+            selected = root / "selected"
+            selected.mkdir()
+            (selected / program.name).touch()
+            selected_output = selected / "selected.rtf"
+            selected_output.write_bytes(b"{\\rtf1 Selected}")
+            with mock.patch.object(server.RUN, "find_rtf_outputs",
+                                   return_value=[str(selected_output)]) as find_rtf:
+                payload, status = server.api_rtf({}, {"program": program.name, "folder": str(selected)})
+                equal(int(status), 200, "Download RTF accepts the folder used for the run")
+                equal(payload.get("fileName"), selected_output.name, "Download RTF uses the run output")
+                equal(find_rtf.call_args, mock.call(selected / "t_x.log"),
+                      "Download RTF checks the log in the selected folder")
+
+    editor = (ROOT / "js/tlf-studio.js").read_text(encoding="utf-8")
+    for name in ("renderRunProgramsButton", "runCheckedPrograms"):
+        body = editor.split(f"  function {name}() {{", 1)[1].split("\n  }", 1)[0]
+        check("runFolder()" in body, f"{name} uses the effective run folder")
+
+
 def main():
     test_run_progress_estimates()
     test_save_macros()
     test_state_without_git()
+    test_run_folder_fallback()
     if not _failures:
         print("Run Programs progress and Save SAS Macros tests passed.")
     return int(bool(_failures))
