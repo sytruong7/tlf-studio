@@ -8,6 +8,10 @@ changes.
 
 ## [Unreleased]
 
+### Fixed
+- The editor starts and saves when Git is not installed; `/api/state` no longer fails with `FileNotFoundError`.
+- When the server reports an error, the editor says so and points to the server log, instead of saying the server is not running.
+
 ## [1.0.0-beta.1] - 2026-11-29
 
 ### Fixed

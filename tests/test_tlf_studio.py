@@ -236,9 +236,40 @@ def test_save_macros():
                     server._JOBS.pop(job_id, None)
 
 
+def test_state_without_git():
+    print("\nServer state without Git")
+    import os
+    from unittest import mock
+
+    import tlf_git as GIT
+
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        metadata = root / "tlf_metadata.json"
+        with mock.patch.dict(os.environ, {"TLF_STUDIO_HOME":
+                             os.environ.get("TLF_STUDIO_HOME") or str(root)}):
+            import tlf_server as server
+        with mock.patch.object(GIT, "is_installed", return_value=False), \
+                mock.patch.dict(os.environ, {"PATH": ""}), \
+                mock.patch.multiple(server, ROOT=root, DATA_DIR=root, METADATA_FILE=metadata):
+            equal(GIT._run_raw(["git", "--version"], cwd=None).returncode, 127,
+                  "missing Git is reported as a failed command")
+            equal(GIT.read_author(root), (GIT.DEFAULT_AUTHOR_NAME, GIT.DEFAULT_AUTHOR_EMAIL),
+                  "missing Git uses the default author")
+            (root / GIT.USER_NAME_FILE).write_text("Name: Local Author\n", encoding="utf-8")
+            equal(GIT.read_author(root), ("Local Author", GIT.DEFAULT_AUTHOR_EMAIL),
+                  "missing Git preserves profile values and defaults missing fields")
+            equal(GIT.Repo(root, metadata).open().status()["available"], False,
+                  "repository status is unavailable without Git")
+            payload, status = server.api_state({}, {})
+            equal(int(status), 200, "server state succeeds without Git")
+            equal(payload["git"]["storage"], "files", "server state uses file versioning")
+
+
 def main():
     test_run_progress_estimates()
     test_save_macros()
+    test_state_without_git()
     if not _failures:
         print("Run Programs progress and Save SAS Macros tests passed.")
     return int(bool(_failures))

@@ -389,8 +389,12 @@ def _install_linux(hint: dict) -> dict:
 
 def _run_raw(command: list, cwd, env=None,
              timeout=None) -> subprocess.CompletedProcess:
-    return subprocess.run(command, cwd=cwd, env=env, timeout=timeout,
-                          capture_output=True, text=True, check=False)
+    try:
+        return subprocess.run(command, cwd=cwd, env=env, timeout=timeout,
+                              capture_output=True, text=True, check=False)
+    except OSError as exc:
+        return subprocess.CompletedProcess(command, 127, stdout="",
+                                           stderr=f"{command[0]}: {exc}")
 
 
 def _normalize(folder) -> str:
@@ -611,7 +615,7 @@ def read_author(folder: str) -> tuple:
     except OSError:
         pass
 
-    if not name or not email:
+    if (not name or not email) and is_installed():
         for key, target in (("user.name", "name"), ("user.email", "email")):
             result = _run_raw(["git", "config", "--get", key], cwd=folder)
             value = (result.stdout or "").strip()

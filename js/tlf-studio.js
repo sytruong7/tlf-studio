@@ -576,6 +576,7 @@
       state.legacyMigrated = normalizeLegacyReportFields(state.metadata);
       state.baseSha = (state.history[0] && state.history[0].sha) || '';
       start();
+      if (Api.serverError) toast(serverErrorMessage(Api.serverError), 'err');
     }).catch(function (error) {
       dom.loadState.innerHTML = '';
       dom.loadState.appendChild(el('span', null,
@@ -4554,9 +4555,14 @@
       parts[parts.length - 1].charAt(0)).toUpperCase();
   }
 
+  function serverErrorMessage(message) {
+    return 'The TLF Studio server reported an error: ' + message + ' See the server log.';
+  }
+
   function showGenerationProfile() {
     if (!Api.connected) {
-      toast('Settings are available while the TLF Studio server is running.', 'err');
+      toast(Api.serverError ? serverErrorMessage(Api.serverError) :
+        'Settings are available while the TLF Studio server is running.', 'err');
       return;
     }
     if (dom.genSettingsDialog.open) return;

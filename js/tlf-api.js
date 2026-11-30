@@ -33,6 +33,7 @@
     git: null,
     gitSetup: null,
     server: null,
+    serverError: '',
     lastError: ''
   };
 
@@ -155,6 +156,7 @@
     return request('/api/state')
       .then(function (payload) {
         api.connected = true;
+        api.serverError = '';
         api.git = payload.git || null;
         api.gitSetup = payload.gitSetup || null;
         api.server = payload.server || null;
@@ -181,6 +183,7 @@
       .catch(function (error) {
         api.connected = false;
         api.lastError = error.message || String(error);
+        api.serverError = error.status >= 500 ? (error.message || '') : '';
         return loadStandalone();
       });
   };
