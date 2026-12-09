@@ -9,6 +9,7 @@ changes.
 ## [Unreleased]
 
 ### Fixed
+- Save SAS Macros copies only m_*.sas macro programs; client jm_*.sas and other .sas files are skipped.
 - The editor starts and saves when Git is not installed; `/api/state` no longer fails with `FileNotFoundError`.
 - When the server reports an error, the editor says so and points to the server log, instead of saying the server is not running.
 

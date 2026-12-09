@@ -1523,7 +1523,12 @@ def _sync_study_tocs(folder: Path, files: list[dict], document: dict, task) -> l
 
 
 def _sas_macro_files(source: Path) -> list[Path]:
-    return sorted(path for path in source.glob("*.sas") if path.is_file())
+    return sorted(
+        path for path in source.glob("*")
+        if path.name.lower().startswith("m_")
+        and path.name.lower().endswith(".sas")
+        and path.is_file()
+    )
 
 
 def api_save_macros(query: dict, body: dict, progress=None) -> tuple:
@@ -1536,7 +1541,7 @@ def api_save_macros(query: dict, body: dict, progress=None) -> tuple:
                 raise ValueError("Choose a destination outside the app's SAS macro folder.")
             macros = _sas_macro_files(source)
             if not macros:
-                raise ValueError(f"No SAS macro programs found in {source}.")
+                raise ValueError(f"No SAS macro programs (m_*.sas) found in {source}.")
         except ValueError as exc:
             task.failure(str(exc))
             return {"ok": False, "error": str(exc)}, HTTPStatus.BAD_REQUEST

@@ -135,6 +135,7 @@ def test_save_macros():
     check(macro_item in page and page.index(shell_item) < page.index(macro_item),
           "Save SAS Macros follows Download TLF Shells")
     for marker in ('id="macroDialog"', 'Save SAS TLF Macros', 'Study Macro Location',
+                   'id="macroHint"', 'm_*.sas macro programs only',
                    'id="macroBrowse"', 'id="macroSave">Save Macros'):
         check(marker in page, f"macro dialog contains {marker}")
     check("'save-macros'" in (ROOT / "js/tlf-studio.js").read_text(encoding="utf-8"),
@@ -154,13 +155,22 @@ def test_save_macros():
         target = root / "target"
         source.mkdir(parents=True)
         target.mkdir()
-        files = {name: f"%macro {name[0]};\r\n%mend;\r\n".encode("ascii")
-                 for name in ("a.sas", "b.sas", "c.sas")}
+        files = {f"{name}.sas": f"%macro {name};\r\n%mend;\r\n".encode("ascii")
+                 for name in ("m_a", "m_b", "m_c")}
         for name, content in files.items():
             (source / name).write_bytes(content)
+        (source / "jm_client.sas").touch()
+        (source / "other.sas").touch()
+        (source / "m_directory.sas").mkdir()
         (source / "notes.txt").write_text("notes", encoding="ascii")
         (source / "archive").mkdir()
-        (source / "archive" / "old.sas").touch()
+        (source / "archive" / "m_old.sas").touch()
+        equal([p.name for p in server._sas_macro_files(source)], ["m_a.sas", "m_b.sas", "m_c.sas"],
+              "only top-level m_ SAS files are selected")
+        (source / "M_EXTRA.SAS").touch()
+        check("M_EXTRA.SAS" in [p.name for p in server._sas_macro_files(source)],
+              "macro prefix and extension are case-insensitive")
+        (source / "M_EXTRA.SAS").unlink()
         with mock.patch.dict(os.environ, {"TLF_STUDIO_CONTENT": str(source.parent)}):
             body = {"folder": str(target)}
             steps = []
@@ -169,14 +179,14 @@ def test_save_macros():
             equal(result["counts"], {"created": 3, "replaced": 0, "failed": 0}, "all macros created")
             equal(steps, [(i, 3, name) for i, name in enumerate(files, 1)], "progress per macro")
             equal({path.name: path.read_bytes() for path in target.iterdir()}, files,
-                  "only the top-level SAS files are copied, byte for byte")
+                  "only the top-level m_ SAS files are copied, byte for byte")
 
-            (target / "a.sas").write_bytes(b"old")
+            (target / "m_a.sas").write_bytes(b"old")
             result, status = server.api_save_macros({}, body)
             equal(int(status), 200, "replacing macros succeeds")
-            equal(result["files"][0], {"fileName": "a.sas", "status": "replaced"},
+            equal(result["files"][0], {"fileName": "m_a.sas", "status": "replaced"},
                   "existing macro is reported as replaced")
-            equal((target / "a.sas").read_bytes(), files["a.sas"], "replacement uses source bytes")
+            equal((target / "m_a.sas").read_bytes(), files["m_a.sas"], "replacement uses source bytes")
 
             for folder, message in (
                 ("", "Choose a macro folder before saving SAS macros."),
@@ -194,22 +204,24 @@ def test_save_macros():
                 equal(int(status), 400, "refuse unwritable macro destination")
                 equal(result["error"], "The macro folder is not writable: denied", "macro write error")
             with mock.patch.dict(os.environ, {"TLF_STUDIO_CONTENT": str(root / "empty")}):
-                (root / "empty" / "macros").mkdir(parents=True)
+                excluded_source = root / "empty" / "macros"
+                excluded_source.mkdir(parents=True)
+                (excluded_source / "jm_client.sas").touch()
                 result, status = server.api_save_macros({}, body)
-                equal(int(status), 400, "reject empty source")
-                check("No SAS macro programs found" in result["error"], "empty source explains failure")
+                equal(int(status), 400, "reject source with only a client macro")
+                check("No SAS macro programs" in result.get("error", ""), "empty selection explains failure")
 
-            (target / "b.sas").unlink()
-            (target / "b.sas").mkdir()
-            (target / "c.sas").unlink()
+            (target / "m_b.sas").unlink()
+            (target / "m_b.sas").mkdir()
+            (target / "m_c.sas").unlink()
             steps.clear()
             result, status = server.api_save_macros({}, body, lambda *step: steps.append(step))
             equal(int(status), 200, "partial copy returns per-file results")
             equal(result["counts"], {"created": 1, "replaced": 1, "failed": 1},
                   "copy continues after a file fails")
             check(bool(result["files"][1].get("error")), "failed copy includes an error")
-            equal(steps[-1], (3, 3, "c.sas"), "progress reaches the total after a failure")
-            (target / "b.sas").rmdir()
+            equal(steps[-1], (3, 3, "m_c.sas"), "progress reaches the total after a failure")
+            (target / "m_b.sas").rmdir()
 
             request = object.__new__(server.Handler)
             request.path = "/api/save-macros"
@@ -218,7 +230,7 @@ def test_save_macros():
                   "async POST dispatches Save SAS Macros")
             job, status = request._send_json.call_args.args
             equal(int(status), 202, "async POST starts a background job")
-            equal(job["total"], 3, "job starts with the number of SAS files")
+            equal(job["total"], 3, "job starts with the number of eligible SAS macros")
             job_id = job["jobId"]
             try:
                 deadline = time.monotonic() + 5

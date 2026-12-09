@@ -771,9 +771,10 @@
   </form>
 </dialog>
 
-<dialog class="dialog study-dialog" id="macroDialog" aria-labelledby="macroDialogTitle">
+<dialog class="dialog study-dialog" id="macroDialog" aria-labelledby="macroDialogTitle" aria-describedby="macroHint">
   <form method="dialog" id="macroForm">
     <h2 id="macroDialogTitle">Save SAS TLF Macros</h2>
+    <p class="dialog-note" id="macroHint">Copies the m_*.sas macro programs only. Client jm_*.sas files are not copied.</p>
     <div class="field">
       <label for="macroPathInput">Study Macro Location</label>
       <div class="path-row">
