@@ -123,6 +123,24 @@ def configure(root: Path, level: str | None = None) -> Path:
     return LOG_FILE
 
 
+def close() -> None:
+    """Detach and close the file handler, so its log folder can be deleted.
+
+    Windows cannot remove a folder while the rotating handler holds the log
+    open. ``configure`` attaches a new handler when it is called again.
+    """
+    global _HANDLER, _CONFIGURED_PATH
+    if _HANDLER is None:
+        return
+    _LOGGER.removeHandler(_HANDLER)
+    try:
+        _HANDLER.close()
+    except Exception:
+        pass
+    _HANDLER = None
+    _CONFIGURED_PATH = None
+
+
 def new_task_id(kind: str) -> str:
     safe = re.sub(r"[^a-z0-9_.-]+", "-", str(kind).strip().lower()).strip("-")
     return f"{safe or 'task'}-{uuid.uuid4().hex[:4]}"

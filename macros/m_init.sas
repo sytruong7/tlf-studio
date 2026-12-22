@@ -1,5 +1,7 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright (c) 2026 Sy Truong and Meta-Xceed, Inc. */
  *************************************************************************      
- * STUDY DRUG:        SOI-2
+ * STUDY DRUG:        Global
  * PROTOCOL NO:       all  
  * PROGRAMMER:        Sy Truong
  * DATE CREATED:      11/20/2026
@@ -8,6 +10,9 @@
  *                    and submitting autoexec.sas on Windows Linux skips autoexec.sas
  * DATA SETS USED:    - None
  * GLOBAL MACRO VARS: - SHOW_LOG_LINE_NUM - Display Line numbers in the LOG Check Summary (Y/N).Default is N. 
+ *                    - SASCMD (optional) - full path of the SAS executable used to run the
+ *                      log check. Set it in the setup program, for example to C:\SAS\sas.exe.
+ *                      Default: SASROOT\sas.exe on Windows, $SASROOT/sas on Linux.
  * INPUT FILES:       NA
  * Parameter:         show_log_line_num = option to show log line numbers (i.e. Y or N, default=N)
  *                    delwork = option to delete work area datasets (i.e. Y or N, default=Y) 
@@ -568,13 +573,18 @@
       *** Create the command to run the program ***;
       data _null_;
          logfile = tranwrd(strip("&logeval"),'.sas','.log');
-         *** Update with new version of SAS and path location ***;
+         *** SAS executable: macro variable SASCMD if the setup program set it, else SASROOT ***;
+         length sascmd $1024;
+         sascmd = '';
+         if symexist('sascmd') then sascmd = strip(symget('sascmd'));
          %if %substr(&sysscp,1,3) = LIN %then %do;
-            *** Update location of SAS on Linux server ***;       
-            runcmd = "'/sas/install/SASFoundation/9.4/sas " || '"' || trim("&logeval") || '" -log "' || strip(logfile) || '" ' || "'";
+            if sascmd = '' then sascmd = strip(sysget('SASROOT')) || '/sas';
+            runcmd = "'" || strip(sascmd) || ' "' || trim("&logeval") || '" -log "' || strip(logfile) || '" ' || "'";
          %end;
          %else %do;
-            runcmd = "'E:\Software\SAS\SASFoundation\9.4\sas.exe " || '"' || trim("&logeval") || '" -log "' || strip(logfile) || '" -nosplash -nologo -icon' || "'";
+            if sascmd = '' then sascmd = strip(sysget('SASROOT')) || '\sas.exe';
+            if index(strip(sascmd), ' ') and char(strip(sascmd), 1) ne '"' then sascmd = '"' || strip(sascmd) || '"';
+            runcmd = "'" || strip(sascmd) || ' "' || trim("&logeval") || '" -log "' || strip(logfile) || '" -nosplash -nologo -icon' || "'";
          %end;
          call symputx('runcmd',runcmd);
       run;

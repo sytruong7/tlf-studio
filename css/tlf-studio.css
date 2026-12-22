@@ -36,6 +36,11 @@
   --green:#639922;
   --amber:#f5a623;
   --red:#d64545;
+  /* Text versions of violet and red. The accents above are for fills,
+     borders and focus rings; as small text on a light card they fall below
+     WCAG AA (4.5:1), so text uses these darker shades. */
+  --violet-text:#6d28d9;
+  --red-text:#b42318;
   /* File-format icons. Kept separate from status green/amber because these
      need to read as format cues at small icon stroke weight. */
   --file-excel:#217346;
@@ -224,7 +229,7 @@ button.logo:focus-visible .logo-app{
 .btn-dark{background:var(--btn-dark-bg);color:var(--btn-dark-fg);
   border:1px solid var(--btn-dark-bg)}
 .btn-dark:hover{background:var(--btn-dark-bg);opacity:.9}
-.btn-danger{color:var(--red);border-color:rgba(214,69,69,.3)}
+.btn-danger{color:var(--red-text);border-color:rgba(214,69,69,.3)}
 .btn-danger:hover{background:var(--tint-red)}
 .btn-sm{padding:7px 13px;font-size:13px}
 .btn-xs{padding:4px 10px;font-size:12px;font-weight:600;border-radius:999px}
@@ -284,6 +289,12 @@ button.logo:focus-visible .logo-app{
   text-transform:uppercase;
 }
 .menu-sep{height:1px;background:var(--line);margin:5px 8px}
+.menu-group-label{padding:4px 10px 2px;font-size:11.5px;color:var(--muted)}
+.menu-theme{display:flex;gap:4px;padding:0 4px}
+.menu .menu-theme button{min-height:30px;padding:5px 8px;justify-content:center}
+.menu .menu-theme button .menu-label{flex:0 0 auto}
+.menu .menu-theme button[aria-checked="true"]{background:var(--surface-2);
+  box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
 
 .nav-burger{display:none;width:40px;height:40px;border:0;background:transparent;
   cursor:pointer;position:relative;padding:0;flex:none}
@@ -390,11 +401,11 @@ body.is-resizing-rail{user-select:none;cursor:col-resize}
 .rail-title{display:flex;align-items:center;gap:8px}
 .rail-select-link{
   border:0;background:transparent;padding:0;margin:0;
-  font:inherit;font-size:12.5px;font-weight:600;color:var(--violet);
+  font:inherit;font-size:12.5px;font-weight:600;color:var(--violet-text);
   cursor:pointer;text-decoration:underline;text-underline-offset:3px;
   white-space:nowrap;
 }
-.rail-select-link:hover{color:var(--violet);text-decoration:none}
+.rail-select-link:hover{color:var(--violet-text);text-decoration:none}
 .rail-select-link:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 .rail-head .btn{margin-left:auto}
 
@@ -516,6 +527,13 @@ body.is-resizing-rail{user-select:none;cursor:col-resize}
 .panel-note{font-size:12.5px;color:var(--muted);border-left:2px solid var(--line);
   padding-left:12px;margin-bottom:14px}
 
+.preview-head{--download-output-width:164px;display:flex;align-items:center;
+  justify-content:space-between;gap:12px;min-height:30px;margin-bottom:14px;flex-wrap:wrap}
+.preview-head .panel-note{margin-bottom:0;flex:1 1 260px}
+/* Reserve the button's space while hidden, including when it wraps. */
+.preview-head:has(.report-rtf-bar[hidden])::after{content:"";
+  flex:0 0 var(--download-output-width);height:30px}
+
 /* ---------------------------------------------------------------------------
  * Grouped field containers
  *
@@ -545,6 +563,8 @@ body.is-resizing-rail{user-select:none;cursor:col-resize}
   background:var(--surface-2);border:1px solid var(--line);border-radius:8px}
 .spec-list .mono{font-family:'IBM Plex Mono',monospace;font-size:11.5px}
 .spec-empty{font-size:12.5px;color:var(--muted)}
+.spec-item{min-width:0}
+#analysisSpecView [tabindex="-1"]:focus{outline:2px solid var(--violet);outline-offset:2px}
 .spec-json{max-height:260px;overflow:auto;background:var(--surface-2);
   border:1px solid var(--line);border-radius:8px;padding:10px;
   font-size:11.5px;line-height:1.5}
@@ -554,6 +574,15 @@ body.is-resizing-rail{user-select:none;cursor:col-resize}
 .spec-editor:focus{outline:2px solid var(--violet);outline-offset:1px}
 .spec-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .spec-message{font-size:12px;color:var(--muted)}
+.field-help{margin:3px 0 0;font-size:11.5px;line-height:1.45;color:var(--muted)}
+.field-help code{font-family:'IBM Plex Mono',monospace;font-size:10.5px}
+.field-help .field-key{margin-left:2px;opacity:.85}
+.spec-derived-wrap{overflow-x:auto;margin-bottom:10px}
+.spec-derived-table{border-collapse:collapse;width:100%;font-size:12px}
+.spec-derived-table th{text-align:left;font-weight:600;color:var(--muted);
+  padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.spec-derived-table td{padding:4px 6px;vertical-align:middle}
+.spec-derived-table input{width:100%;min-width:90px}
 .spec-message.err{color:#932f2f}
 .spec-message.ok{color:#456b13}
 .fgroup{background:var(--card);border:1px solid var(--line);
@@ -682,11 +711,11 @@ body.is-resizing-rail{user-select:none;cursor:col-resize}
 }
 .row-select:focus-visible{outline:2px solid var(--cell-focus);outline-offset:2px}
 .grid-select-link{
-  border:0;background:transparent;padding:0;margin:0;color:var(--violet);font:inherit;
+  border:0;background:transparent;padding:0;margin:0;color:var(--violet-text);font:inherit;
   font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
   text-decoration:underline;text-underline-offset:3px;cursor:pointer;
 }
-.grid-select-link:hover{text-decoration:none;color:var(--violet)}
+.grid-select-link:hover{text-decoration:none;color:var(--violet-text)}
 .grid-select-link:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 
 .row-grid input,.row-grid select,.row-grid textarea{
@@ -777,7 +806,7 @@ body.is-resizing-rail{user-select:none;cursor:col-resize}
   transition:background .16s ease,color .16s ease,border-color .16s ease;
 }
 .sas-icon-btn:hover,.sas-icon-btn[aria-pressed="true"]{
-  color:var(--violet);border-color:rgba(116,83,214,.38);
+  color:var(--violet-text);border-color:rgba(116,83,214,.38);
   background:var(--tint-violet);
 }
 .sas-icon-btn:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
@@ -905,7 +934,7 @@ body.sas-panel-expanded .sas-code-view{flex:1;max-height:none}
   font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .version-line .v{flex:1;min-width:0;word-break:break-word}
 .version-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
-.version-actions .primary{border-color:var(--violet);color:var(--violet)}
+.version-actions .primary{border-color:var(--violet);color:var(--violet-text)}
 .version-actions .primary:hover{background:var(--tint-violet)}
 
 .history-detail{background:var(--card);border:1px solid var(--line);
@@ -1030,13 +1059,13 @@ body.history-panel-expanded #historyPanel .history-detail .code-view{
 .issue-list li.issue-empty{padding-left:0;color:var(--muted)}
 .issue-list li.issue-empty::before{display:none}
 .issue-list li.clickable{cursor:pointer}
-.issue-list li.clickable:hover{color:var(--violet)}
+.issue-list li.clickable:hover{color:var(--violet-text)}
 
 .mini-versions{list-style:none;display:flex;flex-direction:column;gap:7px;
   margin-bottom:10px}
 .mini-versions li{display:flex;gap:8px;align-items:baseline;font-size:12px;
   cursor:pointer}
-.mini-versions li:hover .mv-msg{color:var(--violet)}
+.mini-versions li:hover .mv-msg{color:var(--violet-text)}
 .mini-versions li.issue-empty{color:var(--muted);cursor:default}
 .mv-id{flex:none;font-size:10.5px;font-weight:700;color:var(--muted)}
 .mv-msg{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;
@@ -1108,6 +1137,7 @@ body.history-panel-expanded #historyPanel .history-detail .code-view{
 .gen-settings-dialog select{height:22px;padding:2px 8px;font-size:12.5px;min-width:0}
 .gen-settings-dialog input[type="checkbox"]{width:18px;height:18px;accent-color:var(--violet)}
 .gen-settings-dialog input[aria-invalid="true"]{border-color:var(--red)}
+.gen-settings-dialog .field-help{grid-column:1 / -1;margin-top:-2px}
 .gen-settings-section{grid-column:1 / -1;font-size:13px;color:var(--heading)}
 .gen-settings-relabel{grid-column:1 / -1;min-width:0}
 .gen-settings-relabel h3{margin-bottom:10px}
@@ -1115,7 +1145,7 @@ body.history-panel-expanded #historyPanel .history-detail .code-view{
   gap:8px;align-items:end;margin-bottom:8px}
 .dialog.gen-settings-dialog .gen-run-jobs[hidden]{display:none}
 .gen-settings-status{min-height:1.5em;overflow-wrap:anywhere}
-.gen-settings-status.is-error{color:var(--red)}
+.gen-settings-status.is-error{color:var(--red-text)}
 @media(max-width:600px){
   .gen-settings-grid,.gen-relabel-row{grid-template-columns:minmax(0,1fr)}
   .dialog.gen-settings-dialog .field{grid-template-columns:minmax(0,1fr)}
@@ -1202,7 +1232,7 @@ button.status-badge:focus-visible{outline:2px solid var(--violet);outline-offset
   color:var(--muted)}
 .import-stat-value{font-size:15px;font-weight:600;color:var(--ink);
   font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
-.import-stats li.is-error .import-stat-value{color:var(--red)}
+.import-stats li.is-error .import-stat-value{color:var(--red-text)}
 .import-stats li.is-warn .import-stat-value{color:#8a5c07}
 
 .import-finding-block{border-radius:10px;padding:10px 12px;margin-bottom:12px}
@@ -1249,11 +1279,21 @@ button.status-badge:focus-visible{outline:2px solid var(--violet);outline-offset
   background:var(--card);color:var(--ink);min-width:0;flex:none;width:120px}
 .line-input.is-text{flex:1}
 .line-input:focus{outline:2px solid var(--violet);outline-offset:1px}
+
+.sci-format-toolbar{position:fixed;top:0;left:0;z-index:70;display:flex;
+  flex-wrap:wrap;gap:4px;width:max-content;max-width:min(320px,calc(100vw - 16px));
+  max-height:calc(100vh - 16px);overflow:auto;padding:6px;border:1px solid var(--line);
+  border-radius:10px;background:var(--bg);box-shadow:0 3px 12px var(--shadow-2)}
+.sci-format-toolbar[hidden],.sci-format-symbols[hidden]{display:none}
+.sci-format-toolbar .btn{min-width:32px;min-height:28px}
+.sci-format-toolbar .btn:focus-visible{outline:2px solid var(--violet);outline-offset:-2px}
+.sci-format-symbols{display:flex;flex:0 0 100%;flex-wrap:wrap;gap:4px;
+  padding-top:4px;border-top:1px solid var(--line)}
 .line-select{font-family:'IBM Plex Mono',monospace;font-size:11.5px;
   padding:6px 9px;border:1px solid var(--line);border-radius:9px;
   background:var(--card);color:var(--ink);flex:none}
 .line-empty{font-size:12.5px;color:var(--muted);margin-bottom:9px}
-.line-issue{font-size:11.5px;color:var(--red);margin-bottom:7px}
+.line-issue{font-size:11.5px;color:var(--red-text);margin-bottom:7px}
 
 /* ---------------------------------------------------------------------------
  * Footer and toast
@@ -1494,5 +1534,28 @@ footer{border-top:1px solid var(--line);padding:9px 18px;color:var(--muted);
 .download-rtf-btn:active:not(:disabled){background:#dbeafe;border-color:#1d4ed8}
 .download-rtf-btn:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .download-rtf-btn:disabled{opacity:.5;cursor:not-allowed}
-.report-rtf-bar{display:flex;justify-content:flex-end;margin-bottom:8px}
+.report-rtf-bar{display:flex;justify-content:flex-end;margin-left:auto;margin-bottom:0;flex-shrink:0}
+.preview-head .download-rtf-btn{width:var(--download-output-width);justify-content:center}
 .report-rtf-bar[hidden]{display:none}
+
+/* Preview metadata popups: hover a preview element to see the metadata that
+   drives it; View opens the owning tab and highlights the field. */
+.preview-page .has-meta{cursor:help}
+.preview-page .has-meta:hover,.preview-page .has-meta:focus-visible,
+.preview-page .has-meta.is-meta-anchor{
+  background:var(--tint-violet);outline:none}
+.meta-pop{position:fixed;z-index:1000;min-width:260px;max-width:min(520px,calc(100vw - 16px));
+  max-height:60vh;overflow:auto;padding:6px 10px;background:var(--card);
+  color:var(--ink);border:1px solid var(--line);border-radius:8px;
+  box-shadow:0 8px 24px rgba(0,0,0,.22);font-size:12px;text-align:left}
+.meta-pop[hidden]{display:none}
+.meta-line{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);
+  gap:8px;align-items:baseline;padding:4px 6px;margin:0 -6px;border-radius:6px;
+  border-bottom:1px solid var(--line)}
+.meta-line:hover,.meta-line:focus-within{background:var(--tint-violet)}
+.meta-line:last-child{border-bottom:0}
+.meta-tab{color:var(--muted);font-size:11px;white-space:nowrap}
+.meta-field{white-space:nowrap;font-weight:600}
+.meta-value{color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}
+.meta-flash{outline:2px solid var(--sel-ring)!important;outline-offset:2px;
+  background:var(--tint-violet)!important;transition:background .3s}

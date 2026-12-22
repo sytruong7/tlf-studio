@@ -47,5 +47,5 @@ body:
     id: logs
     attributes:
       label: Relevant log output
-      description: From logs/tlf_studio_server.log or the SAS log. Remove any paths or names you do not want public.
+      description: "Open ⋯ ▸ About, click Copy path next to Log, open that file and paste the relevant lines (or paste from the SAS log). Remove names, paths and study details."
       render: text

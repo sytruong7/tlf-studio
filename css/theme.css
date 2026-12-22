@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0
  * Copyright (c) 2026 Sy Truong and Meta-Xceed, Inc. */
 /* ===========================================================================
- * TLF Studio — time-of-day theme
+ * TLF Studio — light and dark theme
  *
- * Light 06:00–17:59 Pacific, dark 18:00–05:59, exactly as the rest of the
- * site. The switch is the inline script in index.html's <head>, which stamps
+ * Light or dark, chosen under Theme in the ⋯ menu (System follows the OS).
+ * The switch is the inline script in index.html's <head>, which stamps
  * data-theme on <html> before the first paint; this file supplies the palette
  * that stamp selects.
  *
@@ -36,6 +36,9 @@
      as a status colour against a dark card. */
   --green:#8fc23f;
   --red:#f07070;
+  /* Text shades (see tlf-studio.css): lighter than the accents on a dark card. */
+  --violet-text:#b9a2fb;
+  --red-text:#f58b8b;
   /* File-format icons lift separately from status colours on dark surfaces. */
   --file-excel:#33c481;
   --file-json:#f5a623;
@@ -285,6 +288,7 @@
 
 /* Panels whose pale fill was a light-mode literal. */
 [data-theme="dark"] .shell-preview tr.label-row td{background:var(--surface-2)}
+[data-theme="dark"] .sci-format-toolbar{background:var(--surface-2)}
 [data-theme="dark"] .history-empty .hint-cmd{background:var(--surface-2)}
 [data-theme="dark"] .fgroup-head:hover,
 [data-theme="dark"] .version-head:hover{background:var(--surface-2)}

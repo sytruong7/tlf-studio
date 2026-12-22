@@ -3,6 +3,7 @@
 """Check the files that would be included in a fresh public TLF Studio export."""
 
 import html
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -11,18 +12,29 @@ from zipfile import BadZipFile, ZipFile
 ROOT = Path(__file__).resolve().parent.parent
 MAX_BYTES = 5_000_000
 GENERIC_TERMS = (r"/[U]sers/", r"C:\\Users\\", r"@gmail\.com", r"[c]onfidential")
+PRIVATE_TERMS_ENV = "TLF_PRIVATE_TERMS"
 PRIVATE_TERMS_FILE = ROOT / "tools/prepublish_terms.txt"
 PLACEHOLDERS = re.compile(r"<(?:owner|CONDUCT-CONTACT-EMAIL|github-username)>")
 PRIVATE_DIRS = ("macros/archive/", "data/versions/", "generated/", "logs/", "test-results/")
 OFFICE_FORMATS = {".docx", ".docm", ".xlsx", ".xlsm"}
 
 
+def private_terms_file():
+    """The private term list: $TLF_PRIVATE_TERMS, else tools/prepublish_terms.txt.
+
+    Keep the real list outside the repository and point the variable at it.
+    """
+    override = os.environ.get(PRIVATE_TERMS_ENV, "").strip()
+    return Path(override) if override else PRIVATE_TERMS_FILE
+
+
 def identifier_patterns():
     terms = list(GENERIC_TERMS)
     try:
-        private_terms = PRIVATE_TERMS_FILE.read_text(encoding="utf-8").splitlines()
+        private_terms = private_terms_file().read_text(encoding="utf-8").splitlines()
     except FileNotFoundError:
-        print("WARN Private term list not found; client-identifier scan limited to generic terms")
+        print("WARN Private term list not found; client-identifier scan limited to generic terms"
+              f" (set {PRIVATE_TERMS_ENV} to its path)")
     else:
         terms.extend(line for raw in private_terms if (line := raw.strip()) and not line.startswith("#"))
     return [re.compile(term, re.IGNORECASE) for term in terms]
@@ -58,6 +70,28 @@ def sources(path, contents):
         yield "", contents.decode("utf-8", "replace")
 
 
+def private_dir_hits(root, patterns):
+    """Identifier hits in the private folders that are never exported (warn only)."""
+    hits = []
+    for folder in PRIVATE_DIRS:
+        base = root / folder
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*")):
+            if not path.is_file() or path.stat().st_size > MAX_BYTES:
+                continue
+            name = path.relative_to(root).as_posix()
+            try:
+                for member, source in sources(path, path.read_bytes()):
+                    location = f"{name}!{member}" if member else name
+                    for number, line in enumerate(source.splitlines(), 1):
+                        if any(pattern.search(line) for pattern in patterns):
+                            hits.append(f"{location}:{number}")
+            except (OSError, BadZipFile, ValueError):
+                continue
+    return hits
+
+
 def report(label, findings):
     print(f"{'FAIL' if findings else 'PASS'} {label}")
     for finding in findings:
@@ -84,9 +118,11 @@ def main():
             files.append(f"{name} (over {MAX_BYTES:,} bytes)")
             continue
         contents = path.read_bytes()
+        # REUSE-IgnoreStart
         if (path.suffix.lower() in {".py", ".js"} and not name.startswith("js/vendor/")
                 and not any(b"SPDX-License-Identifier:" in line for line in contents.splitlines()[:5])):
             headers.append(name)
+        # REUSE-IgnoreEnd
 
         try:
             for member, source in sources(path, contents):
@@ -104,6 +140,8 @@ def main():
     report("SPDX headers", headers)
     for item in placeholders:
         print(f"WARN Placeholder {item}")
+    for item in private_dir_hits(ROOT, patterns):
+        print(f"WARN Identifier in a private folder (not exported) {item}")
     for name in sorted(untracked):
         if name.startswith(("tests/", "macros/", "python/", "js/")):
             print(f"WARN Untracked source or test {name}")

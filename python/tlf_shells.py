@@ -573,8 +573,7 @@ def set_cell_width(cell, width_dxa: int) -> None:
     tc_w.set(qn("w:w"), str(width_dxa))
 
 
-def set_cell_text(cell, text: str, bold: bool = False,
-                  italic: bool = False) -> None:
+def set_cell_text(cell, text: str, italic: bool = False) -> None:
     paragraph = cell.paragraphs[0]
     paragraph.text = ""
     run = paragraph.add_run(text or "")
@@ -646,17 +645,17 @@ def add_shell_table(document, preview: dict, table_style: str):
         merged = cells[1]
         for idx in range(2, len(cells)):
             merged = merged.merge(cells[idx])
-        set_cell_text(cells[1], report.get("tab_span_header"), bold=True)
+        set_cell_text(cells[1], report.get("tab_span_header"))
         set_cell_width(cells[1], width - first_width)
         format_cell(cells[1], "center")
 
     header = table.add_row()
     first_header = "\n".join(report.get("tab_box") or []) or " "
-    set_cell_text(header.cells[0], first_header, bold=True)
+    set_cell_text(header.cells[0], first_header)
     set_cell_width(header.cells[0], first_width)
     format_cell(header.cells[0])
     for index, column in enumerate(columns, start=1):
-        set_cell_text(header.cells[index], column, bold=True)
+        set_cell_text(header.cells[index], column)
         set_cell_width(header.cells[index], other_width)
         format_cell(header.cells[index], "center")
 
@@ -668,8 +667,7 @@ def add_shell_table(document, preview: dict, table_style: str):
             for cell in row.cells:
                 cell.paragraphs[0].paragraph_format.space_before = Pt(5)
         label = (" " * int(entry["indent"] or 0)) + entry["label"]
-        set_cell_text(row.cells[0], label, bold=entry["isLabelRow"],
-                      italic=entry["isStat"])
+        set_cell_text(row.cells[0], label, italic=entry["isStat"])
         set_cell_width(row.cells[0], first_width)
         format_cell(row.cells[0])
         for index, value in enumerate(entry["cells"], start=1):

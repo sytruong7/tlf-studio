@@ -38,6 +38,23 @@ user-name.txt
 macros/archive/
 tlf-studio-internal/
 /tlf-studio-public/
-/public/
 
 /tools/prepublish_terms.txt
+
+# More per-user state and scratch files (generic patterns only)
+/data/program_folder.json
+/data/studies.json
+/data/git_usage.json
+/data/tlf_run_settings.json
+/protocol.txt
+.migrated-from
+.tlf-studio-write-test
+*.part
+*.tgz
+*.patch
+*.rej
+*-verification.txt
+.ruff_cache/
+tests/*/_results/
+/docs/fix-plan/
+.claude_tmp/

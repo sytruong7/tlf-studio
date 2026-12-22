@@ -78,7 +78,7 @@ def check_programs():
             names = re.sub(r"\([^()]*(?:\([^()]*\)[^()]*)*\)", " ", statement)
             read.update(re.findall(rf"\b({DATASET})\b", names))
         missing_datasets.extend(f"{filename}: {name}" for name in sorted(read - created))
-    equal(generated, 108, "generated program count")
+    equal(generated, 107, "generated program count")
     return missing_datasets, hashes
 
 

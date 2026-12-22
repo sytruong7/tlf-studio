@@ -84,11 +84,13 @@ import tlf_log as LOG          # noqa: E402
 import tlf_paths as P          # noqa: E402
 import tlf_text as T  # noqa: E402
 import tlf_generation_profile as GP  # noqa: E402
+import tlf_version as VERSION  # noqa: E402
 import tlf_run as RUN
 
 RESOURCE_DIR = P.resource_dir()
 ROOT = P.work_dir()
-MIGRATED_FILES = P.migrate_legacy_state(RESOURCE_DIR, ROOT)
+MIGRATED_FILES = P.migrate_legacy_state(
+    RESOURCE_DIR, ROOT, log=lambda message: LOG.event("INFO", message))
 SEEDED_WORK_DIR = P.ensure_seeded(RESOURCE_DIR, ROOT)
 DATA_DIR = ROOT / "data"
 GENERATED_DIR = ROOT / "generated"
@@ -108,10 +110,6 @@ DEFAULT_PORT = 8770
 SESSION_TOKEN = secrets.token_urlsafe(32)
 TOKEN_HEADER = "X-TLF-Token"
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
-#: Edge app-window geometry, in device-independent pixels. Only honoured when
-#: Edge starts a fresh process, which is why the launch below uses its own
-#: --user-data-dir.
-EDGE_WINDOW_SIZE = "1920,1140"
 GIT_NOTICE_CHOICE = "continue_without_git"
 VALID_SELECTION_TABS = ("report", "rows", "analysis", "preview", "sas", "history")
 
@@ -135,6 +133,9 @@ STATIC_RESOURCE_FILES = frozenset({
     "index.html", "favicon.ico", "favicon.svg", "favicon-16.png",
     "favicon-32.png", "apple-touch-icon.png", "tlf_studio.ico"})
 STATIC_RESOURCE_DIRS = ("css", "js", "user_manual", "schemas")
+# Under user_manual/ only the built manual is served: no source/, README or
+# anything a stray copy of the app might leave there.
+MANUAL_STATIC_SUFFIXES = (".html", ".css", ".png", ".svg", ".jpg", ".woff2")
 STATIC_DATA_FILES = frozenset({
     "tlf_metadata.json", "tlf_schema.json", "tlf_templates.json",
     "tlf_projects.json", "tlf_bootstrap.js"})
@@ -724,10 +725,20 @@ def _load_support_dependencies(entries: list[dict]) -> list[dict]:
             _scan_support_dependencies(content, dependencies)
 
 
-def _validate_local_folder(value: object, label: str = "program folder") -> Path:
+MACRO_DESTINATION = "destination folder"
+PROGRAM_LOCATION = "study location"
+
+
+def _validate_local_folder(value: object, label: str = PROGRAM_LOCATION) -> Path:
+    """A folder the user typed: absolute, local (no UNC path) and existing.
+
+    ``label`` names it in messages: "destination folder" for Save SAS Macros,
+    "study location" for Save Study Programs. Missing folders are never
+    created: a typo would silently make a stray folder.
+    """
     raw = _to_mapped_drive(S.as_text(value).strip())
     if not raw:
-        saving = "SAS macros" if label == "macro folder" else "SAS programs"
+        saving = "SAS macros" if label == MACRO_DESTINATION else "SAS programs"
         raise ValueError(f"Choose a {label} before saving {saving}.")
     folder = Path(raw)
     if not folder.is_absolute() and not PureWindowsPath(raw).is_absolute():
@@ -738,11 +749,12 @@ def _validate_local_folder(value: object, label: str = "program folder") -> Path
         if not device or normalized[4:8].upper() == "UNC\\":
             raise ValueError(rf"The {label} uses a network UNC path. Use a mapped drive path, such as C:\StudyData.")
     if not folder.is_dir():
-        raise ValueError(f"The {label} does not exist.")
+        raise ValueError(f"The {label} {raw} does not exist. "
+                         "Create it first or choose another folder.")
     return Path(os.path.abspath(folder))
 
 
-def _validate_export_folder(value: object, label: str = "program folder") -> Path:
+def _validate_export_folder(value: object, label: str = PROGRAM_LOCATION) -> Path:
     folder = _validate_local_folder(value, label=label)
     generated = GENERATED_DIR.resolve()
     resolved = folder.resolve()
@@ -762,12 +774,12 @@ def _validate_export_folder(value: object, label: str = "program folder") -> Pat
                                          suffix=".tmp", delete=True):
             pass
     except OSError as exc:
-        target = "folder" if label == "program folder" else label
+        target = "folder" if label == PROGRAM_LOCATION else label
         raise ValueError(f"The {target} is not writable: {exc}") from exc
     return folder
 
 
-def _validate_run_folder(value: object) -> Path:
+def _validate_run_folder(value: object, create_generated: bool = False) -> Path:
     folder = Path(S.as_text(value).strip())
     generated = GENERATED_DIR.resolve()
     try:
@@ -776,7 +788,12 @@ def _validate_run_folder(value: object) -> Path:
         in_generated_folder = False
     if in_generated_folder:
         if not generated.is_dir():
-            raise ValueError("Generate SAS first, then Run Programs.")
+            if not create_generated or generated.exists():
+                raise ValueError("Generate SAS first, then Run Programs.")
+            try:
+                GENERATED_DIR.mkdir(parents=True, exist_ok=True)
+            except OSError as exc:
+                raise ValueError(f"Could not create the generated folder: {exc}") from exc
         return generated
     return _validate_export_folder(value)
 
@@ -989,6 +1006,7 @@ def _state_payload(history_limit: int = 30) -> dict:
         "ok": True,
         "server": {
             "mode": "server",
+            "appVersion": VERSION.VERSION,
             "root": str(ROOT),
             "workDir": str(ROOT),
             "resourceDir": str(RESOURCE_DIR),
@@ -1073,7 +1091,8 @@ def validate_run_settings(body) -> list[str]:
 
 def api_run_programs(query: dict, body: dict, progress=None) -> tuple:
     try:
-        folder = _validate_run_folder(body.get("folder"))
+        folder = _validate_run_folder(body.get("folder"),
+                                      create_generated=body.get("regenerate") is True)
         raw = body.get("programs")
         if not isinstance(raw, list) or not raw:
             raise ValueError("Select at least one TLF before running programs.")
@@ -1092,9 +1111,69 @@ def api_run_programs(query: dict, body: dict, progress=None) -> tuple:
                        "Set the full path to sas.exe (or the sas script) in Run SAS settings.")
             task.failure(message)
             return {"ok": False, "error": message}, HTTPStatus.BAD_REQUEST
+        generation = None
+        not_generated = {}
+        if body.get("regenerate") is True:
+            protocol = body.get("protocolNumber", "")
+            if folder == GENERATED_DIR.resolve():
+                document = _read_json_file(METADATA_FILE, {"reports": []})
+                _normalize_tlf_numbers(document)
+                try:
+                    protocol = _require_protocol(document, protocol)
+                except ValueError as exc:
+                    return {"ok": False, "error": str(exc)}, HTTPStatus.BAD_REQUEST
+                lookup = _program_report_lookup(document)
+                results = {}
+                counts = {"generated": 0, "failed": 0, "skipped": 0}
+                with _WRITE_LOCK:
+                    for name in names:
+                        report = lookup.get(name)
+                        status = "failed"
+                        errors = [f"No report matches {name}."]
+                        if report is not None:
+                            try:
+                                result = _generate_one(report, protocol)
+                            except OSError as exc:
+                                errors = [f"Could not generate {name}: {exc}"]
+                            else:
+                                errors = result["errors"]
+                                if result.get("skipped"):
+                                    status = "skipped"
+                                elif result["generated"]:
+                                    status = "generated"
+                        results[name] = {"status": status, "errors": errors}
+                        counts[status] += 1
+                generation = {"counts": counts}
+                runnable = {"generated"}
+            else:
+                payload, status = api_generate_to_folder({}, {
+                    "folder": str(folder), "programs": names, "protocolNumber": protocol,
+                })
+                if status != HTTPStatus.OK:
+                    return payload, status
+                generation = {"counts": payload["counts"]}
+                if "toc" in payload:
+                    generation["toc"] = payload["toc"]
+                results = {item["fileName"]: item for item in payload["files"]
+                           if item.get("kind") == "tlf" or item["status"] == "not_applicable"}
+                runnable = {"created", "updated", "unchanged"}
+            for name in names:
+                result = results.get(name, {})
+                if result.get("status") in runnable:
+                    continue
+                errors = result.get("errors") or []
+                if result.get("status") in {"not_applicable", "skipped"}:
+                    message = "Not applicable"
+                else:
+                    message = "Could not generate program."
+                not_generated[name] = {"fileName": name, "status": "not_generated",
+                                       "error": errors[0] if errors else message}
+
         index = _index_sas_targets(folder)
         paths = []
         for name in names:
+            if name in not_generated:
+                continue
             rel, target, _ = _root_target(folder, index, name)
             entry = {"fileName": name, "relativePath": rel, "path": target}
             if target is None:
@@ -1104,31 +1183,41 @@ def api_run_programs(query: dict, body: dict, progress=None) -> tuple:
                 entry["status"] = "missing"
                 entry["error"] = f"Not found in {folder}. Save Programs first."
             paths.append(entry)
-        try:
-            script = RUN.write_run_script(folder, settings,
-                                          [entry["path"] for entry in paths if not entry.get("status")])
-        except OSError as exc:
-            message = f"Could not write run script: {exc}"
-            task.failure(message)
-            return {"ok": False, "error": message}, HTTPStatus.INTERNAL_SERVER_ERROR
-        task.info(f"script {script}")
-        files = RUN.run_programs(paths, settings, progress, script=script)
+        script = None
+        files = []
+        if paths:
+            try:
+                script = RUN.write_run_script(folder, settings,
+                                              [entry["path"] for entry in paths if not entry.get("status")])
+            except OSError as exc:
+                message = f"Could not write run script: {exc}"
+                task.failure(message)
+                return {"ok": False, "error": message}, HTTPStatus.INTERNAL_SERVER_ERROR
+            task.info(f"script {script}")
+            files = RUN.run_programs(paths, settings, progress, script=script)
         counts = {status: sum(item["status"] == status for item in files)
                   for status in ("ok", "error", "missing", "ambiguous")}
+        if generation is not None:
+            counts["not_generated"] = len(not_generated)
+            ran = iter(files)
+            files = [not_generated[name] if name in not_generated else next(ran) for name in names]
         for item in files:
             if item["status"] == "ok":
                 task.info(f"{item['fileName']} ok exit={item['exitCode']} "
                           f"{item['elapsed']}s log={item['log']}")
             else:
                 task.failure(f"{item['fileName']} {item['status']}: "
-                             f"{item.get('error', '')} exit={item['exitCode']}")
+                             f"{item.get('error', '')} exit={item.get('exitCode')}")
                 for line in item.get("output", "").splitlines()[-5:]:
                     task.failure(line)
             if item.get("command"):
                 task.detail(item["command"])
         task.count(**counts)
-        return {"ok": True, "folder": str(folder), "files": files, "counts": counts,
-                "script": str(script)}, HTTPStatus.OK
+        response = {"ok": True, "folder": str(folder), "files": files, "counts": counts,
+                    "script": str(script) if script is not None else ""}
+        if generation is not None:
+            response["generation"] = generation
+        return response, HTTPStatus.OK
 
 
 def api_rtf(query: dict, body: dict) -> tuple:
@@ -1180,6 +1269,7 @@ def api_generation_profile(query: dict, body: dict) -> tuple:
     path = DATA_DIR / "tlf_generation_profile.json"
     profile = GP.load_profile(DATA_DIR)
     return {"ok": True, "profile": profile,
+            "defaults": json.loads(json.dumps(GP.DEFAULT_PROFILE)),
             "source": "file" if path.exists() else "default",
             "path": str(path),
             "ignoredKeys": GP.retired_keys_in_file(DATA_DIR)}, HTTPStatus.OK
@@ -1472,7 +1562,10 @@ def _sync_study_tocs(folder: Path, files: list[dict], document: dict, task) -> l
                   "missing": [], "message": ""}
         try:
             if toc is None:
-                result["message"] = f"{TOC.FILE_NAME} was not found in study utilities (up to four parent folders)."
+                result["message"] = (
+                    f"{TOC.FILE_NAME} was not found in the study’s utilities folder relative to the program folder "
+                    rf"(e.g., ..\..\utilities\{TOC.FILE_NAME})."
+                )
             else:
                 selected = {"reports": [r for r in document.get("reports", [])
                                         if TOC._program_key(TOC.program_name(r)) in programs]}
@@ -1536,7 +1629,7 @@ def api_save_macros(query: dict, body: dict, progress=None) -> tuple:
     with LOG.task("save-macros", "save SAS macros", source=str(source),
                   folder=body.get("folder")) as task:
         try:
-            folder = _validate_export_folder(body.get("folder"), label="macro folder").resolve()
+            folder = _validate_export_folder(body.get("folder"), label=MACRO_DESTINATION).resolve()
             if folder == source or source in folder.parents:
                 raise ValueError("Choose a destination outside the app's SAS macro folder.")
             macros = _sas_macro_files(source)
@@ -2797,6 +2890,9 @@ class Handler(SimpleHTTPRequestHandler):
         head = parts[0]
         if len(parts) == 1:
             return head in STATIC_RESOURCE_FILES
+        if head == "user_manual":
+            return (parts[1] != "source" and
+                    parts[-1].lower().endswith(MANUAL_STATIC_SUFFIXES))
         if head in STATIC_RESOURCE_DIRS:
             return True
         if head == "data":
@@ -2834,122 +2930,6 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(HTTPStatus.NOT_FOUND, "Not found")
             return None
         return super().send_head()
-
-
-def _edge_executable() -> str | None:
-    """Find msedge.exe on Windows. None when Edge is not installed."""
-    try:
-        import winreg
-        key_path = (r"SOFTWARE\Microsoft\Windows\CurrentVersion"
-                    r"\App Paths\msedge.exe")
-        for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
-            try:
-                with winreg.OpenKey(hive, key_path) as key:
-                    path = winreg.QueryValue(key, None)
-                if path and Path(path).is_file():
-                    return path
-            except OSError:
-                continue
-    except ImportError:
-        pass
-
-    roots = [
-        os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)"),
-        os.environ.get("PROGRAMFILES", r"C:\Program Files"),
-        os.environ.get("LOCALAPPDATA", ""),
-    ]
-    for root in roots:
-        if not root:
-            continue
-        exe = Path(root) / "Microsoft" / "Edge" / "Application" / "msedge.exe"
-        if exe.is_file():
-            return str(exe)
-
-    return shutil.which("msedge")
-
-
-def _parse_window_size(value):
-    """Parse "W,H" into a tuple. None when the value is unusable."""
-    try:
-        width, height = (int(part) for part in str(value).split(",", 1))
-    except (TypeError, ValueError):
-        return None
-    if width < 640 or height < 480:
-        return None
-    return width, height
-
-
-def _windows_work_area():
-    """Usable desktop in device-independent pixels, or None."""
-    if not sys.platform.startswith("win"):
-        return None
-    try:
-        import ctypes
-        from ctypes import wintypes
-
-        class RECT(ctypes.Structure):
-            _fields_ = [("left", wintypes.LONG), ("top", wintypes.LONG),
-                        ("right", wintypes.LONG), ("bottom", wintypes.LONG)]
-
-        rect = RECT()
-        SPI_GETWORKAREA = 0x0030
-        if not ctypes.windll.user32.SystemParametersInfoW(
-                SPI_GETWORKAREA, 0, ctypes.byref(rect), 0):
-            return None
-        width = rect.right - rect.left
-        height = rect.bottom - rect.top
-        if width <= 0 or height <= 0:
-            return None
-        return width, height
-    except Exception:
-        return None
-
-
-def _edge_window_geometry():
-    """Return the Edge app-window size and optional centred position."""
-    wanted = _parse_window_size(EDGE_WINDOW_SIZE) or (1600, 1000)
-    area = _windows_work_area()
-    if not area:
-        return wanted, None
-    width = min(wanted[0], area[0])
-    height = min(wanted[1], area[1])
-    return (width, height), ((area[0] - width) // 2,
-                             (area[1] - height) // 2)
-
-
-def _launch_edge_app(url: str) -> bool:
-    """Open url in an Edge app window. True when Edge was started."""
-    exe = _edge_executable()
-    if not exe:
-        return False
-
-    # Not ROOT: ROOT is the HTTP document root, and an Edge profile holds that
-    # profile's cookies, login data and history.
-    base = os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()
-    profile = Path(base) / "TLF Studio" / "edge-profile"
-    try:
-        profile.mkdir(parents=True, exist_ok=True)
-    except OSError:
-        return False
-
-    flags = (getattr(subprocess, "DETACHED_PROCESS", 0) |
-             getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
-
-    (win_w, win_h), position = _edge_window_geometry()
-    argv = [exe,
-            f"--app={url}",
-            f"--window-size={win_w},{win_h}",
-            f"--user-data-dir={profile}",
-            "--no-first-run",
-            "--no-default-browser-check"]
-    if position:
-        argv.append(f"--window-position={position[0]},{position[1]}")
-
-    try:
-        subprocess.Popen(argv, close_fds=True, creationflags=flags)
-        return True
-    except OSError:
-        return False
 
 
 def _chrome_executable() -> str | None:

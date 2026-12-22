@@ -25,17 +25,23 @@ datas += add_tree("js")
 datas += add_tree("templates")
 datas += add_tree("macros")
 datas += add_tree("schemas")
-datas += add_tree("user_manual")
-datas += add_tree("generated")
+# The manual's built pages and images only, not its source/ or README.
+for path in sorted((ROOT / "user_manual").rglob("*")):
+    rel = path.relative_to(ROOT / "user_manual")
+    if (path.is_file() and rel.parts[0] != "source"
+            and path.suffix.lower() in {".html", ".css", ".png", ".svg", ".jpg", ".woff2"}):
+        datas.append((str(path), str(Path("user_manual") / rel.parent)))
+# Shared first-run seeds only (python/tlf_paths.py SEED_DATA_FILES). Never
+# bundle user state: user-name.txt, protocol.txt, generated/, the change log
+# or current selections.
 for name in (
     "tlf_metadata.json",
     "tlf_schema.json",
-    "tlf_study_formats.json",
     "tlf_templates.json",
     "tlf_projects.json",
+    "tlf_study_formats.json",
+    "tlf_data_dictionary.json",
     "tlf_bootstrap.js",
-    "tlf_change_log.json",
-    "current_selections.json",
 ):
     path = ROOT / "data" / name
     if path.exists():

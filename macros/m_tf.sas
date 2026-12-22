@@ -1,17 +1,19 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright (c) 2026 Sy Truong and Meta-Xceed, Inc. */
  /*************************************************************************      
- * STUDY DRUG:        SOI-2
+ * STUDY DRUG:        Global
  * PROTOCOL NO:       all  
  * PROGRAMMER:        Sy Truong
  * DATE CREATED:      11/20/2026
  * PROGRAM NAME:      M_TF.SAS
  * DESCRIPTION:       Macro used to produce titles/footnotes for a specific output 
- *                    imports Candid excel doc containing program names, numbers, titles and footnotes.
+ *                    imports the study TOC workbook containing program names, numbers, titles and footnotes.
  * DATA SETS USED:    - None
  * GLOBAL MACRO VARS: &datextr / &protocol (Coming from SETUP.SAS)
- * INPUT FILES:       Excel doc from Candid Software (Candid_TOC.xlsx)
- * Parameter: INFILE - Full pathname of Candid Excel sheet which has titles/footnotes.
- *               (Default=&docpath without name of the candid_TOC.xlsx)     
- *            PROG_NAME (REQUIRED) - Program name (Column G Candid)
+ * INPUT FILES:       TOC workbook TLF_TOC.xlsx (TOCVER=2). TOCVER=1 reads the legacy TOC layout.
+ * Parameter: INFILE - Folder of the TOC workbook which has titles/footnotes.
+ *               (Default=&docpath, without the workbook name)     
+ *            PROG_NAME (REQUIRED) - Program name (program column of the TOC)
  *            OUT_NUMBER (OPTIONAL) - Applied to the TOC (version 2) which specifies a distinct identification number corresponding to the Suffix column. 
  *            VERSION -Version of the macro (default value 1.0).
  *            DEBUG - Default value: N. Debug options invoked.
@@ -36,7 +38,7 @@
  *                            j=&FOOT_OPT "^S={&FOOT_FONT}   footnote3"
  *            HEADER (OPTIONAL) - Center Header Text.  If left blank, default value is: Draft
  *            CUTOFF (OPTIONAL) - Right Header Date for data cutoff date. The example display is: DATA CUT-OFF: 17SEP2024
- *            TOCVER (OPTIONAL) - The TOC version or type.  Valid values include 1 or 2 with 1 being the Candid TOC which is defaulted.  
+ *            TOCVER (OPTIONAL) - The TOC version or type.  Valid values are 2 (TLF_TOC.xlsx, the default) and 1 (legacy TOC layout).  
  *************************************************************************
  PROGRAM MODIFICATION LOG
  *************************************************************************
@@ -46,7 +48,11 @@
 */
 %macro M_TF (INFILE=, PROG_NAME=, OUT_NUMBER=, VERSION=1.0, PRODUCE_STATEMENTS=, 
               TITLE_OPT=, TITLE_FONT=, FOOT_OPT=, FOOT_FONT=, 
-              HEADER=&DEFAULT_HEADER, CUTOFF=, TOCVER=1, DEBUG=N);
+              HEADER=&DEFAULT_HEADER, CUTOFF=, TOCVER=2, DEBUG=N);
+
+   *** Workbook name of the legacy TOC layout (TOCVER=1), read only as a fallback ***;
+   %local _legacytoc;
+   %let _legacytoc=candid_TOC.xlsx;
 
    *** Initialize DEFAULT_HEADER if not defined ***;
    %if %symexist(DEFAULT_HEADER)=0 %then %do;
@@ -223,7 +229,7 @@
    run;
    %end;
 
-   %local tocname;
+   %local tocname _dbgtoc;
    %if &tocver  = 2 %then %do;
       *** Find the current TOC workbook. ***;
       data _null_;
@@ -249,13 +255,13 @@
       *** 1) Macro will check whether &INFILE exists. If not, macro will issue er ror message ***;
       data _null_;
          %if %index(%upcase(&sysscp), LIN) = 1 %then %do;
-         if fileexist("&infile/candid_TOC.xlsx") = 0 then do;
+         if fileexist("&infile/&_legacytoc.") = 0 then do;
          %end;
          %else %do;
-         if fileexist("&infile\candid_TOC.xlsx") = 0 then do;
+         if fileexist("&infile\&_legacytoc.") = 0 then do;
          %end;
             put ' ';
-            put "ER" "ROR:[m_tf] The external file candid_TOC.xlsx is required and does not exist. "
+            put "ER" "ROR:[m_tf] The external file &_legacytoc. is required and does not exist. "
                 "This Excel file should be at: &infile..";
             call symput('_err','yes');
          end;
@@ -286,12 +292,12 @@
       %else %do;
          *** Enhanced to use SYSTASK to prevent current window to display in background ***;
          %if %index(%upcase(&sysscp),LIN) = 1 %then %do;
-            copycmd = "systask command '" || 'cp "' || strip(file) || '/candid_TOC.xlsx" "' || strip(curpath) || '/candid_TOC.xlsx"' || "' WAIT"; 
-            file2 = strip(curpath) || '/candid_TOC.xlsx';
+            copycmd = "systask command '" || 'cp "' || strip(file) || "/&_legacytoc." || '" "' || strip(curpath) || "/&_legacytoc." || '"' || "' WAIT"; 
+            file2 = strip(curpath) || "/&_legacytoc.";
          %end;
          %else %do;
-            copycmd = "systask command '" || 'copy "' || strip(file) || '\candid_TOC.xlsx" "' || strip(curpath) || '\candid_TOC.xlsx"' || "' WAIT";
-            file2 = strip(curpath) || '\candid_TOC.xlsx';
+            copycmd = "systask command '" || 'copy "' || strip(file) || "\&_legacytoc." || '" "' || strip(curpath) || "\&_legacytoc." || '"' || "' WAIT";
+            file2 = strip(curpath) || "\&_legacytoc.";
          %end;
          call symputx('copycmd',copycmd);
          call symputx('file2',file2);  
@@ -416,7 +422,7 @@
         then do;
            put ' ';
            put "WAR" "NING:[m_tf] There are duplicate values for the name: '" name +(-1) "'. "
-               "This value is specified in column 'E' within the Candid_TOC Excel file.";
+               "This value is specified in column 'E' within the TOC workbook.";
         end;
         if (lagprog = program) and (lowcase(program)=lowcase("&prog_name")) 
         %if &TOCVER=2 %then %do;
@@ -425,7 +431,7 @@
         then do;
            put ' ';
            put "WAR" "NING:[m_tf] There are duplicate values for the program: '" program +(-1) "'. "
-               "This value is specified in column 'G' within the Candid_TOC Excel file.";
+               "This value is specified in column 'G' within the TOC workbook.";
         end;
         if (lagnum = number) and (lowcase(program)=lowcase("&prog_name")) 
         %if &TOCVER=2 %then %do;
@@ -434,7 +440,7 @@
         then do;
            put ' ';
            put "WAR" "NING:[m_tf] There are duplicate values for the number: '" number +(-1) "'. "
-               "This value is specified in column 'F' within the Candid_TOC Excel file.";
+               "This value is specified in column 'F' within the TOC workbook.";
         end;
 
         *** Identify if both the 'name' and 'number' are duplicate ***;
@@ -476,7 +482,7 @@
          then do;
             put ' ';
             put "WAR" "NING:[m_tf] The duplicate program: '" program +(-1) "' with number: '" number +(-1) 
-                "' and name: '" name +(-1) "' will be deleted.  The first instance defined in Candid_TOC Excel will be used.";
+                "' and name: '" name +(-1) "' will be deleted.  The first instance defined in the TOC workbook will be used.";
             put ' ';
             delete;
          end;
@@ -518,23 +524,25 @@
       %let _err=no;
       data _null_;
          infile=strip("&infile");
+         %if &tocver = 2 %then %let _dbgtoc=TLF_TOC.xlsx;
+         %else %let _dbgtoc=&_legacytoc.;
          %if %index(%upcase(&sysscp), LIN) = 1 %then %do;
-         if infile = '' then file=strip("&docpath./candid_TOC.xlsx");
+         if infile = '' then file=strip("&docpath./&_dbgtoc.");
          %end;
          %else %do;
-         if infile = '' then file=strip("&docpath.\candid_TOC.xlsx");
+         if infile = '' then file=strip("&docpath.\&_dbgtoc.");
          %end;
 
          *** 1) Macro will check whether &INFILE exists ***;
          %if %index(%upcase(&sysscp), LIN) = 1 %then %do;
-         if fileexist("&infile./candid_TOC.xlsx") = 0 then do;
+         if fileexist("&infile./&_dbgtoc.") = 0 then do;
          %end;
          %else %do;
-         if fileexist("&infile.\candid_TOC.xlsx") = 0 then do;
+         if fileexist("&infile.\&_dbgtoc.") = 0 then do;
          %end;
             put ' ';
             put "ER" "ROR:[m_tf] The external file "
-            "'&infile./candid_TOC.xlsx' "
+            "'&infile./&_dbgtoc.' "
             "is required and does not exist.";
             call symput('_err','yes');
          end;
@@ -556,7 +564,7 @@
 
    /* Current program name was resolved earlier. Linux uses SAS Studio and batch platform sources. Windows retains M_GET_PGMNAME logic. */
 
-   *** 3) Verify match current SAS program name or user specified program name "G_PROGNAME=& G_PROGNAME=" with column G in Candid excel doc ***;
+   *** 3) Verify match current SAS program name or user specified program name "G_PROGNAME=& G_PROGNAME=" with the program column of the TOC workbook ***;
    %let progexist=no;
    data test;
       length program prog_name $80;
@@ -580,7 +588,7 @@
      if "&progexist" = "no" then do;
         put ' ';
         put "ER" "ROR:[m_tf] Program name '&prog_name' does not match "
-        "with the Column G (program) in candid, Please provide a correct program name.";
+        "with the program column of the TOC workbook. Please provide a correct program name.";
         call symput('_err','yes');
      end;
    run;
@@ -682,7 +690,7 @@
 
    *** Distinguish between TOC versions ***;
    %if &tocver  = 2 %then %let toctype=&tocname.;
-   %else %let toctype=candid_TOC.xlsx; 
+   %else %let toctype=&_legacytoc.; 
 
    data _null_;
       set v_amper;

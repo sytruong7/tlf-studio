@@ -1,5 +1,10 @@
 # TLF Studio
 
+[![CI](https://github.com/sytruong7/tlf-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/sytruong7/tlf-studio/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![REUSE status](https://api.reuse.software/badge/github.com/sytruong7/tlf-studio)](https://api.reuse.software/info/github.com/sytruong7/tlf-studio)
+![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)
+
 **A metadata editor for clinical-trial table, listing and figure (TLF) shells,
 and a deterministic SAS program generator that works from that metadata.**
 
@@ -16,12 +21,10 @@ read the workbook at run time, with:
 No statistics are reimplemented in Python. Python handles only reading the
 metadata and generating the code.
 
-> **Status: Beta (v1.0).** Interfaces and file formats can still change. See
-> [CHANGELOG.md](CHANGELOG.md).
+> **Status: beta.** Interfaces and file formats can still change. The current
+> version is in About and in [CHANGELOG.md](CHANGELOG.md).
 
 ![TLF Studio report editor](user_manual/img/tab-report.png)
-
----
 
 ## Features
 
@@ -50,51 +53,120 @@ metadata and generating the code.
 
 ## Requirements
 
-ADaM dataset import requires the optional `pyreadstat` package.
-Run `python tlf_studio.py --install-pyreadstat` to install it and start the server,
-or run `python -m pip install pyreadstat` using the same interpreter.
-For desktop builds, bundle `python-docx`, `openpyxl` and `pyreadstat` at build time.
-
 | | |
 |---|---|
-| Python | 3.9 or newer (CI tests 3.9, 3.11 and 3.12) |
+| Python | 3.9 or newer. CI tests 3.9, 3.11 and 3.12 on Windows and Linux, and 3.11 and 3.12 on macOS |
 | Python packages | `openpyxl`, `python-docx` (see [requirements.txt](requirements.txt)) |
 | Browser | Any current Chromium, Firefox or Safari. The editor opens in Google Chrome when installed, otherwise in the system default browser. |
 | Git | Optional. Enables Git-backed version history; without it, versions are kept as file snapshots. |
-| Node.js | Optional. Only needed for the browser UI test (`npm run test:ui`). |
+| Node.js | Optional, 18 or newer. Only needed for the browser UI tests (`npm run test:ui`). |
 | SAS | Needed only to **run** the generated programs; see [SAS macro dependency](#sas-macro-dependency). |
+
+ADaM dataset import needs the optional `pyreadstat` package:
+`python3 tlf_studio.py --install-pyreadstat` installs it and starts the server.
 
 ## Quick start
 
 ```bash
 git clone https://github.com/sytruong7/tlf-studio.git
 cd tlf-studio
-python -m pip install -r requirements.txt
-python tlf_studio.py
+python3 -m pip install -r requirements.txt
+python3 tlf_studio.py
 ```
 
-This starts a local server on `http://127.0.0.1:8770`. If that port is busy it
-tries 8771–8819. It then opens the editor. The repository ships with a sample
-metadata file (`data/tlf_metadata.json`) so there is something to explore
-immediately.
+On Windows, use `py` instead of `python3` (`py -m pip install -r
+requirements.txt`, then `py tlf_studio.py`): the `python` command on a fresh
+Windows machine is often the Microsoft Store stub, which opens the Store
+instead of running Python.
 
-Other commands use the same launcher:
+This starts a local server on `http://127.0.0.1:8770` (the next free port up to
+8819 if that one is busy) and opens the editor in Google Chrome, or in your
+default browser. A sample study is included so there is something to explore
+immediately. `python3 tlf_studio.py --help` lists the options; the
+[user manual](user_manual/index.html#command-line) lists the commands.
 
-```bash
-python tlf_studio.py --port 9000                # serve on another port
-python tlf_studio.py --no-open                  # serve without opening a browser
-python tlf_studio.py import                     # Excel workbook -> TLF Studio file
-python tlf_studio.py list                       # inventory and validation state
-python tlf_studio.py validate
-python tlf_studio.py generate --all             # write generated/*.sas
-python tlf_studio.py generate --report t_demog_001
+## Windows desktop shortcut
+
+From the unzipped folder, run once in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-The full guide to the editor, generator, file formats and CLI is in
-[docs/USER_GUIDE.md](docs/USER_GUIDE.md). An illustrated user manual is in
-[user_manual/](user_manual/index.html).
+It finds Python 3.9 or newer, installs `requirements.txt` if needed, and puts a
+**TLF Studio** shortcut with the TLF Studio icon on your desktop. Options:
+`-StartMenu`, `-WithAdam` (installs `pyreadstat` for ADaM import),
+`-NoConsole`, `-Portable`, `-Python <path>` and `-Remove`. Run
+`Get-Help .\setup.ps1 -Detailed` for details. If you move the folder, run
+`setup.ps1` again.
 
-## How it works
+## Where your data is kept
+
+Your metadata, version history, generated programs, logs and user profile are
+kept in a per-user work folder, not in the application folder:
+
+| System | Work folder |
+|---|---|
+| Windows | `%LOCALAPPDATA%\TLF Studio` |
+| macOS | `~/Library/Application Support/TLF Studio` |
+| Linux | `~/.local/share/tlf-studio` |
+
+Set `TLF_STUDIO_HOME` to use another folder, or start with `--portable` to keep
+the data next to `tlf_studio.py`. About in the editor shows the folder and the
+log path.
+
+TLF Studio is a **local, single-user tool**. The server binds to `127.0.0.1`,
+fonts are bundled, and nothing is sent to an external service. Read
+[SECURITY.md](SECURITY.md) for the security model.
+
+## Configuration
+
+| Setting | What it does |
+|---|---|
+| `--port <number>` | Uses a specific port. By default, the launcher picks the first free port from `8770` through `8819`. |
+| `--host <address>` | Sets the address the server listens on. The default is `127.0.0.1`. |
+| `--allow-remote` | Allows a non-loopback address with `--host`. Use only on a trusted network because the server has no authentication. |
+| `--portable` | Keeps the work folder next to the launcher. An explicit `TLF_STUDIO_HOME` takes precedence. |
+| `TLF_STUDIO_HOME` | Sets the writable folder for metadata, versions, generated programs and logs. |
+| `TLF_STUDIO_CONTENT` | Points to an alternate content folder containing `templates/` and `macros/`. |
+
+Pass flags on the command line and set environment variables in your shell. TLF Studio does not read a `.env` file.
+
+## Example
+
+1. In the sample study, choose **Import Metadata…** and open [TLF_Spec_Template.xlsx](templates/TLF_Spec_Template.xlsx). Review the changes and confirm the import.
+2. Search the report navigator for `t_ae_pt_001.sas`. Open **Preview** to see the shell for the adverse events table by preferred term.
+3. Open **Generated SAS** and click **Generate this report** to generate and inspect the SAS program.
+
+[Template_programs_User_guide.xlsx](templates/Template_programs_User_guide.xlsx) lists the template programs and the ADaM datasets and variables each needs.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| Ports `8770` through `8819` are in use | Start with a free port, for example `python3 tlf_studio.py --port 8820`. |
+| The browser did not open | Open the URL printed in Terminal or Command Prompt. |
+| ADaM import reports a missing reader | Start with `python3 tlf_studio.py --install-pyreadstat` to install the optional reader. |
+| Windows rejects a UNC program folder | Map the network share to a drive letter and select the mapped path, for example `W:\Study\Programs`. |
+
+## Known limitations
+
+- TLF Studio is in beta and file formats may change.
+- Previewing and generating SAS works with the sample metadata. Running the programs requires SAS and your study’s ADaM data. The project ships no sample ADaM datasets.
+- TLF Studio is designed for one local user.
+- TLF Studio has not been validated for regulatory submissions. See the [regulatory disclaimer](#regulatory-disclaimer).
+
+## Documentation
+
+| Document | For |
+|---|---|
+| [User manual](user_manual/index.html) | Everyone using the editor: every screen, dialog and command |
+| [docs/REFERENCE.md](docs/REFERENCE.md) | Developers: metadata model, generator, file formats, building, tests |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contributors |
+| [SECURITY.md](SECURITY.md) | Security model and reporting |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
+
+### How it works
 
 ```
  Excel spec workbook ──import──►  data/tlf_metadata.json  ◄──edit──  browser editor (index.html)
@@ -116,10 +188,10 @@ The full guide to the editor, generator, file formats and CLI is in
 | `macros/` | The `M_*` SAS macro library called by generated programs (see below) |
 | `templates/` | Reference SAS template programs, the Excel specification template and TOC workbooks |
 | `schemas/` | Local JSON schema for the CDISC ARS export |
-| `tests/` | Regression suite (`python tests/test_tlf_studio.py`) and browser UI test |
+| `tests/` | Python and browser tests (see [Running the tests](#running-the-tests)) |
 | `user_manual/` | Illustrated HTML user manual |
 
-## SAS macro dependency
+### SAS macro dependency
 
 The core `M_*` macros, including `%M_INIT`, `%M_TF`, `%M_DATAPREP`, `%m_gen_trt_fmt`
 and `%m_utl_varcheck`, are in `macros/`.
@@ -127,27 +199,23 @@ Study support programs are `templates/m_tlf_pre.sas`, `templates/rk_ds_post*.sas
 `templates/setup.sas`. The oncology efficacy macros (`%jm_sum_*`, `%jm_fig_*`) are not included.
 See the [generation profile](python/tlf_generation_profile.py) for configurable macro calls.
 
-## Data and privacy
+## Running the tests
 
-TLF Studio is a **local, single-user tool**.
+```bash
+python3 -m pip install -r requirements-dev.txt
+```
 
-* The server binds to `127.0.0.1` by default.
-* Metadata, generated programs, version snapshots, logs and your user profile
-  (`user-name.txt`) are written next to the application.
-* IBM Plex fonts are bundled and loaded locally. The editor sends no data
-  to an external service during local use.
+| Command | What it covers | Needs |
+|---|---|---|
+| `python3 tests/test_tlf_studio.py` | Server, paths, validation and API | Python |
+| `python3 tests/test_legacy_names.py`, `test_macro_names.py`, `test_sci_format.py` | Generated SAS, pinned by digest | Python |
+| `python3 tests/test_legacy_prefix.py`, `test_version.py` | Naming and version consistency | Python |
+| `node tests/test_api_load.js`, `node tests/test_sci_format.js` | Browser modules without a browser | Node.js 18+ |
+| `npm ci && npm run test:ui` | The editor in a real browser | Node.js 18+, Playwright, Chrome or Chromium |
+| `python3 tools/prepublish_check.py` | No private terms or files | Python |
+| `python3 user_manual/source/build.py --check` | The built manual matches its source | Python |
 
-Treat the local server as trusted-machine software and read
-[SECURITY.md](SECURITY.md) before exposing it beyond your own computer.
-
-## Regulatory disclaimer
-
-TLF Studio is provided **as is**, without warranty of any kind (see
-[LICENSE](LICENSE)). It is **not validated** for use in a GxP-regulated
-environment. If you use it, or programs generated by it, for regulated work
-(for example, under 21 CFR Part 11 or EU Annex 11, following GAMP 5), you are
-responsible for installation, operational and performance qualification, and
-for independent verification of all outputs in your own environment.
+On Windows use `py` instead of `python3`.
 
 ## Contributing
 
@@ -176,14 +244,11 @@ affiliated with or endorsed by either.
 If you use TLF Studio in a paper or presentation, please cite it using
 [CITATION.cff](CITATION.cff). GitHub shows a "Cite this repository" button.
 
-## Selected Excel imports
+## Regulatory disclaimer
 
-Excel exports record `Export Scope` in `File_Info`. Exporting a subset of checked
-TLFs marks the workbook `selected`: importing it merges those TLFs into the open
-study and keeps reports omitted from the workbook. Matching uses TLF number,
-then program name, so changing a TLF number replaces the same program rather
-than creating a duplicate. Deleting a row from a selected export does not delete
-the report from the study. For bulk deletion, export all TLFs, then remove the
-reports and their child-sheet rows from that full-study workbook before import.
-Older workbooks without `Export Scope` retain full-study replacement behavior.
-Imports still save a version automatically after confirmation when connected.
+TLF Studio is provided **as is**, without warranty of any kind (see
+[LICENSE](LICENSE)). It is **not validated** for use in a GxP-regulated
+environment. If you use it, or programs generated by it, for regulated work
+(for example, under 21 CFR Part 11 or EU Annex 11, following GAMP 5), you are
+responsible for installation, operational and performance qualification, and
+for independent verification of all outputs in your own environment.

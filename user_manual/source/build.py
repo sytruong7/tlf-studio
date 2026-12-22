@@ -19,6 +19,12 @@ beside img/:
     part5-reference.html  Part 5  Reference
     manual.css            the stylesheet, shared and cached across all of them
 
+`python source/build.py --check` builds into a temporary folder and fails if
+the result differs from the files checked in, so a hand-edited part file or a
+forgotten rebuild is caught. The version shown in the footer and wherever the
+source says {{version}} comes from js/tlf-version.js. Output is written with
+LF line endings on every operating system.
+
 Anchors are unchanged. Every section keeps the id it always had, so a link
 written as `#report` still resolves - it simply lives in part3-screens.html
 now. Cross-references inside the manual are rewritten automatically, and both
@@ -26,13 +32,33 @@ index.html and the old TLF_Studio_User_Manual.html carry a router that forwards
 any anchor to the file that now owns it, so every link ever published keeps
 working.
 """
+import argparse
+import filecmp
 import pathlib
 import re
+import sys
+import tempfile
 
 HERE = pathlib.Path(__file__).parent      # user_manual/source
-ROOT = HERE.parent                        # user_manual
-IMG = ROOT / "img"
-BODY = (HERE / "body.html").read_text(encoding="utf-8")
+ROOT = HERE.parent                        # user_manual (output folder; --check moves it)
+SOURCE_ROOT = ROOT
+IMG = SOURCE_ROOT / "img"
+APP_ROOT = SOURCE_ROOT.parent             # the TLF Studio folder
+
+
+def read_version():
+    """Version and release date from js/tlf-version.js (the single source)."""
+    text = (APP_ROOT / "js" / "tlf-version.js").read_text(encoding="utf-8")
+    found = {key: re.search(rf"\b{key}\s*:\s*'([^']*)'", text)
+             for key in ("version", "released")}
+    return {key: (m.group(1) if m else "") for key, m in found.items()}
+
+
+VERSION = read_version()
+VERSION_TEXT = (f"Version {VERSION['version']} · released {VERSION['released']}"
+                if VERSION["version"] else "Version unknown")
+BODY = (HERE / "body.html").read_text(encoding="utf-8").replace(
+    "{{version}}", VERSION_TEXT)
 HEAD = (HERE / "head.html").read_text(encoding="utf-8")
 
 # --------------------------------------------------------------------------
@@ -158,11 +184,12 @@ ROUTER = """<script>
 </script>
 """
 
-FOOTER = """<footer>
-  <span>TLF Studio User Manual · 1.0.0-beta.1 · Build 2026.11.29</span>
+FOOTER_TMPL = """<footer>
+  <span>TLF Studio User Manual · __VERSION__</span>
   <span>© 2026 Sy Truong and Meta-Xceed, Inc.</span>
 </footer>
 """
+FOOTER = FOOTER_TMPL.replace("__VERSION__", VERSION_TEXT)
 
 
 def toc_for(amap, self_file):
@@ -199,7 +226,7 @@ def part_nav(i):
 # --------------------------------------------------------------------------
 def build():
     (ROOT / "manual.css").write_text(extract_css(HEAD) + EXTRA_CSS,
-                                     encoding="utf-8")
+                                     encoding="utf-8", newline="\n")
     print(f"  {'manual.css':<24} "
           f"{len((ROOT / 'manual.css').read_text(encoding='utf-8')) // 1024:>5} KB")
 
@@ -284,9 +311,35 @@ def write(path, html):
     html = re.sub(r"IMG:([A-Za-z0-9_.-]+)", ref, html)
     if missing:
         raise SystemExit(f"missing images: {', '.join(sorted(set(missing)))}")
-    path.write_text(html, encoding="utf-8")
+    path.write_text(html, encoding="utf-8", newline="\n")
     print(f"  {path.name:<24} {len(html) // 1024:>5} KB")
 
 
+OUTPUTS = ["manual.css", INDEX, LEGACY] + [name for name, _n, _t in PARTS]
+
+
+def check():
+    """Build into a temporary folder and compare with the checked-in files."""
+    global ROOT
+    with tempfile.TemporaryDirectory() as temp:
+        ROOT = pathlib.Path(temp)
+        build()
+        stale = [name for name in OUTPUTS
+                 if not (SOURCE_ROOT / name).is_file()
+                 or not filecmp.cmp(ROOT / name, SOURCE_ROOT / name, shallow=False)]
+    ROOT = SOURCE_ROOT
+    if stale:
+        print("The built manual is out of date: " + ", ".join(stale) +
+              ". Run python user_manual/source/build.py and commit the result.")
+        return 1
+    print("The built manual matches its source.")
+    return 0
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Build the TLF Studio user manual.")
+    parser.add_argument("--check", action="store_true",
+                        help="fail if the checked-in output differs from a fresh build")
+    if parser.parse_args().check:
+        sys.exit(check())
     build()

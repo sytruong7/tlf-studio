@@ -3,7 +3,7 @@
 """
 TLF Studio -- SAS program generation.
 
-Replaces the code-generation half of ``macros/jm_read_tlf_meta.sas``. That
+Replaces the code-generation half of ``macros/m_read_tlf_meta.sas``. That
 macro read the Excel workbook at run time, built ROW_META/TAB_META datasets,
 turned every column into a macro variable and then branched on those macro
 variables while the program ran. Here the metadata is already resolved: the
@@ -54,7 +54,7 @@ import tlf_text as T  # noqa: E402
 import tlf_generation_profile as GP  # noqa: E402
 
 GENERATOR_NAME = "TLF Studio"
-GENERATOR_VERSION = "1.19"
+GENERATOR_VERSION = "1.20"
 GENERATOR_LABEL = f"{GENERATOR_NAME} {GENERATOR_VERSION}"
 PACKAGE_ROOT = P.resource_dir()
 TEMPLATE_DIR = P.template_dir()
@@ -994,7 +994,7 @@ REQUIRE_FMTS_DEFINITION = r"""
    %end;
    %if %length(&_miss.) %then %do;
       %put %str(ER)ROR: [TLF Studio] These formats are not in WORK after %nrstr(%m_tlf_pre):&_miss..;
-      %put %str(ER)ROR: [TLF Studio] Add them to JM_Formats.xlsx (loaded by %nrstr(%jm_fmt)) or define them in the template, then rerun.;
+      %put %str(ER)ROR: [TLF Studio] Add them to TLF_Formats.xlsx (loaded by %nrstr(%m_fmt)) or define them in the template, then rerun.;
       %abort cancel;
    %end;
 %mend _tlf_require_fmts;
@@ -1043,6 +1043,46 @@ def _call_arguments(sas: str, macro: str) -> list[tuple[int, int, list[tuple[str
                 args.append((match.group(1).lower(), v, end))
         calls.append((head.start(), index, args))
     return calls
+
+
+def bind_template_decimals(sas: str, report: dict) -> tuple[str, list[str]]:
+    """Apply explicit count precision to the executable calls in a template."""
+    values = {row["row_decimal"] for row in report.get("rows") or []
+              if row.get("row_summary") == "count" and row.get("row_decimal") is not None}
+    if not values:
+        return sas, []
+    if len(values) > 1:
+        return sas, ["Decimal places differ between rows; the template's SIGD was kept."]
+
+    value = str(next(iter(values)))
+    clean = strip_sas_comments_and_literals(sas)
+    visible = strip_sas_comments_and_literals(sas, keep_literals=True)
+    keyword_span = re.compile(r"[A-Za-z_]\w*\s*=(\s*)$")
+    edits: list[tuple[int, int, str]] = []
+    for macro, keyword in (("m_aval_count", "sigd"), ("jm_aval_count", "jm_sigd")):
+        for call_start, call_end, args in _call_arguments(sas, macro):
+            existing = next(((start, end) for name, start, end in args
+                             if name in {"sigd", "jm_sigd"}), None)
+            if existing:
+                start, end = existing
+                # Include quoted values masked by the parser, and leave
+                # surrounding whitespace and comments in place.
+                value_start = keyword_span.search(clean, call_start, start).start(1)
+                argument = visible[value_start:end]
+                start = value_start + len(argument) - len(argument.lstrip())
+                end = max(start, value_start + len(argument.rstrip()))
+                edits.append((start, end, value))
+            elif args:
+                start = keyword_span.search(clean, call_start, args[-1][1]).start()
+                edits.append((start, start, f"{keyword}={value}, "))
+            else:
+                opening = clean.index("(", call_start, call_end)
+                closing = call_end - 1
+                separator = ", " if visible[opening + 1:closing].strip() else ""
+                edits.append((closing, closing, f"{separator}{keyword}={value}"))
+    for start, end, text in sorted(edits, reverse=True):
+        sas = sas[:start] + text + sas[end:]
+    return sas, []
 
 
 def _pre_calls(sas: str) -> list[tuple[int, int, list[tuple[str, int, int]]]]:
@@ -1323,7 +1363,6 @@ def bind_direct_call(sas: str, report: dict) -> tuple[str, list[str], list[str]]
         edits.append((match.start(), match.end(), "%M_TLF_PRE(dtnames=" + " ".join(S.as_text(d).lower() for d in report.get("tab_datasets") or []) + ");"))
     for a, b, value in sorted(edits, reverse=True):
         sas = sas[:a] + value + sas[b:]
-    selected_datasets = {S.as_text(d).upper() for d in report.get("tab_datasets") or []}
     assigned = _pre_dataset_assignments(_template_text(PRE_PROGRAM), _bound_pre_datasets(sas))
     inventories = {}
     for item in (report.get("analysis_spec") or {}).get("inputs", []):
@@ -1431,7 +1470,7 @@ def _format_preflight(sas: str, report: dict) -> tuple[str, list[str], list[str]
     program = S.as_text(report.get("tab_program_name")) or "report"
     if complete:
         return sas, [], [
-            f"Generation error: {program} passes format {name}. to FMT=/BYVARFMT=, but no PROC FORMAT in the program defines it and it is not in the study format inventory (JM_Formats.xlsx). Define it in the template next to the code that assigns the values, or add it to JM_Formats.xlsx and data/tlf_study_formats.json."
+            f"Generation error: {program} passes format {name}. to FMT=/BYVARFMT=, but no PROC FORMAT in the program defines it and it is not in the study format inventory (TLF_Formats.xlsx). Define it in the template next to the code that assigns the values, or add it to TLF_Formats.xlsx and data/tlf_study_formats.json."
             for name in missing]
     warnings = ["Study WORK format inventory is unknown or incomplete: " + ", ".join(missing)
                 + ". Their availability will be checked after %m_tlf_pre."]
@@ -2218,6 +2257,7 @@ class SasGenerator:
         self.raw = report
         self.profile = profile if profile is not None else GP.load_profile(P.work_dir() / "data")
         self.r = V.normalize_report(report)
+        self.r = T.sas_inline_report(self.r, _FOLD_SKIP)
         self.semantic_report = A.normalize_report(report, harvest_templates=False)
         self.analysis_spec = self.semantic_report["analysis_spec"]
         self.include_timestamp = include_timestamp
@@ -3438,7 +3478,7 @@ class SasGenerator:
             group = ",".join(keys)
             join = " and ".join(f"a.{k}=b.{k}" for k in keys)
             self.w(f"      create table {target} as")
-            self.w(f"      select a.*,")
+            self.w("      select a.*,")
             self.w(f"             case when a.{maxvar} = b.{maxvar}_{suffix}")
             self.w(f"                  then 'Y' else ' ' end as {maxvar}_{suffix}")
             self.w(f"      from {source} as a left join")
@@ -3637,6 +3677,8 @@ class SasGenerator:
         self.w(f"      JM_BYVARFMT={byfmt},")
         self.w(f"      JM_BLOCK={block},")
         self.w(f"      JM_CNTVAR={row['row_count_var'] or 'usubjid'},")
+        decimal = row["row_decimal"] if row["row_decimal"] is not None else 1
+        self.w(f"      JM_SIGD={decimal},")
         self.w(f"      JM_SHOW_PERCENT={row['row_pct'] or 'Y'});")
         self.blank()
         if self._needs_event_count_shadow(row):
@@ -3657,6 +3699,8 @@ class SasGenerator:
         self.w(f"      JM_BYVARFMT={byfmt},")
         self.w(f"      JM_BLOCK={shadow},")
         self.w(f"      JM_CNTVAR={self.event_count_var},")
+        decimal = row["row_decimal"] if row["row_decimal"] is not None else 1
+        self.w(f"      JM_SIGD={decimal},")
         self.w(f"      JM_SHOW_PERCENT={row['row_pct'] or 'Y'});")
         self.blank()
         self.w("   proc sql;")
@@ -5027,7 +5071,7 @@ class SasGenerator:
             "M_TF above"
         ))
         reserved_count = int(self.profile["toc"]["reserved_footnotes"])
-        reserved = (f"FOOTNOTE1" if reserved_count == 1
+        reserved = ("FOOTNOTE1" if reserved_count == 1
                     else f"FOOTNOTE1-FOOTNOTE{reserved_count}")
         self.w("   " + sas_comment(
             f"Numbered below the reserved footnote block ({reserved}) so it "
@@ -5244,6 +5288,8 @@ _ASCII_FOLD = {
     "\u00a0": " ", "\u2026": "...", "\u00b1": "+/-",
 }
 
+_FOLD_SKIP = frozenset(_ASCII_FOLD) - {"±"}
+
 
 def ascii_fold_sas(sas: str) -> tuple[str, list[str]]:
     """Fold known typographic characters to ASCII; report anything else.
@@ -5369,6 +5415,8 @@ def generate_report(report: dict, include_timestamp: bool = False,
                 warnings.extend(bind_warnings)
             if template_reasons:
                 sas, bind_warnings, bind_errors = bind_template(sas, generator.r)
+                sas, decimal_warnings = bind_template_decimals(sas, generator.r)
+                warnings.extend(decimal_warnings)
                 # Newly bound category templates use portable spacing and
                 # the generated comment convention. Keep older bindings intact.
                 if not any(reason.startswith(("it %includes", "TARGET is built"))
@@ -5417,7 +5465,8 @@ def generate_report(report: dict, include_timestamp: bool = False,
             sas = normalize_jm_tf_tocver(sas)
             sas = inject_title_guard(sas, _expected_title_count(report),
                                      generator.profile["toc"].get("title_guard", "fix"),
-                                     lines=TOC.ordered_lines(report, "titles", "title_text"),
+                                     lines=[T.sas_inline_text(line, _FOLD_SKIP)
+                                            for line in TOC.ordered_lines(report, "titles", "title_text")],
                                      number=TOC.output_number(generator.r))
             warnings.extend(header_override_findings(sas))
             tf_errors = bind_errors + jm_tf_validation_errors(sas, expected=1)
@@ -5474,7 +5523,8 @@ def generate_report(report: dict, include_timestamp: bool = False,
     sas = normalize_jm_tf_tocver(sas)
     sas = inject_title_guard(sas, _expected_title_count(report),
                              generator.profile["toc"].get("title_guard", "fix"),
-                             lines=TOC.ordered_lines(report, "titles", "title_text"),
+                             lines=[T.sas_inline_text(line, _FOLD_SKIP)
+                                    for line in TOC.ordered_lines(report, "titles", "title_text")],
                              number=TOC.output_number(generator.r))
     format_errors = []
     if not generator.errors:

@@ -1033,6 +1033,10 @@ def _validate_rows(n: dict) -> list:
             add(Issue(ERROR, "row_indent_negative",
                       "Indent cannot be negative.", "row_indent", order))
 
+        if row["row_decimal"] is not None and not 0 <= row["row_decimal"] <= 6:
+            add(Issue(ERROR, "row_decimal_range",
+                      "Decimal places must be a whole number from 0 to 6.", "row_decimal", order))
+
         # A blank label line on a count with no format, filter or by-variable
         # prints Row_Text on every value of Row_Var. Right for a one-value
         # flag (e.g. TEAEDTH), wrong for a categorical variable (e.g. DCSREAS).

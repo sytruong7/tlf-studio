@@ -28,6 +28,7 @@
     <div class="toc-h">Editor screens</div>
     <a href="part3-screens.html#report">Report</a>
     <a href="part3-screens.html#rows">Rows</a>
+    <a href="part3-screens.html#sci-format">Scientific formatting</a>
     <a href="part3-screens.html#analysis">Analysis Spec</a>
     <a href="part3-screens.html#adam-datasets">ADaM Datasets</a>
     <a href="part3-screens.html#preview">Preview</a>
@@ -36,6 +37,7 @@
 
     <div class="toc-h">Menus and dialogs</div>
     <a class="is-here" href="#file-menu">File actions menu</a>
+    <a class="is-here" href="#save-macros">Save SAS Macros</a>
     <a class="is-here" href="#settings">Settings</a>
     <a class="is-here" href="#confirm-dialogs">Confirmation dialogs</a>
     <a class="is-here" href="#save-dialog">Save a version</a>
@@ -46,6 +48,7 @@
 
     <div class="toc-h">Reference</div>
     <a href="part5-reference.html#visual-language">Visual language</a>
+    <a href="part5-reference.html#command-line">Command line</a>
     <a href="part5-reference.html#keyboard">Keyboard and shortcuts</a>
     <a href="part5-reference.html#troubleshooting">Troubleshooting</a>
   </div>
@@ -67,9 +70,11 @@
     <figure>
       <div class="shot shot-narrow">
         <img src="img/filemenu.png" alt="The file actions menu, a white rounded panel with
-          seven items each preceded by a line icon: Import Metadata, Export Metadata,
-          Download SAS Programs, Download TOC, Download TLF Shells, QC Against Template, then
-          a separator, User Profile with a circular avatar, another separator, and Log Out.">
+          items each preceded by a line icon: Import Metadata…, Export Metadata (.xlsx),
+          Download Programs (.zip), Save Programs (.sas), Download TOC, Download TOC (all
+          TLFs), Refresh existing TOC…, Download TLF Shells, Save SAS Macros, QC Against
+          Template, Settings and User Manual, then a separator, the User Profile item with a
+          circular avatar, another separator, and Quit TLF Studio.">
       </div>
       <figcaption>Separators group the metadata actions, the account item and the exit.</figcaption>
     </figure>
@@ -77,7 +82,7 @@
     <table>
       <thead><tr><th style="width:38%">Item</th><th>What it does</th></tr></thead>
       <tbody>
-        <tr><td><b class="ui">Import Metadata (.xlsx)</b></td><td>Opens the <a class="link" href="#import-review">import review</a>.</td></tr>
+        <tr><td><b class="ui">Import Metadata…</b></td><td>Reads an Excel workbook or a TLF Studio JSON file and opens the <a class="link" href="#import-review">import review</a>.</td></tr>
         <tr><td><b class="ui">Export Metadata (.xlsx)</b></td><td>Writes the ticked TLFs to an Excel workbook.</td></tr>
         <tr><td><b class="ui">Download Programs (.zip)</b></td><td>Downloads a timestamped ZIP of programs for the ticked TLFs.</td></tr>
         <tr><td><b class="ui">Save Programs (.sas)</b></td><td>Opens <a class="link" href="#save-programs-folder">Save Study Programs</a>.</td></tr>
@@ -85,11 +90,12 @@
         <tr><td><b class="ui">Download TOC (all TLFs)</b></td><td>Downloads the table of contents for every TLF.</td></tr>
         <tr><td><b class="ui">Refresh existing TOC…</b></td><td>Updates an existing TOC workbook.</td></tr>
         <tr><td><b class="ui">Download TLF Shells</b></td><td>Downloads Word shells for the ticked TLFs.</td></tr>
+        <tr><td><b class="ui">Save SAS Macros</b></td><td>Opens <a class="link" href="#save-macros">Save SAS TLF Macros</a> to copy the <code>m_*.sas</code> macro programs to a study folder.</td></tr>
         <tr><td><b class="ui">QC Against Template</b></td><td>Downloads a text comparison against the shell templates for the ticked TLFs.</td></tr>
         <tr><td><b class="ui">Settings</b></td><td>Opens generation and run settings.</td></tr>
         <tr><td><b class="ui">User Manual</b></td><td>Opens this manual in its own browser tab. Later help links reuse that tab.</td></tr>
-        <tr><td><b class="ui">User Profile</b></td><td>Opens the <a class="link" href="#user-profile">User Profile</a> dialog.</td></tr>
-        <tr><td><b class="ui">Log Out</b></td><td>Offers to save unsaved edits, remembers the open TLF and tab if a User Profile is set, then stops the server and closes the tab.</td></tr>
+        <tr><td><b class="ui">User Profile</b></td><td>Opens the <a class="link" href="#user-profile">User Profile</a> dialog. Once you have entered a name, the item shows it.</td></tr>
+        <tr><td><b class="ui">Quit TLF Studio</b></td><td>Stops the server and closes the tab. With unsaved edits it asks first: <b class="ui">Save and quit</b>, <b class="ui">Quit without saving</b> or <b class="ui">Cancel</b>. The next start opens on the first TLF's Preview.</td></tr>
       </tbody>
     </table>
   </div>
@@ -152,8 +158,13 @@
         appears for a UNC path, choose the corresponding mapped drive.</li>
       <li>If you have unsaved edits, complete the <a class="link" href="#save-dialog">Save a
         version</a> dialog. Cancelling either dialog stops the whole operation.</li>
-      <li>Read <b class="ui">Saved SAS programs</b> for paths and statuses. Click a status pill to open <b class="ui">Program status</b> and read <b class="ui">Why this happened</b> and <b class="ui">What to do next</b>.</li>
+      <li>Read <b class="ui">Saved SAS programs</b> for paths and statuses. Click a status pill to open <b class="ui">Program status: <i>status</i></b> and read <b class="ui">Why this happened</b> and <b class="ui">What to do next</b>.</li>
     </ol>
+    <p>When the browser cannot open a folder picker, the <b class="ui">Program folder</b>
+      dialog asks for the path instead. Type or paste the folder into
+      <b class="ui">Folder path</b> and click <b class="ui">Use folder</b>.</p>
+    <p>If the study location does not exist, the message names it: <em>The study location
+      … does not exist. Create it first or choose another folder.</em></p>
 
     <p>Save Programs looks for <code>utilities/TLF_TOC.xlsx</code> in each saved
       program’s folder and up to four parent folders. For matching TOC rows, it syncs
@@ -204,20 +215,80 @@
   </div>
 </section>
 
+<section id="save-macros">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Save SAS Macros</div>
+    <h3>Copy the TLF macros the generated programs call<span class="anchor-tag">#save-macros</span></h3>
+    <p class="lede">Generated programs call the standard TLF macros
+      (<code>%M_TF</code>, <code>%M_AVAL_COUNT</code> and the rest). Save SAS Macros copies
+      them from TLF Studio into the study's macro folder so the programs run there.</p>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Open <b class="ui">⋯</b> and choose <b class="ui">Save SAS Macros</b>. It needs the
+        server; in standalone mode it asks you to connect.</li>
+      <li>In <b class="ui">Save SAS TLF Macros</b>, enter the <b class="ui">Study Macro
+        Location</b> or click <b class="ui">Browse</b>. The dialog remembers the last folder
+        for the session. If the folder does not exist, the message
+        reads <em>The destination folder … does not exist. Create it first or choose another
+        folder.</em></li>
+      <li>Click <b class="ui">Save Macros</b>. A progress toast counts the files as they copy.</li>
+      <li>Read the completion toast: how many macros were saved, how many are new and how many
+        replaced existing files, and the names of any that could not be written.</li>
+    </ol>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot">
+        <img src="img/dlg-macros.png" alt="The Save SAS TLF Macros dialog. A note reads
+          Copies the TLF Studio SAS macros (m_*.sas) into the folder you choose. Below it, a Study Macro Location box holding a folder path and a Browse
+          button, then Cancel and a black Save Macros button.">
+        <span class="cal" style="left:41.8%;top:61.4%">2</span>
+        <span class="cal" style="left:84.7%;top:83.4%">3</span>
+      </div>
+      <figcaption>The note under the title says which macro files the dialog copies.</figcaption>
+    </figure>
+
+    <p>Only files named <code>m_*.sas</code> in the app's <code>macros/</code> folder are
+      copied, including <code>m_utl_varcheck.sas</code>, which checks whether a variable
+      exists in a dataset. Client <code>jm_*.sas</code> macros and subfolders such as
+      <code>archive</code> are not copied.</p>
+
+    <div class="warn"><p><b>Existing macros are replaced.</b> A macro with the same name in the
+      destination is overwritten with TLF Studio's copy. Each file is copied to a temporary
+      name first, so a failed copy leaves the existing file intact. The destination must be
+      outside TLF Studio's own <code>macros/</code> folder.</p></div>
+
+    <details>
+      <summary>If the folder is a network path</summary>
+      <div class="dbody">
+        <p>A Windows UNC path such as <code>\\server\share</code> opens
+          <b class="ui">Drive-Letter Path Required</b>. Map the share to a drive letter and
+          choose the mapped folder instead.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
 <section id="import-review">
   <div class="screen">
     <div class="eyebrow"><span class="dot"></span>Import review</div>
     <h3>The gate between a workbook and a changed study<span class="anchor-tag">#import-review</span></h3>
-    <p class="lede">Choosing a file does not import it. TLF Studio parses the workbook,
-      compares it with the open study and shows you the result first. A workbook marked <code>Export Scope = selected</code> merges the included TLFs into the study and keeps omitted TLFs. Full-study and legacy workbooks replace the study.</p>
+    <p class="lede">Choosing a file does not import it. TLF Studio parses the workbook or
+      JSON file, compares it with the open study and shows you the result first. The dialog
+      is titled <b class="ui">Import TLF Studio Excel file</b> for a workbook and
+      <b class="ui">Import TLF Studio file</b> for JSON. A workbook marked <code>Export Scope = selected</code> merges the included TLFs into the study and keeps omitted TLFs. Full-study and legacy workbooks replace the study.</p>
 
     <span class="tier tier-2">Tier 2 — Execute</span>
     <ol class="steps">
       <li>Read the summary of what the file contains and what it would change.</li>
-      <li>Read any validation errors. A workbook with errors cannot be imported at all.</li>
+      <li>Click <b class="ui">Review changes</b> to see what the import would change, and <b class="ui">Hide changes</b> to fold the list again.</li>
+      <li>Read any validation errors. A file with errors cannot be imported at all: the
+        confirm button reads <b class="ui">Fix the workbook first</b> (or
+        <b class="ui">Fix the file first</b>) and stays disabled.</li>
       <li>Click <b class="ui">Cancel</b> to abandon, which leaves the open study completely
         untouched, or confirm to apply.</li>
-      <li>With the server running, confirmation saves a version with the description <code>Imported from Excel — &lt;file&gt; — &lt;stamp&gt;</code>. In standalone mode, the import remains an unsaved edit.</li>
+      <li>For a workbook with the server running, confirmation saves a version with the description <code>Imported from Excel — &lt;file&gt; — &lt;stamp&gt;</code>. A JSON import, or any import in standalone mode, remains an unsaved edit until you click <b class="ui">Save</b>.</li>
     </ol>
 
     <div class="warn"><p><b>Two rules this dialog exists to enforce.</b> Excel is forgiving
@@ -236,11 +307,19 @@
     <ol class="steps">
       <li>Open <b class="ui">⋯</b> and choose <b class="ui">Settings</b>. Check whether the source reads <b class="ui">Saved file: …</b> or <b class="ui">Using built-in defaults</b>.</li>
       <li>Review the <b class="ui">Session &amp; Style</b>, <b class="ui">TOC &amp; Paging</b>, <b class="ui">Data &amp; Treatment</b>, <b class="ui">Layout &amp; Display</b>, <b class="ui">Summary</b>, and <b class="ui">Descriptive</b> tabs.</li>
+      <li>On the <b class="ui">Summary</b> tab, relabel statistics: enter the text to
+        <b class="ui">Match</b> and its new <b class="ui">Label</b>, click
+        <b class="ui">Add row</b> for another pair, and <b class="ui">Remove</b> to drop one.
+        Settings without a group of their own are on the <b class="ui">Other</b> tab.</li>
       <li>On the <b class="ui">Run SAS</b> tab, set <b class="ui">SAS path</b> and <b class="ui">SAS options</b>. Choose sequential or simultaneous execution. For simultaneous execution, set <b class="ui">Simultaneous jobs</b> to 2–8.</li>
       <li><b class="ui">Play a sound when runs and saves finish</b> is on by default.
         A single high tone indicates success, and two low tones mean the result needs attention.
         Clear the checkbox and save Settings to mute future completions.</li>
-      <li>Save the settings. Changes to generation settings mark generated programs out of date.</li>
+      <li>Each setting has a plain label, a line of help, its default and its key (for
+        example <code>style.ods_style</code>) underneath, so you can match it to the saved
+        file.</li>
+      <li>Save the settings. Changes to generation settings mark generated programs out of date.
+        <b class="ui">Cancel</b> or <b class="ui">×</b> closes without saving.</li>
     </ol>
   </div>
 </section>
@@ -253,7 +332,7 @@
     <ol class="steps">
       <li>When <b class="ui">This file changed on disk</b> appears, review the conflict before choosing <b class="ui">Overwrite with mine</b>.</li>
       <li>Confirm <b class="ui">Restore</b> to restore a version from History or <b class="ui">Delete</b> to remove the current TLF.</li>
-      <li>If <b class="ui">Unsaved changes</b> appears on Log Out, choose <b class="ui">OK</b> to save before logging out, or <b class="ui">Cancel</b> to keep working.</li>
+      <li>If <b class="ui">Unsaved changes</b> appears when you quit, choose <b class="ui">Save and quit</b>, <b class="ui">Quit without saving</b>, or <b class="ui">Cancel</b> to keep working.</li>
     </ol>
   </div>
 </section>
@@ -313,13 +392,20 @@
     <figure>
       <div class="shot shot-mid">
         <img src="img/dlg-about.png" alt="The About dialog. A heading TLF Studio, a gradient
-          version badge, product description, creator and license line, the build number,
-          source-code link, and a black OK button.">
+          version badge, product description, creator and license line, the release date,
+          the work folder and log paths with Copy path, the source-code link, and a black OK
+          button.">
       </div>
-      <figcaption>Version and build, as documented on this manual's masthead.</figcaption>
+      <figcaption>Version and release date, as on this manual's masthead.</figcaption>
     </figure>
-    <p>The About dialog also shows the local log path,
-      <code>logs/tlf_studio_server.log</code>, with a copy-path control.</p>
+    <p>The About dialog shows the version and <b class="ui">Released</b> date, the
+      <b class="ui">Work folder</b> that holds your metadata, versions and logs, and the
+      <b class="ui">Log</b> file (<code>logs/tlf_studio_server.log</code> inside the work
+      folder). <b class="ui">Copy path</b> puts a path on the clipboard.</p>
+    <p>The status line at the right of the footer shows where Save writes and how versions
+      are kept (<span class="mono">versions on</span>, <span class="mono">versions: local
+      snapshots</span> or <span class="mono">versions off</span>), or that the window is
+      standalone.</p>
   </div>
 </section>
 
@@ -329,7 +415,7 @@
   <a class="partnav-next" href="part5-reference.html">Part 5 · Reference ›</a>
 </nav>
 <footer>
-  <span>TLF Studio User Manual · 1.0.0-beta.1 · Build 2026.11.29</span>
+  <span>TLF Studio User Manual · Version 1.0.0-beta.2 · released 2026-12-21</span>
   <span>© 2026 Sy Truong and Meta-Xceed, Inc.</span>
 </footer>
 </main>

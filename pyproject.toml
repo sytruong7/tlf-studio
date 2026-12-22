@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Sy Truong and Meta-Xceed, Inc.
+# Tool configuration only: TLF Studio is run from a checkout
+# (python tlf_studio.py), not installed as a package.
+
+[project]
+name = "tlf-studio"
+dynamic = ["version"]  # js/tlf-version.js is the single version source
+description = "Metadata editor for clinical-trial TLF shells and a deterministic SAS generator"
+license = "Apache-2.0"
+requires-python = ">=3.9"
+dependencies = [
+    "openpyxl>=3.1",
+    "python-docx>=1.1",
+]
+
+[project.optional-dependencies]
+adam = ["pyreadstat"]
+dev = [
+    "pytest>=7",
+    "playwright==1.46.*",
+    "pyreadstat",
+    "pyinstaller>=6",
+]
+
+[tool.pytest.ini_options]
+addopts = "-p no:cacheprovider"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+extend-exclude = ["node_modules", "user_manual", "generated"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E501"]

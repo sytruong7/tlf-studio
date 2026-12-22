@@ -16,7 +16,7 @@ Nothing in this module reads or writes files. ``tlf_import_excel`` builds
 ``data/tlf_schema.json`` from the definitions here plus the descriptions on
 the workbook's ``Info`` sheet, and the browser loads that JSON.
 
-The semantics encoded here mirror ``macros/jm_read_tlf_meta.sas``. Where a
+The semantics encoded here mirror ``macros/m_read_tlf_meta.sas``. Where a
 default exists only inside that macro (rather than in the workbook) it is
 noted in the field's ``sas_note``.
 """
@@ -168,7 +168,7 @@ STUB_TEMPLATES: set[str] = set()
 # choices     allowed values for select fields
 # default     applied by tlf_validate.normalize when the value is blank
 # required    blocks generation when blank
-# sas_note    where the behaviour comes from in jm_read_tlf_meta.sas
+# sas_note    where the behaviour comes from in m_read_tlf_meta.sas
 
 def study_status(report) -> tuple[str, str]:
     """Blank or missing status means active for this study."""
@@ -304,11 +304,18 @@ TAB_FIELDS = [
         "key": "tab_subgrp_fmt", "excel": "Tab_Subgrp_Fmt",
         "label": "Subgroup format", "type": "text", "group": "layout",
         "placeholder": "sex",
+        # Fallback when the workbook's Info sheet has no row for this column.
+        "description": "SAS format applied to the subgroup variable so subgroup "
+                       "titles show its label rather than the coded value "
+                       "(e.g. SEX, without the period)",
     },
     {
         "key": "tab_subgrp_label", "excel": "Tab_Subgrp_Label",
         "label": "Subgroup title prefix", "type": "text", "group": "layout",
         "placeholder": "Sex",
+        # Fallback when the workbook's Info sheet has no row for this column.
+        "description": "Text placed before the subgroup value in the subgroup "
+                       "title line (e.g. Sex)",
     },
     {
         "key": "tab_stat_layout", "excel": "Tab_Stat_Layout",
@@ -472,9 +479,11 @@ ROW_FIELDS = [
         "group": "analysis", "required": True,
     },
     {
-        "key": "row_decimal", "excel": "Row_Decimal", "label": "Decimals",
-        "type": "int", "width": 82, "group": "analysis", "default": 0,
-        "sas_note": "Blank becomes 0 for summary rows.",
+        "key": "row_decimal", "excel": "Row_Decimal", "label": "Decimal places",
+        "type": "int", "width": 82, "group": "decimals",
+        "help": "Count rows: decimals of the percent (blank = 1). "
+                "Summary rows: decimals of Min/Max; Mean/Median +1, SD +2 (blank = 0).",
+        "sas_note": "Passed as SIGD to the count and summary macros.",
     },
     {
         "key": "row_count_var", "excel": "Row_Count_Var", "label": "Count variable",
@@ -563,7 +572,7 @@ FOOTNOTE_FIELDS = [
 
 # Columns shown by default in the grid; the rest sit behind "all columns".
 ROW_DEFAULT_COLUMNS = [
-    "row_block", "row_text", "row_var", "row_fmt", "row_var_dsin",
+    "row_block", "row_text", "row_decimal", "row_var", "row_fmt", "row_var_dsin",
     "row_summary", "row_where", "row_label_line", "row_pct", "row_indent",
     "row_byvar", "row_bign_where",
 ]
@@ -588,6 +597,7 @@ INT_TAB_FIELDS = {"tab_page_size", "tab_sort_trt", "tab_firstcol_nchar"}
 PIPE_TAB_FIELDS = {"tab_datasets", "tab_pop", "tab_box"}
 
 FIELD_GROUPS = {
+    "decimals": "Decimal places",
     "identity": "Identification",
     "data": "Data and population",
     "treatment": "Treatment columns",
@@ -650,7 +660,8 @@ def schema_document(info_descriptions: dict | None = None) -> dict:
     ``info_descriptions`` maps an Excel column name (lowercased) to the
     description text on the workbook's ``Info`` sheet. When supplied, those
     descriptions win over anything hard-coded here, so the workbook stays the
-    documentation of record.
+    documentation of record. A field the Info sheet does not describe keeps the
+    ``description`` written in its definition above.
     """
     info = {k.lower(): v for k, v in (info_descriptions or {}).items()}
 

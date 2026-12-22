@@ -19,6 +19,7 @@
     <div class="toc-h">Editor screens</div>
     <a href="#report">Report</a>
     <a href="#rows">Rows</a>
+    <a href="#sci-format">Scientific formatting</a>
     <a href="#analysis">Analysis Spec</a>
     <a href="#adam-datasets">ADaM Datasets</a>
     <a href="#preview">Preview</a>
@@ -27,6 +28,7 @@
 
     <div class="toc-h">Menus and dialogs</div>
     <a href="#file-menu">File actions menu</a>
+    <a href="#save-macros">Save SAS Macros</a>
     <a href="#settings">Settings</a>
     <a href="#confirm-dialogs">Confirmation dialogs</a>
     <a href="#save-dialog">Save a version</a>
@@ -37,6 +39,7 @@
 
     <div class="toc-h">Reference</div>
     <a href="#visual-language">Visual language</a>
+    <a href="#command-line">Command line</a>
     <a href="#keyboard">Keyboard and shortcuts</a>
     <a href="#troubleshooting">Troubleshooting</a>
   </div>
@@ -67,8 +70,7 @@
     write a line of code, and generate the SAS that produces it — with every save recorded
     as a version you can compare and restore.</p>
   <div class="mast-meta">
-    <span class="pill pill-grad">1.0.0-beta.1</span>
-    <span class="pill pill-soft">Build 2026.11.29</span>
+    <span class="pill pill-grad">{{version}}</span>
     <span class="pill pill-soft">Meta-Xceed, Inc.</span>
   </div>
 </header>
@@ -95,6 +97,8 @@
     </table>
     <p>Edge cases, warnings and background sit inside collapsed <b class="ui">▸</b> sections so
       the main path stays short. Open them only when the main path does not fit your situation.</p>
+    <p>In TLF Studio, the round <b class="ui">?</b> button beside a dialog title opens this
+      manual at the section for that dialog.</p>
   </div>
 </section>
 
@@ -166,11 +170,15 @@
     <span class="tier tier-2">Tier 2 — Execute</span>
     <h4>Open TLF Studio</h4>
     <ol class="steps">
-      <li>Open a terminal in the <code>TLF_Studio</code> folder.</li>
-      <li>Run <code>python tlf_studio.py</code>. That is the whole command.</li>
-      <li>Wait for the editor to open. On Windows it opens in a Microsoft Edge app window
-        with no address bar and its own taskbar entry; on macOS and Linux it opens in your
+      <li>Open a terminal in the <code>tlf-studio</code> folder.</li>
+      <li>Run <code>python tlf_studio.py</code> (on Windows, <code>py tlf_studio.py</code>).
+        That is the whole command. No EXE is in the repository: if your organisation gave
+        you a <code>TLFStudio.exe</code> build, double-click it instead.</li>
+      <li>Wait for the editor to open in Google Chrome or, if Chrome is unavailable, in your
         default browser.</li>
+      <li>TLF Studio opens on the first TLF in the navigator with its
+        <a class="link" href="#preview">Preview</a> tab showing. It does not reopen the report
+        or tab you were on when you last quit.</li>
       <li>Click <b class="ui">Protocol Number</b> in the top bar and type your protocol
         identifier. Generation is blocked until this is set.</li>
     </ol>
@@ -190,14 +198,16 @@
       </div>
     </details>
     <details>
-      <summary>If the banner says version history is off</summary>
+      <summary>If the banner says versions: local snapshots</summary>
       <div class="dbody">
         <p>TLF Studio checks for Git at startup rather than at the moment you press Save.
           Without Git, every save keeps a dated copy under <code>data/versions/</code>
           instead of a commit. History, compare and restore all still work — nothing is
           switched off. Click <b class="ui">Install Git</b> to let TLF Studio run the right
           installer for the machine, or <b class="ui">Continue without Git</b> to dismiss
-          the banner for good.</p>
+          the banner for good. If the installer has not finished, the banner offers
+          <b class="ui">Try again</b> and <b class="ui">Check again</b>; click
+          <b class="ui">Check again</b> once the installer window closes.</p>
       </div>
     </details>
     <details>
@@ -230,10 +240,10 @@
       <thead><tr><th style="width:31%">Screen as labelled in the app</th>
         <th style="width:31%">Element or identifier</th><th>Anchor</th></tr></thead>
       <tbody>
+        <tr><td>Preview</td><td class="mono">data-tab="preview"</td><td class="mono">#preview</td></tr>
         <tr><td>Report</td><td class="mono">data-tab="report"</td><td class="mono">#report</td></tr>
         <tr><td>Rows</td><td class="mono">data-tab="rows"</td><td class="mono">#rows</td></tr>
         <tr><td>Analysis Spec</td><td class="mono">data-tab="analysis"</td><td class="mono">#analysis</td></tr>
-        <tr><td>Preview</td><td class="mono">data-tab="preview"</td><td class="mono">#preview</td></tr>
         <tr><td>Generated SAS</td><td class="mono">data-tab="sas"</td><td class="mono">#sas</td></tr>
         <tr><td>History</td><td class="mono">data-tab="history"</td><td class="mono">#history</td></tr>
         <tr><td>Top bar</td><td class="mono">body &gt; nav</td><td class="mono">#top-bar</td></tr>
@@ -254,6 +264,8 @@
         <tr><td>ADaM Datasets</td><td class="mono">#btnAdamDatasets</td><td class="mono">#adam-datasets</td></tr>
         <tr><td>Settings</td><td class="mono">#genSettingsTabs</td><td class="mono">#settings</td></tr>
         <tr><td>Confirmation dialogs</td><td class="mono">#confirmDialog</td><td class="mono">#confirm-dialogs</td></tr>
+        <tr><td>Save SAS TLF Macros</td><td class="mono">#macroDialog</td><td class="mono">#save-macros</td></tr>
+        <tr><td>Scientific formatting toolbar</td><td class="mono">.sci-format-toolbar</td><td class="mono">#sci-format</td></tr>
       </tbody>
     </table>
 
@@ -287,9 +299,11 @@
       <li>Click the <b class="ui">TLF Studio</b> mark to open the About dialog.</li>
       <li>Click <b class="ui">Protocol Number</b> to edit it in place. Press <kbd>Enter</kbd>
         to commit or <kbd>Esc</kbd> to abandon the edit.</li>
-      <li>Read the save state — <span class="mono">SAVED</span>,
-        <span class="mono">UNSAVED</span> or <span class="mono">SAVING</span> — before you
-        walk away from the machine.</li>
+      <li>Read the save state before you walk away from the machine:
+        <span class="mono">LOADING…</span>, <span class="mono">SAVED</span>,
+        <span class="mono">SAVED · v<i>N</i></span>, <span class="mono">UNSAVED CHANGES</span>,
+        <span class="mono">STANDALONE</span> or <span class="mono">UNSAVED · STANDALONE</span>.
+        There is no separate saving state: a save in progress shows a progress message.</li>
       <li>Click <b class="ui">Save</b> to open <b class="ui">Save Study Programs</b>. Confirm the study name and location to write the checked SAS programs. See <a class="link" href="#save-programs-folder">Save programs to a folder</a>.</li>
       <li>Press <kbd>Ctrl</kbd>+<kbd>S</kbd> or <kbd>Cmd</kbd>+<kbd>S</kbd> when you only
         want to save the TLF Studio file and record a version.</li>
@@ -329,8 +343,8 @@
     <h3>Run the selected SAS programs<span class="anchor-tag">#run-programs</span></h3>
     <span class="tier tier-2">Tier 2 — Execute</span>
     <ol class="steps">
-      <li>Save programs to a study folder or enter a folder in the <a class="link" href="#program-path">program path</a>. <b class="ui">Run Programs</b> appears once the folder is known.</li>
-      <li>Tick the TLFs to run and click <b class="ui">Run Programs</b>. If a Windows UNC path requires a mapped drive, click <b class="ui">Browse</b> in the alert and choose the mapped folder.</li>
+      <li>Click <b class="ui">Generate SAS</b> to write the programs. <b class="ui">Run Programs</b> uses the generated folder until you save programs to a study folder or choose a folder in the <a class="link" href="#program-path">program path</a>.</li>
+      <li>Tick the TLFs to run and click <b class="ui">Run Programs</b>. If the program folder is a Windows UNC path, a message offers <b class="ui">Browse</b> so you can choose the same folder through a mapped drive. When the folder you choose is itself a UNC path, the <b class="ui">Drive-Letter Path Required</b> dialog explains why, with only <b class="ui">OK</b>.</li>
       <li>Watch the button show the program name and percentage, and the TLF rows show a <b class="ui">Running...</b> spinner.</li>
       <li>Review the error and warning counts from each SAS log. Programs that are missing or have multiple matching files are marked as missing or ambiguous.</li>
     </ol>
@@ -365,9 +379,12 @@
         which clears them. It ignores the search box and <b class="ui">Show only</b>, so
         reports hidden by a filter are ticked too.</li>
       <li>Click <b class="ui">+ New</b> to add an empty report.</li>
-      <li>Type in <b class="ui">Search reports…</b> to filter by TLF number or program name.</li>
+      <li>Type in <b class="ui">Search reports…</b> to filter by TLF number, program name,
+        shell template, dataset, row label or row variable.</li>
       <li>Choose a <b class="ui">Group by</b> option to reorganise the list, or one of the
-        <b class="ui">Show only</b> options to restrict it to tables, listings or figures.</li>
+        <b class="ui">Show only</b> options to restrict it to tables, listings or figures.
+        When grouped by shell, reports with no shell template are listed last under
+        <b class="ui">No shell template</b>.</li>
       <li>Click any report in the list to open it in the editor.</li>
       <li>Read the counts at the foot of the rail for the study totals.</li>
     </ol>
@@ -404,7 +421,8 @@
     </table>
 
     <p>A report marked <b class="ui">Not applicable</b> shows an <b class="ui">N/A</b> badge. Hover over it to read the reason. These reports start unticked.</p>
-    <p>Drag the right edge of the navigator to resize it. When the edge has keyboard focus, use the arrow keys or press <kbd>Home</kbd> or <kbd>End</kbd> for the minimum or maximum width.</p>
+    <p>Drag the right edge of the navigator to resize it. When the edge has keyboard focus, use the arrow keys or press <kbd>Home</kbd> or <kbd>End</kbd> for the minimum or maximum width. Double-click the edge to reset its width. Click a group
+      heading to collapse or expand that group.</p>
 
     <details>
       <summary>Selecting reports for a bulk download</summary>
@@ -435,15 +453,17 @@
       <li>Read the <b class="ui">TLF number</b>, shown large in monospace.</li>
       <li>Scan the chips for the program name, input datasets, row count, readiness, and analysis status. The analysis pill reads <b class="ui">analytically complete</b> or shows how many analysis specs are required.</li>
       <li>Click <b class="ui">Duplicate</b> to copy this report as a starting point for a
-        similar one.</li>
+        similar one. The copy's program is named <code><i>program</i>_copy.sas</code>
+        (then <code>_copy2.sas</code> and so on), and its TLF number ends in
+        <b class="ui">(copy)</b>.</li>
       <li>Click <b class="ui">Delete</b> to remove it. You are asked to confirm.</li>
     </ol>
 
     <span class="tier tier-3">Tier 3 — Validate</span>
     <figure>
       <div class="shot">
-        <img src="IMG:workhead.png" alt="The report header. A small eyebrow reads Attributes
-          and Metadata, below it the TLF number Table 9.10.02.17 in large monospace, and
+        <img src="IMG:workhead.png" alt="The report header. An editable program path box,
+          below it the TLF number Table 9.10.02.17 in large monospace, and
           below that a row of chips: t_ae_soc_001.sas, ADSL and ADAE, 4 rows, a green READY
           badge and an amber 2 ANALYSIS SPECS REQUIRED badge. At the right are Duplicate and
           Delete buttons.">
@@ -457,9 +477,10 @@
     </figure>
 
     <div class="stop"><p><b>Delete is not undone by Cancel elsewhere.</b> It removes the
-      report from the working file immediately. It is recoverable only through
-      <a class="link" href="#history">History</a>, and only if you had saved a version
-      beforehand. Save before any bulk tidy-up.</p></div>
+      report from the file open in this window. Nothing changes on disk until you
+      <b class="ui">Save</b>, and the last saved version in
+      <a class="link" href="#history">History</a> still has it. Save before any bulk
+      tidy-up.</p></div>
   </div>
 </section>
 
@@ -499,7 +520,7 @@
     </figure>
 
     <details>
-      <summary>The Row inspector replaces Summary on the Rows screen</summary>
+      <summary>The Row inspector opens above Summary on the Rows screen</summary>
       <div class="dbody">
         <p>When you click a row on the <a class="link" href="#rows">Rows</a> screen, a
           <b class="ui">Row inspector</b> card appears at the top of this rail with every
@@ -517,9 +538,11 @@
   <div class="screen">
     <div class="eyebrow"><span class="dot"></span>Editor tabs</div>
     <h3>The order of the tabs is the order of the work</h3>
-    <p class="lede">The six tabs run left to right in the sequence you would naturally work
-      through a report: describe it, build its body, confirm the analysis is expressible,
-      look at the shell, read the code, then save it.</p>
+    <p class="lede"><b class="ui">Preview</b> sits first in the tab strip because TLF Studio
+      opens there, so you see the shell before you change anything. The other five tabs run
+      left to right in the order you work through a report: describe it, build its body,
+      confirm the analysis is expressible, read the code, then save it. The diagram shows
+      that working order, with Preview as the check before the code.</p>
 
     <span class="tier tier-1">Tier 1 — Orient</span>
     <figure>
@@ -552,7 +575,7 @@
 
             <rect x="314" y="34" width="128" height="56" rx="11" fill="#fff" stroke="rgba(28,24,21,.16)"/>
             <text x="378" y="56" text-anchor="middle" font-weight="600" fill="#1c1815">Analysis Spec</text>
-            <text x="378" y="72" text-anchor="middle" font-size="10.5" fill="#6f655c">read only —</text>
+            <text x="378" y="72" text-anchor="middle" font-size="10.5" fill="#6f655c">editable —</text>
             <text x="378" y="84" text-anchor="middle" font-size="10.5" fill="#6f655c">what is missing</text>
 
             <rect x="468" y="34" width="128" height="56" rx="11" fill="#fff" stroke="rgba(28,24,21,.16)"/>
@@ -594,13 +617,13 @@
     <figure>
       <div class="shot">
         <img src="IMG:tabs.png" alt="The segmented tab control with six tabs in order:
-          Report, Rows, Analysis Spec, Preview, Generated SAS, History. History is currently
-          selected and shown as a raised white pill.">
-        <span class="cal" style="left:7.7%;top:50%">1</span>
-        <span class="cal" style="left:21.6%;top:50%">2</span>
-        <span class="cal" style="left:38.3%;top:50%">3</span>
-        <span class="cal" style="left:56.2%;top:50%">4</span>
-        <span class="cal" style="left:74%;top:50%">5</span>
+          Preview, Report, Rows, Analysis Spec, Generated SAS, History. Preview, the tab
+          TLF Studio opens on, is selected and shown as a raised white pill.">
+        <span class="cal" style="left:8%;top:50%">1</span>
+        <span class="cal" style="left:23%;top:50%">2</span>
+        <span class="cal" style="left:36.6%;top:50%">3</span>
+        <span class="cal" style="left:53.3%;top:50%">4</span>
+        <span class="cal" style="left:73.9%;top:50%">5</span>
         <span class="cal" style="left:91.9%;top:50%">6</span>
       </div>
       <figcaption>The selected tab is the raised white pill. Each badge links to its section
@@ -621,16 +644,28 @@
     <ol class="steps">
       <li>Open <b class="ui">Titles</b> and enter the lines that print above the table. Use
         the <b class="ui">↑</b> and <b class="ui">↓</b> buttons to order them and
-        <b class="ui">+ Title</b> to add another. Choose <b class="ui">center</b> or
-        <b class="ui">left</b> per line.</li>
+        <b class="ui">+ Title</b> to add another, and <b class="ui">×</b> to remove a line.
+        Choose <b class="ui">left</b>, <b class="ui">center</b> or <b class="ui">right</b> per
+        line. To add a symbol, superscript or subscript, use the
+        <a class="link" href="#sci-format">scientific formatting toolbar</a> that opens under
+        the field.</li>
       <li>Open <b class="ui">Identification</b> and set the <b class="ui">TLF number</b>,
         the <b class="ui">Program name</b> and, if the report follows a standard shape, a
         <b class="ui">Shell template</b>. Set <b class="ui">Study status</b> to <b class="ui">Active</b> or <b class="ui">Not applicable</b>. Enter the <b class="ui">Reason not applicable</b> when the report does not apply.</li>
       <li>Open <b class="ui">Data and population</b> and enter the
         <b class="ui">Input datasets</b>, one per line with the merge driver first, then the
         <b class="ui">Population filters</b> that define the analysis set.</li>
-      <li>Review the seven field groups: Identification, Data and population, Treatment columns, Layout and reporting, Structure, Analysis, and Display. Then check the <a class="link" href="#details">Validation</a> card.</li>
-      <li>Click <b class="ui">Download RTF</b> above the fields when it appears after Run Programs has produced an RTF for this report.</li>
+      <li>Review the field groups: Titles, Identification, Data and population, Treatment
+        columns, Layout and reporting, and Footnotes. (Structure, Analysis and Display are the
+        <a class="link" href="#details">Row inspector</a>'s groups.) Then check the
+        <a class="link" href="#details">Validation</a> card. Hover over a field label for its
+        description.</li>
+      <li>Open <b class="ui">Footnotes</b> and click <b class="ui">+ Footnote</b> to add a
+        line. Choose its type (footnote, source or abbreviation); <b class="ui">×</b> removes
+        it.</li>
+      <li>When TLF Studio recognises the report's shape, a hint reads
+        <b class="ui">Suggested shell template</b> with an <b class="ui">Apply</b> button;
+        click it to set the Shell template.</li>
     </ol>
 
     <span class="tier tier-3">Tier 3 — Validate</span>
@@ -710,7 +745,12 @@
 
     <span class="tier tier-2">Tier 2 — Execute</span>
     <ol class="steps">
-      <li>Click <b class="ui">+ Row</b> to append an empty row.</li>
+      <li>Click <b class="ui">+ Row</b> to insert a row below the selected one. It copies
+        the selected row's Block, Summary type and Dataset.</li>
+      <li>Use the tick in each row's <b class="ui">Select</b> column to choose which rows
+        Preview shows. The column heading reads <b class="ui">Select</b> or
+        <b class="ui">Clear</b> to tick or clear every row. With no row ticked, Preview says
+        <em>No rows selected for preview</em>.</li>
       <li>Click <b class="ui">Duplicate</b> to copy the selected row, which is usually faster
         than starting from empty.</li>
       <li>Use <b class="ui">↑</b> and <b class="ui">↓</b> to move the selected row, or drag
@@ -771,14 +811,83 @@
   </div>
 </section>
 
+<section id="sci-format">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Scientific formatting</div>
+    <h3>Add symbols, superscripts and subscripts to printed text<span class="anchor-tag">#sci-format</span></h3>
+    <p class="lede">Text that prints in the RTF output can carry scientific notation:
+      <span class="mono">kg/m²</span>, <span class="mono">≥ 3</span>,
+      <span class="mono">C<sub>max</sub></span>, a footnote marker <span class="mono">†</span>.
+      A small toolbar opens under any such field while you type in it.</p>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Click in a title, footnote or other printed text field (listed below). The toolbar
+        appears under the field with <b class="ui">x²</b>, <b class="ui">x₂</b> and
+        <b class="ui">Symbols</b>.</li>
+      <li>Select the characters to raise or lower and click <b class="ui">x²</b> for
+        superscript or <b class="ui">x₂</b> for subscript. With nothing selected, the button
+        inserts an empty marker and leaves the cursor inside it, ready to type.</li>
+      <li>Click <b class="ui">Symbols</b> and choose a character to insert it at the cursor:
+        ± ≤ ≥ ≠ ≈ × ÷ ° µ ‰ → † ‡ § and the Greek letters α β γ δ ε κ λ μ π σ τ χ.</li>
+      <li>Check the result on <a class="link" href="#preview">Preview</a>, where superscripts
+        and subscripts are drawn raised and lowered.</li>
+      <li>Press <kbd>Esc</kbd> or click elsewhere to close the toolbar.</li>
+    </ol>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot">
+        <img src="IMG:sci-toolbar.png" alt="A title line on the Report screen with the text
+          field focused. Under it, the scientific formatting toolbar shows x squared,
+          x subscript 2 and Symbols buttons, with the symbol palette open: plus-minus, less
+          than or equal, greater than or equal, not equal, approximately, times, divide,
+          degree, micro, per mille, arrow, dagger, double dagger, section, and Greek letters.">
+        <span class="cal" style="left:18.9%;top:29.4%">2</span>
+        <span class="cal" style="left:30%;top:29.4%">3</span>
+      </div>
+      <figcaption>The toolbar follows the field you are typing in and sits next to it in the
+        tab order, so you can reach it from the keyboard.</figcaption>
+    </figure>
+
+    <h4>Fields that take scientific formatting</h4>
+    <table>
+      <thead><tr><th style="width:38%">Screen</th><th>Fields</th></tr></thead>
+      <tbody>
+        <tr><td><a class="link" href="#report">Report</a></td>
+            <td><b class="ui">Title text</b>, <b class="ui">Footnote text</b>,
+              <b class="ui">First column header</b>, <b class="ui">Spanning header</b>,
+              <b class="ui">Total column label</b>, <b class="ui">Combined column label</b>,
+              <b class="ui">Page title prefix</b>, <b class="ui">Subgroup title prefix</b></td></tr>
+        <tr><td><a class="link" href="#rows">Rows</a> grid and Row inspector</td>
+            <td><b class="ui">Row label</b>, <b class="ui">Summary column header</b></td></tr>
+      </tbody>
+    </table>
+
+    <details>
+      <summary>What is stored, and how it reaches the RTF</summary>
+      <div class="dbody">
+        <p>The field stores SAS ODS inline markup, so you can also type it by hand:
+          <code>kg/m^{super 2}</code> for a superscript and <code>C^{sub max}</code> for a
+          subscript. Symbols are stored as the characters themselves.</p>
+        <p>Generated programs and the study TOC stay plain ASCII. Each symbol is written as
+          <code>^{unicode 00B1}</code> (here ±), which ODS turns back into the character when
+          the RTF is produced. Titles reach the output through the TOC and
+          <code>%M_TF</code>; footnotes, headers and row labels through the program.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
 <section id="analysis">
   <span id="analysis-spec"></span>
   <div class="screen">
     <div class="eyebrow"><span class="dot"></span>Analysis Spec</div>
     <h3>Check whether the analysis is expressible without SAS<span class="anchor-tag">#analysis</span></h3>
-    <p class="lede">The specification shown here is read-only. It restates the open report as an
+    <p class="lede">The specification shown here restates the open report as an
       engine-neutral analysis specification and tells you what is still missing before that
-      specification could be proven language-independent.</p>
+      specification could be proven language-independent. You can also edit it: the
+      derived-variable table, the custom-code editors and the Canonical JSON.</p>
 
     <span class="tier tier-2">Tier 2 — Execute</span>
     <ol class="steps">
@@ -790,6 +899,18 @@
         <b class="ui">Treatment</b> and the sections below them against your SAP.</li>
       <li>Fix anything wrong on the <a class="link" href="#report">Report</a> or
         <a class="link" href="#rows">Rows</a> screen, then return here to review the updated specification.</li>
+      <li>Edit derived variables in the table under <b class="ui">Derived variables and custom
+        code</b>: <b class="ui">Dataset</b>, <b class="ui">Variable</b>,
+        <b class="ui">Operation</b>, <b class="ui">Original expression</b> and
+        <b class="ui">SAS statement</b>. Changing the original expression clears the SAS
+        statement so it is regenerated. <b class="ui">Delete</b> removes a variable.</li>
+      <li>Edit custom preprocessing code in the editors labelled with the operation and
+        dataset.</li>
+      <li>Click <b class="ui">Refresh from template</b> to rebuild the specification from the
+        report's template. Read the changed sections, then click
+        <b class="ui">Accept refreshed spec</b> or <b class="ui">Reject</b>.</li>
+      <li>For anything else, edit the <b class="ui">Canonical JSON</b> and click
+        <b class="ui">Apply</b>; the message beside it says whether it was accepted.</li>
     </ol>
 
     <span class="tier tier-3">Tier 3 — Validate</span>
@@ -797,7 +918,7 @@
       <div class="shot">
         <img src="IMG:tab-analysis.png" alt="The Analysis Spec screen. A banner reads
           Language Independent: Incomplete, 2 metadata-review findings, with an amber NOT
-          CROSS-LANGUAGE VALIDATED badge. Below are stacked read-only sections: Review
+          CROSS-LANGUAGE VALIDATED badge. Below are stacked sections: Review
           Findings with two items about treatment labels and input variable inventories,
           Inputs listing ADSL and ADAE, Population showing the subject variable and filter,
           and Treatment showing the treatment variables and levels.">
@@ -822,11 +943,13 @@
     <h3>Update the analysis specification from ADaM files<span class="anchor-tag">#adam-datasets</span></h3>
     <span class="tier tier-2">Tier 2 — Execute</span>
     <ol class="steps">
-      <li>From <b class="ui">Analysis Spec</b>, click <b class="ui">ADaM Datasets</b>. Reading SAS datasets requires <code>pyreadstat</code>. The Python launcher checks for the package when it starts.</li>
+      <li>From <b class="ui">Analysis Spec</b>, click <b class="ui">ADaM Datasets</b>. Reading SAS datasets requires <code>pyreadstat</code>. The Python launcher checks for the package when it starts and prints the install command if it is missing; start with <code>python tlf_studio.py --install-pyreadstat</code> to install it first.</li>
       <li>Enter the <b class="ui">Dataset folder</b> and press <kbd>Enter</kbd>, or click <b class="ui">…</b> to browse.</li>
       <li>Select the <code>.sas7bdat</code> files. Use Ctrl or Cmd to toggle, Shift for a range, or Ctrl+A, Cmd+A, or <b class="ui">Select All</b> for every file.</li>
       <li>Click <b class="ui">Import</b>. Review the change list for analysis specs and population filters. The updates remain unsaved until you save.</li>
       <li>Click <b class="ui">Excel Export</b> to download <code>adam_import_&lt;stamp&gt;.xlsx</code>.</li>
+      <li>Use the expand and fullscreen buttons on the results when the change list is
+        long, and <b class="ui">Close</b> to leave the dialog.</li>
     </ol>
   </div>
 </section>
@@ -846,8 +969,16 @@
         row label.</li>
       <li>Read the footnote area. <em>No footnotes on this report</em> means the study TOC
         supplies them.</li>
+      <li>Click <b class="ui">Download Output</b> at the top right, beside the shell note,
+        when it appears after Run Programs has produced an RTF for this report.</li>
       <li>Click <b class="ui">Download TLF Shells</b> to export Word shells for the selected
         reports. Tick at least one TLF before downloading.</li>
+      <li>Hover over a title, header, row label, value cell or footnote to see the metadata
+        behind it. The popup lists each field with its tab, name and current value.</li>
+      <li>Click <b class="ui">View</b> on a line to jump to that field. TLF Studio opens the
+        <a class="link" href="#report">Report</a>, <a class="link" href="#rows">Rows</a> or
+        <a class="link" href="#analysis">Analysis Spec</a> tab, scrolls to the field and
+        outlines it for a few seconds.</li>
     </ol>
 
     <span class="tier tier-3">Tier 3 — Validate</span>
@@ -868,8 +999,51 @@
         they come from SAS at run time.</figcaption>
     </figure>
 
+    <figure>
+      <div class="shot">
+        <img src="IMG:preview-meta.png" alt="The Preview table with the first row label,
+          Number of Subjects with at Least One TEAE, highlighted. A popup below it lists ten
+          lines, each starting with a View button: Rows fields row_text, row_var, row_fmt,
+          row_byvar, row_where, row_count_var, row_block and row_indent with their values,
+          the Report field tab_ae_maxvar, and the Analysis Spec entry analyses AN_101.">
+        <span class="cal" style="left:40%;top:19.7%">5</span>
+        <span class="cal" style="left:47.4%;top:28%">6</span>
+      </div>
+      <figcaption>Hovering a row label shows every field that shapes it. The hovered item
+        stays highlighted while its popup is open.</figcaption>
+    </figure>
+
+    <details>
+      <summary>Which fields each part of the shell shows</summary>
+      <div class="dbody">
+        <table>
+          <thead><tr><th style="width:30%">Hover over</th><th>Popup lists</th></tr></thead>
+          <tbody>
+            <tr><td>A title line</td><td>The title text and alignment; for a population line, the
+              population field and the Analysis Spec population.</td></tr>
+            <tr><td>A footnote, or the “No footnotes” line</td><td>The footnote text, or the
+              footnote list.</td></tr>
+            <tr><td>Span header, first column header</td><td>The Report layout fields that set
+              them.</td></tr>
+            <tr><td>A treatment or Total column</td><td>The treatment fields, column width and
+              the Analysis Spec treatment levels.</td></tr>
+            <tr><td>A row label</td><td>The filled Rows fields for that row, related Report fields
+              and the matching Analysis Spec analysis.</td></tr>
+            <tr><td>A value cell</td><td>The summary, percentage, count variable and denominator
+              fields, plus the Analysis Spec denominator, output mapping and display rules.</td></tr>
+          </tbody>
+        </table>
+        <p>The popup opens below the item. Moving the pointer across other cells on the way
+          to the popup keeps it open; resting on a new item for a moment switches to that item.
+          Keyboard focus on an item opens its popup too, and <kbd>Esc</kbd> closes it. If a
+          Rows field is hidden, <b class="ui">View</b> turns on <b class="ui">All columns</b>
+          and clears the row filter so the field can be shown.</p>
+      </div>
+    </details>
+
     <div class="note"><p><b>Approximate by design.</b> Indentation, label lines and column
-      layout come from your metadata and are accurate. Numbers do not: they are produced by
+      layout come from your metadata and are accurate, and superscripts, subscripts and
+      symbols are drawn as they will print. Numbers do not: they are produced by
       the generated SAS against real data. Use Preview to check structure, never to check
       results.</p></div>
   </div>
@@ -890,12 +1064,14 @@
         looking at.</li>
       <li>Click <b class="ui">Generate this report</b> to regenerate just this program.</li>
       <li>Click <b class="ui">QC Against Template</b> to compare the generated program with
-        its shell template.</li>
+        its shell template. The QC report replaces the code in the view; click
+        <b class="ui">Reload</b> to return to the program.</li>
       <li>Click <b class="ui">Reload</b> to re-read the file from disk without regenerating.</li>
       <li>Click <b class="ui">Copy</b> to put the program on the clipboard.</li>
       <li>Click <b class="ui">Download</b> to save this one program.</li>
       <li>Use <b class="ui">Expand panel</b> and <b class="ui">Enter fullscreen</b> to give
-        the code more room. <kbd>Esc</kbd> leaves fullscreen.</li>
+        the code more room, or <b class="ui">Collapse viewer</b> to fold it away.
+        <kbd>Esc</kbd> leaves fullscreen or restores an expanded panel.</li>
       <li>Click <b class="ui">Download SAS Programs</b> at the foot of the screen for the
         whole bundle rather than this one file.</li>
     </ol>
@@ -918,8 +1094,8 @@
         <span class="cal cal-d" style="left:84%;top:9.7%;transform:translate(-50%,-50%)">7</span>
         <span class="cal" style="left:4%;top:66.3%">8</span>
       </div>
-      <figcaption>The code view follows the time-of-day theme: light during the day, dark in
-        the evening, with VS Code token colours in both.</figcaption>
+      <figcaption>The code view follows the theme you chose, light or dark, with
+        VS Code token colours in both.</figcaption>
     </figure>
 
     <div class="stop"><p><b>Never hand-edit a generated program.</b> Everything under
@@ -1020,8 +1196,14 @@
         strip.</li>
       <li>Type in <b class="ui">Search versions…</b> to find a save by its description.</li>
       <li>Click <b class="ui">Refresh</b> if you have saved from another window.</li>
-      <li>Click a version in the list on the left.</li>
-      <li>Read the diff on the right, then restore from there if you want that state back.</li>
+      <li>Click a version in the list on the left to expand it. It offers
+        <b class="ui">View this version</b>, <b class="ui">Compare with current</b> (or
+        <b class="ui">Compare with previous</b> on the current version) and
+        <b class="ui">Restore</b>.</li>
+      <li>To compare any two versions, tick both; the strip then reads
+        <b class="ui">comparing 2 versions</b>.</li>
+      <li>Read the diff on the right, then click <b class="ui">Restore</b> if you want that
+        state back.</li>
       <li>Use the expand and fullscreen controls at the top right of the panel when a diff is
         long.</li>
     </ol>
@@ -1035,12 +1217,12 @@
           list on the left and a detail pane on the right reading Pick a version to view or
           compare. Beneath it the TLF Studio JSON File panel shows the selected report
           serialised as syntax-coloured JSON with line numbers.">
-        <span class="cal" style="left:6.8%;top:9.7%">1</span>
-        <span class="cal" style="left:80.6%;top:9.7%">2</span>
-        <span class="cal" style="left:93.5%;top:9.7%">3</span>
-        <span class="cal" style="left:23.6%;top:20%">4</span>
-        <span class="cal" style="left:71.5%;top:29%">5</span>
-        <span class="cal cal-d" style="left:93.8%;top:4.7%">6</span>
+        <span class="cal" style="left:2%;top:11.5%">1</span>
+        <span class="cal" style="left:72%;top:11.5%">2</span>
+        <span class="cal" style="left:98%;top:11.5%">3</span>
+        <span class="cal" style="left:23.6%;top:22%">4</span>
+        <span class="cal" style="left:71.5%;top:31%">5</span>
+        <span class="cal cal-d" style="left:94%;top:2.5%">6</span>
       </div>
       <figcaption>Restoring adds a new version rather than rewriting history, so nothing you
         restore away from is lost.</figcaption>
@@ -1059,17 +1241,29 @@
     <ol class="steps">
       <li>Tick the TLFs to export, then click <b class="ui">Export Metadata</b>. The workbook has one sheet per structure, joined on <code>Tab_Number</code>.</li>
       <li>Edit the workbook in Excel.</li>
-      <li>Click <b class="ui">Import Metadata</b> and choose the file. The
-        <a class="link" href="#import-review">import review</a> opens.</li>
+      <li>Click <b class="ui">Import Metadata…</b> and choose the file. It accepts an Excel
+        workbook (<code>.xlsx</code>) or a TLF Studio JSON file (<code>.json</code>); both open
+        the <a class="link" href="#import-review">import review</a> first.</li>
+      <li>A workbook exported from ticked TLFs records <code>Export Scope = selected</code>.
+        Importing it merges those TLFs into the open study and keeps the reports it omits.
+        Reports match on TLF number, then program name, so a changed TLF number updates the
+        same program rather than adding a duplicate. Deleting a row from a selected export
+        does not delete the report: to delete reports in bulk, export all TLFs, remove the
+        reports and their child-sheet rows from that full-study workbook, then import it.
+        Older workbooks without <code>Export Scope</code> replace the whole study.</li>
       <li>Click <b class="ui">Export CDISC ARS</b> instead when you need the interchange
         format rather than the editable workbook.</li>
-      <li>With the server running, a confirmed import saves automatically and records a version. Review it in History.</li>
+      <li>With the server running, a confirmed Excel import saves automatically and records a
+        version. A confirmed JSON import changes the open file only; click
+        <b class="ui">Save</b> to keep it.</li>
     </ol>
 
-    <div class="stop"><p><b>Import and Export are not how you save your work.</b> With the
-      server running, your edits already write straight to
-      <code>data/tlf_metadata.json</code>. These controls exist for moving metadata between
-      machines, bulk-editing in Excel, or taking a copy.</p></div>
+    <div class="stop"><p><b>Import and Export are not how you save your work.</b> Edits stay
+      in the window until you click <b class="ui">Save</b>, which writes the metadata file in
+      your work folder (on a Mac,
+      <code>~/Library/Application Support/TLF Studio/data/tlf_metadata.json</code>; the
+      <a class="link" href="#about">About</a> dialog shows the folder). These controls exist
+      for moving metadata between machines, bulk-editing in Excel, or taking a copy.</p></div>
 
     <details>
       <summary>Downloading JSON on a large study takes a moment</summary>
@@ -1108,9 +1302,11 @@
     <figure>
       <div class="shot shot-narrow">
         <img src="IMG:filemenu.png" alt="The file actions menu, a white rounded panel with
-          seven items each preceded by a line icon: Import Metadata, Export Metadata,
-          Download SAS Programs, Download TOC, Download TLF Shells, QC Against Template, then
-          a separator, User Profile with a circular avatar, another separator, and Log Out.">
+          items each preceded by a line icon: Import Metadata…, Export Metadata (.xlsx),
+          Download Programs (.zip), Save Programs (.sas), Download TOC, Download TOC (all
+          TLFs), Refresh existing TOC…, Download TLF Shells, Save SAS Macros, QC Against
+          Template, Settings and User Manual, then a separator, the User Profile item with a
+          circular avatar, another separator, and Quit TLF Studio.">
       </div>
       <figcaption>Separators group the metadata actions, the account item and the exit.</figcaption>
     </figure>
@@ -1118,7 +1314,7 @@
     <table>
       <thead><tr><th style="width:38%">Item</th><th>What it does</th></tr></thead>
       <tbody>
-        <tr><td><b class="ui">Import Metadata (.xlsx)</b></td><td>Opens the <a class="link" href="#import-review">import review</a>.</td></tr>
+        <tr><td><b class="ui">Import Metadata…</b></td><td>Reads an Excel workbook or a TLF Studio JSON file and opens the <a class="link" href="#import-review">import review</a>.</td></tr>
         <tr><td><b class="ui">Export Metadata (.xlsx)</b></td><td>Writes the ticked TLFs to an Excel workbook.</td></tr>
         <tr><td><b class="ui">Download Programs (.zip)</b></td><td>Downloads a timestamped ZIP of programs for the ticked TLFs.</td></tr>
         <tr><td><b class="ui">Save Programs (.sas)</b></td><td>Opens <a class="link" href="#save-programs-folder">Save Study Programs</a>.</td></tr>
@@ -1126,11 +1322,12 @@
         <tr><td><b class="ui">Download TOC (all TLFs)</b></td><td>Downloads the table of contents for every TLF.</td></tr>
         <tr><td><b class="ui">Refresh existing TOC…</b></td><td>Updates an existing TOC workbook.</td></tr>
         <tr><td><b class="ui">Download TLF Shells</b></td><td>Downloads Word shells for the ticked TLFs.</td></tr>
+        <tr><td><b class="ui">Save SAS Macros</b></td><td>Opens <a class="link" href="#save-macros">Save SAS TLF Macros</a> to copy the <code>m_*.sas</code> macro programs to a study folder.</td></tr>
         <tr><td><b class="ui">QC Against Template</b></td><td>Downloads a text comparison against the shell templates for the ticked TLFs.</td></tr>
         <tr><td><b class="ui">Settings</b></td><td>Opens generation and run settings.</td></tr>
         <tr><td><b class="ui">User Manual</b></td><td>Opens this manual in its own browser tab. Later help links reuse that tab.</td></tr>
-        <tr><td><b class="ui">User Profile</b></td><td>Opens the <a class="link" href="#user-profile">User Profile</a> dialog.</td></tr>
-        <tr><td><b class="ui">Log Out</b></td><td>Offers to save unsaved edits, remembers the open TLF and tab if a User Profile is set, then stops the server and closes the tab.</td></tr>
+        <tr><td><b class="ui">User Profile</b></td><td>Opens the <a class="link" href="#user-profile">User Profile</a> dialog. Once you have entered a name, the item shows it.</td></tr>
+        <tr><td><b class="ui">Quit TLF Studio</b></td><td>Stops the server and closes the tab. With unsaved edits it asks first: <b class="ui">Save and quit</b>, <b class="ui">Quit without saving</b> or <b class="ui">Cancel</b>. The next start opens on the first TLF's Preview.</td></tr>
       </tbody>
     </table>
   </div>
@@ -1193,8 +1390,13 @@
         appears for a UNC path, choose the corresponding mapped drive.</li>
       <li>If you have unsaved edits, complete the <a class="link" href="#save-dialog">Save a
         version</a> dialog. Cancelling either dialog stops the whole operation.</li>
-      <li>Read <b class="ui">Saved SAS programs</b> for paths and statuses. Click a status pill to open <b class="ui">Program status</b> and read <b class="ui">Why this happened</b> and <b class="ui">What to do next</b>.</li>
+      <li>Read <b class="ui">Saved SAS programs</b> for paths and statuses. Click a status pill to open <b class="ui">Program status: <i>status</i></b> and read <b class="ui">Why this happened</b> and <b class="ui">What to do next</b>.</li>
     </ol>
+    <p>When the browser cannot open a folder picker, the <b class="ui">Program folder</b>
+      dialog asks for the path instead. Type or paste the folder into
+      <b class="ui">Folder path</b> and click <b class="ui">Use folder</b>.</p>
+    <p>If the study location does not exist, the message names it: <em>The study location
+      … does not exist. Create it first or choose another folder.</em></p>
 
     <p>Save Programs looks for <code>utilities/TLF_TOC.xlsx</code> in each saved
       program’s folder and up to four parent folders. For matching TOC rows, it syncs
@@ -1245,20 +1447,80 @@
   </div>
 </section>
 
+<section id="save-macros">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Save SAS Macros</div>
+    <h3>Copy the TLF macros the generated programs call<span class="anchor-tag">#save-macros</span></h3>
+    <p class="lede">Generated programs call the standard TLF macros
+      (<code>%M_TF</code>, <code>%M_AVAL_COUNT</code> and the rest). Save SAS Macros copies
+      them from TLF Studio into the study's macro folder so the programs run there.</p>
+
+    <span class="tier tier-2">Tier 2 — Execute</span>
+    <ol class="steps">
+      <li>Open <b class="ui">⋯</b> and choose <b class="ui">Save SAS Macros</b>. It needs the
+        server; in standalone mode it asks you to connect.</li>
+      <li>In <b class="ui">Save SAS TLF Macros</b>, enter the <b class="ui">Study Macro
+        Location</b> or click <b class="ui">Browse</b>. The dialog remembers the last folder
+        for the session. If the folder does not exist, the message
+        reads <em>The destination folder … does not exist. Create it first or choose another
+        folder.</em></li>
+      <li>Click <b class="ui">Save Macros</b>. A progress toast counts the files as they copy.</li>
+      <li>Read the completion toast: how many macros were saved, how many are new and how many
+        replaced existing files, and the names of any that could not be written.</li>
+    </ol>
+
+    <span class="tier tier-3">Tier 3 — Validate</span>
+    <figure>
+      <div class="shot">
+        <img src="IMG:dlg-macros.png" alt="The Save SAS TLF Macros dialog. A note reads
+          Copies the TLF Studio SAS macros (m_*.sas) into the folder you choose. Below it, a Study Macro Location box holding a folder path and a Browse
+          button, then Cancel and a black Save Macros button.">
+        <span class="cal" style="left:41.8%;top:61.4%">2</span>
+        <span class="cal" style="left:84.7%;top:83.4%">3</span>
+      </div>
+      <figcaption>The note under the title says which macro files the dialog copies.</figcaption>
+    </figure>
+
+    <p>Only files named <code>m_*.sas</code> in the app's <code>macros/</code> folder are
+      copied, including <code>m_utl_varcheck.sas</code>, which checks whether a variable
+      exists in a dataset. Client <code>jm_*.sas</code> macros and subfolders such as
+      <code>archive</code> are not copied.</p>
+
+    <div class="warn"><p><b>Existing macros are replaced.</b> A macro with the same name in the
+      destination is overwritten with TLF Studio's copy. Each file is copied to a temporary
+      name first, so a failed copy leaves the existing file intact. The destination must be
+      outside TLF Studio's own <code>macros/</code> folder.</p></div>
+
+    <details>
+      <summary>If the folder is a network path</summary>
+      <div class="dbody">
+        <p>A Windows UNC path such as <code>\\server\share</code> opens
+          <b class="ui">Drive-Letter Path Required</b>. Map the share to a drive letter and
+          choose the mapped folder instead.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
 <section id="import-review">
   <div class="screen">
     <div class="eyebrow"><span class="dot"></span>Import review</div>
     <h3>The gate between a workbook and a changed study<span class="anchor-tag">#import-review</span></h3>
-    <p class="lede">Choosing a file does not import it. TLF Studio parses the workbook,
-      compares it with the open study and shows you the result first. A workbook marked <code>Export Scope = selected</code> merges the included TLFs into the study and keeps omitted TLFs. Full-study and legacy workbooks replace the study.</p>
+    <p class="lede">Choosing a file does not import it. TLF Studio parses the workbook or
+      JSON file, compares it with the open study and shows you the result first. The dialog
+      is titled <b class="ui">Import TLF Studio Excel file</b> for a workbook and
+      <b class="ui">Import TLF Studio file</b> for JSON. A workbook marked <code>Export Scope = selected</code> merges the included TLFs into the study and keeps omitted TLFs. Full-study and legacy workbooks replace the study.</p>
 
     <span class="tier tier-2">Tier 2 — Execute</span>
     <ol class="steps">
       <li>Read the summary of what the file contains and what it would change.</li>
-      <li>Read any validation errors. A workbook with errors cannot be imported at all.</li>
+      <li>Click <b class="ui">Review changes</b> to see what the import would change, and <b class="ui">Hide changes</b> to fold the list again.</li>
+      <li>Read any validation errors. A file with errors cannot be imported at all: the
+        confirm button reads <b class="ui">Fix the workbook first</b> (or
+        <b class="ui">Fix the file first</b>) and stays disabled.</li>
       <li>Click <b class="ui">Cancel</b> to abandon, which leaves the open study completely
         untouched, or confirm to apply.</li>
-      <li>With the server running, confirmation saves a version with the description <code>Imported from Excel — &lt;file&gt; — &lt;stamp&gt;</code>. In standalone mode, the import remains an unsaved edit.</li>
+      <li>For a workbook with the server running, confirmation saves a version with the description <code>Imported from Excel — &lt;file&gt; — &lt;stamp&gt;</code>. A JSON import, or any import in standalone mode, remains an unsaved edit until you click <b class="ui">Save</b>.</li>
     </ol>
 
     <div class="warn"><p><b>Two rules this dialog exists to enforce.</b> Excel is forgiving
@@ -1277,11 +1539,19 @@
     <ol class="steps">
       <li>Open <b class="ui">⋯</b> and choose <b class="ui">Settings</b>. Check whether the source reads <b class="ui">Saved file: …</b> or <b class="ui">Using built-in defaults</b>.</li>
       <li>Review the <b class="ui">Session &amp; Style</b>, <b class="ui">TOC &amp; Paging</b>, <b class="ui">Data &amp; Treatment</b>, <b class="ui">Layout &amp; Display</b>, <b class="ui">Summary</b>, and <b class="ui">Descriptive</b> tabs.</li>
+      <li>On the <b class="ui">Summary</b> tab, relabel statistics: enter the text to
+        <b class="ui">Match</b> and its new <b class="ui">Label</b>, click
+        <b class="ui">Add row</b> for another pair, and <b class="ui">Remove</b> to drop one.
+        Settings without a group of their own are on the <b class="ui">Other</b> tab.</li>
       <li>On the <b class="ui">Run SAS</b> tab, set <b class="ui">SAS path</b> and <b class="ui">SAS options</b>. Choose sequential or simultaneous execution. For simultaneous execution, set <b class="ui">Simultaneous jobs</b> to 2–8.</li>
       <li><b class="ui">Play a sound when runs and saves finish</b> is on by default.
         A single high tone indicates success, and two low tones mean the result needs attention.
         Clear the checkbox and save Settings to mute future completions.</li>
-      <li>Save the settings. Changes to generation settings mark generated programs out of date.</li>
+      <li>Each setting has a plain label, a line of help, its default and its key (for
+        example <code>style.ods_style</code>) underneath, so you can match it to the saved
+        file.</li>
+      <li>Save the settings. Changes to generation settings mark generated programs out of date.
+        <b class="ui">Cancel</b> or <b class="ui">×</b> closes without saving.</li>
     </ol>
   </div>
 </section>
@@ -1294,7 +1564,7 @@
     <ol class="steps">
       <li>When <b class="ui">This file changed on disk</b> appears, review the conflict before choosing <b class="ui">Overwrite with mine</b>.</li>
       <li>Confirm <b class="ui">Restore</b> to restore a version from History or <b class="ui">Delete</b> to remove the current TLF.</li>
-      <li>If <b class="ui">Unsaved changes</b> appears on Log Out, choose <b class="ui">OK</b> to save before logging out, or <b class="ui">Cancel</b> to keep working.</li>
+      <li>If <b class="ui">Unsaved changes</b> appears when you quit, choose <b class="ui">Save and quit</b>, <b class="ui">Quit without saving</b>, or <b class="ui">Cancel</b> to keep working.</li>
     </ol>
   </div>
 </section>
@@ -1354,13 +1624,20 @@
     <figure>
       <div class="shot shot-mid">
         <img src="IMG:dlg-about.png" alt="The About dialog. A heading TLF Studio, a gradient
-          version badge, product description, creator and license line, the build number,
-          source-code link, and a black OK button.">
+          version badge, product description, creator and license line, the release date,
+          the work folder and log paths with Copy path, the source-code link, and a black OK
+          button.">
       </div>
-      <figcaption>Version and build, as documented on this manual's masthead.</figcaption>
+      <figcaption>Version and release date, as on this manual's masthead.</figcaption>
     </figure>
-    <p>The About dialog also shows the local log path,
-      <code>logs/tlf_studio_server.log</code>, with a copy-path control.</p>
+    <p>The About dialog shows the version and <b class="ui">Released</b> date, the
+      <b class="ui">Work folder</b> that holds your metadata, versions and logs, and the
+      <b class="ui">Log</b> file (<code>logs/tlf_studio_server.log</code> inside the work
+      folder). <b class="ui">Copy path</b> puts a path on the clipboard.</p>
+    <p>The status line at the right of the footer shows where Save writes and how versions
+      are kept (<span class="mono">versions on</span>, <span class="mono">versions: local
+      snapshots</span> or <span class="mono">versions off</span>), or that the window is
+      standalone.</p>
   </div>
 </section>
 
@@ -1426,15 +1703,41 @@
     </ul>
 
     <details>
-      <summary>Why the interface changes colour during the day</summary>
+      <summary>Choosing a light or dark theme</summary>
       <div class="dbody">
-        <p>TLF Studio follows the clock: the light palette from 06:00 to 17:59 Pacific, the
-          dark palette otherwise. The theme is stamped before the first paint and re-checked
-          every sixty seconds, so it can change while you are working. This is automatic and
-          there is no manual override. Code views follow it too, using the VS Code Default
-          Light+ and Dark+ token colours.</p>
+        <p>Open the <b class="ui">⋯</b> menu and choose <b class="ui">System</b>,
+          <b class="ui">Light</b> or <b class="ui">Dark</b> under <b class="ui">Theme</b>.
+          System, the default, follows your computer's appearance setting and changes when
+          it does. The choice is remembered in this browser and applied before the first
+          paint. Code views follow it too, using the VS Code Default Light+ and Dark+ token
+          colours.</p>
       </div>
     </details>
+  </div>
+</section>
+
+<section id="command-line">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Command line</div>
+    <h3>Commands for the terminal<span class="anchor-tag">#command-line</span></h3>
+    <p class="lede">The same launcher that starts the editor runs a few batch commands. Run
+      them in the <code>tlf-studio</code> folder; on Windows use <code>py</code> in place of
+      <code>python</code>.</p>
+    <table>
+      <thead><tr><th style="width:48%">Command</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>python tlf_studio.py</code></td><td>Start the server and open the editor.</td></tr>
+        <tr><td><code>python tlf_studio.py --port 9000</code></td><td>Serve on another port.</td></tr>
+        <tr><td><code>python tlf_studio.py --no-open</code></td><td>Serve without opening a browser.</td></tr>
+        <tr><td><code>python tlf_studio.py --version</code></td><td>Print the version and release date.</td></tr>
+        <tr><td><code>python tlf_studio.py import</code></td><td>Read the Excel workbook into the TLF Studio file.</td></tr>
+        <tr><td><code>python tlf_studio.py list</code></td><td>List the reports and their validation state.</td></tr>
+        <tr><td><code>python tlf_studio.py validate</code></td><td>Validate every report and report the problems.</td></tr>
+        <tr><td><code>python tlf_studio.py generate --all</code></td><td>Write every program to <code>generated/</code>.</td></tr>
+        <tr><td><code>python tlf_studio.py generate --report t_demog_001</code></td><td>Write one program.</td></tr>
+      </tbody>
+    </table>
+    <p>For one command's options, run <code>python tlf_studio.py <i>command</i> --help</code>.</p>
   </div>
 </section>
 
@@ -1450,7 +1753,13 @@
               the TLF Studio file only.</td></tr>
         <tr><td><kbd>Enter</kbd></td><td>Commit an edit; move to the next row in the grid.</td></tr>
         <tr><td><kbd>Esc</kbd></td><td>Abandon an in-place edit, close a dialog or menu,
-          leave fullscreen, or close the navigator on a narrow screen.</td></tr>
+          leave fullscreen, close the scientific formatting toolbar or a Preview metadata popup,
+          or close the navigator on a narrow screen.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>=</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>=</kbd></td>
+            <td>Superscript the selection in a field that takes
+              <a class="link" href="#sci-format">scientific formatting</a>.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>=</kbd> / <kbd>Cmd</kbd>+<kbd>=</kbd></td>
+            <td>Subscript the selection in the same fields.</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></td><td>Move between rows on the
           <a class="link" href="#rows">Rows</a> screen.</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd> / <kbd>F5</kbd></td><td>Reload the editor in the browser.</td></tr>
@@ -1458,6 +1767,10 @@
         <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Resize the focused navigator edge or move between Settings tabs.</td></tr>
         <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>Set the focused navigator edge to its minimum or maximum width.</td></tr>
         <tr><td><kbd>↑</kbd> / <kbd>↓</kbd>, <kbd>Space</kbd>, <kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Cmd</kbd>+<kbd>A</kbd></td><td>Move, toggle, or select all files in the ADaM dataset list.</td></tr>
+        <tr><td><kbd>Tab</kbd></td><td>In the ADaM <b class="ui">Dataset folder</b> box, load the folder you typed.</td></tr>
+        <tr><td><kbd>↑</kbd> / <kbd>↓</kbd>, <kbd>Home</kbd> / <kbd>End</kbd></td><td>Move through the items of the open <a class="link" href="#file-menu">file actions menu</a>.</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>Enter</kbd></td><td>Start a new line in a where-clause cell on the Rows screen.</td></tr>
+        <tr><td><kbd>Tab</kbd> from the top of the page</td><td>Shows <b class="ui">Skip to editor</b>, which jumps past the top bar and navigator.</td></tr>
       </tbody>
     </table>
   </div>
@@ -1477,7 +1790,7 @@
         <tr><td>A <span class="mono">standalone</span> banner</td>
             <td>You opened the file directly. Close it and run
               <code>python tlf_studio.py</code>.</td></tr>
-        <tr><td>A <span class="mono">version history off</span> banner</td>
+        <tr><td>A <span class="mono">versions: local snapshots</span> banner</td>
             <td>Git is not available. Click <b class="ui">Install Git</b>, or
               <b class="ui">Continue without Git</b> to keep dated file copies instead.
               Nothing is lost either way.</td></tr>
@@ -1493,8 +1806,15 @@
         <tr><td>The editor opened on an unexpected port</td>
             <td>Normal. The launcher scans <code>8770</code> to <code>8819</code> and takes
               the first free one. Read the startup banner.</td></tr>
+        <tr><td>A symbol shows as <code>^{unicode 00B1}</code> in a generated program or the
+            TOC</td>
+            <td>Expected. Programs and the TOC stay plain ASCII; ODS prints the symbol in the
+              RTF. See <a class="link" href="#sci-format">Scientific formatting</a>.</td></tr>
+        <tr><td>The editor opened on a different report than you left</td>
+            <td>Expected. TLF Studio always starts on the first TLF in the navigator, on the
+              Preview tab.</td></tr>
         <tr><td>The window went dark while you were working</td>
-            <td>Normal. The theme follows the clock and flips at 18:00 Pacific.</td></tr>
+            <td>The theme is set to Dark, or to System while your computer is in dark mode. Choose Light under Theme in the <b class="ui">⋯</b> menu.</td></tr>
       </tbody>
     </table>
     <p>If Save shows <b class="ui">Drive-Letter Path Required</b>, choose a mapped drive for the study location. If an action asks you to select a TLF, tick the reports you want and retry.</p>
@@ -1505,7 +1825,7 @@
 </section>
 
 <footer>
-  <span>TLF Studio User Manual · 1.0.0-beta.1 · Build 2026.11.29</span>
+  <span>TLF Studio User Manual · {{version}}</span>
   <span>© 2026 Sy Truong and Meta-Xceed, Inc.</span>
 </footer>
 

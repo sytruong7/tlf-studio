@@ -14,6 +14,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PureWindowsPath
+from stat import S_ISREG
 
 
 def _split(value) -> list[str]:
@@ -77,7 +78,9 @@ def write_run_script(folder, settings, programs, windows=(os.name == "nt")) -> P
               f"Mode: {settings.get('mode', 'sequential')}",
               f"Settings: {settings}"]
     if windows:
-        quote = lambda values: subprocess.list2cmdline([str(v) for v in values]).replace("%", "%%")
+        def quote(values):
+            return subprocess.list2cmdline([str(v) for v in values]).replace("%", "%%")
+
         lines = ["@echo off", "setlocal DisableDelayedExpansion"]
         lines.extend("rem " + line for field in header for line in field.splitlines())
         lines += ['if "%~1"=="" goto run_all', 'pushd "%~dp1" || goto cd_failed']
@@ -285,12 +288,19 @@ def run_programs(paths, settings, progress=None, popen=subprocess.Popen, script=
             result["exitCode"] = process.returncode
             if log.is_file():
                 result["issues"] = count_log_issues(log)
-                outputs = find_rtf_outputs(log)
-                if outputs:
-                    result["rtf"] = outputs[-1]
             after = log.stat() if log.is_file() else None
             updated = (after is not None and after.st_mtime >= started - 1 and
                        (before is None or (before.st_mtime_ns, before.st_size) != (after.st_mtime_ns, after.st_size)))
+            if updated:
+                outputs = find_rtf_outputs(log)
+                if outputs:
+                    try:
+                        rtf_stat = Path(outputs[-1]).stat()
+                    except OSError:
+                        pass
+                    else:
+                        if S_ISREG(rtf_stat.st_mode) and rtf_stat.st_mtime >= started - 1:
+                            result["rtf"] = outputs[-1]
             result["status"] = "ok" if result["exitCode"] in (0, 1) and updated else "error"
             if result["exitCode"] not in (0, 1):
                 result["error"] = f"SAS exited with code {result['exitCode']}."

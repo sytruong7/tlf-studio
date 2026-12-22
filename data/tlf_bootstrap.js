@@ -71215,658 +71215,6 @@ window.TLF_BOOTSTRAP = {
         "tab_description": "Template program to create \"Summary of Deaths by [Study Period/Phase/Interval]\" Table"
       },
       {
-        "tab_number": "Table 9.10.02.64",
-        "tab_program_name": "t_death_003.orig.sas",
-        "tab_datasets": [
-          "ADSL",
-          "ADAE"
-        ],
-        "tab_pop": [
-          "BLMEDGRN in (1,2,3,4) and SAFFL='Y'",
-          "BLMEDGRN in (1,2,3,4) and SAFFL='Y' and TRTEMFL='Y' and PLBFL ne 'Y' and (aesdth='Y' or upcase(aeout)='FATAL' or aetoxgrn=5)"
-        ],
-        "tab_trtn": "BLMEDGRN",
-        "tab_trt": "BLMEDGR",
-        "tab_total_trt": "Y",
-        "tab_page_size": 12,
-        "tab_continued_text": "N",
-        "tab_firstcol_nchar": 55,
-        "rows": [
-          {
-            "order": 1,
-            "row_block": 100,
-            "row_text": "Number of deaths",
-            "row_var": "teaedth",
-            "row_var_dsin": "target",
-            "row_summary": "count",
-            "row_count_var": "usubjid",
-            "row_label_line": "N"
-          },
-          {
-            "order": 2,
-            "row_block": 101,
-            "row_text": "Primary cause of death",
-            "row_var": "aedecod",
-            "row_var_dsin": "target",
-            "row_summary": "count",
-            "row_count_var": "usubjid",
-            "row_label_line": "Y"
-          }
-        ],
-        "analysis_spec": {
-          "schema_version": "2.0",
-          "status": "incomplete",
-          "inputs": [
-            {
-              "id": "ADSL",
-              "dataset": "ADSL",
-              "alias": "ADSL",
-              "sequence": 1,
-              "variables": [],
-              "required_variables": [
-                "AEDECOD",
-                "TEAEDTH",
-                "TRTN",
-                "USUBJID"
-              ],
-              "inventory_status": "requires_data_dictionary"
-            },
-            {
-              "id": "ADAE",
-              "dataset": "ADAE",
-              "alias": "ADAE",
-              "sequence": 2,
-              "variables": [],
-              "required_variables": [
-                "AEDECOD",
-                "TEAEDTH",
-                "TRTN",
-                "USUBJID"
-              ],
-              "inventory_status": "requires_data_dictionary",
-              "source_inventory": {
-                "library": "ADAM",
-                "inventory_status": "complete",
-                "provenance": "Demo ADaM inventory (fictional)",
-                "variables": [
-                  "AAGE",
-                  "ACNOTH1",
-                  "ACNOTH2",
-                  "ACNOTH3",
-                  "ACNOTH4",
-                  "ACTARM",
-                  "ACTARMCD",
-                  "AEACN",
-                  "AEACNOTH",
-                  "AEBDSYCD",
-                  "AEBODSYS",
-                  "AEDECOD",
-                  "AEENDTC",
-                  "AEENDY",
-                  "AEENRF",
-                  "AEENWK",
-                  "AEEPRELI",
-                  "AEHLGT",
-                  "AEHLGTCD",
-                  "AEHLT",
-                  "AEHLTCD",
-                  "AELLT",
-                  "AELLTCD",
-                  "AENDT",
-                  "AENDTF",
-                  "AENDY",
-                  "AEOUT",
-                  "AEREL",
-                  "AERELPR",
-                  "AESCONG",
-                  "AESDISAB",
-                  "AESDTH",
-                  "AESEQ",
-                  "AESER",
-                  "AESHOSP",
-                  "AESIFL",
-                  "AESLIFE",
-                  "AESMIE",
-                  "AESOC",
-                  "AESOCCD",
-                  "AESTDTC",
-                  "AESTDY",
-                  "AESTWK",
-                  "AETERM",
-                  "AETOXGR",
-                  "AETOXGRN",
-                  "AGE",
-                  "AGEU",
-                  "AOCCIFL",
-                  "AOCCPIFL",
-                  "AOCCSIFL",
-                  "AP01EDT",
-                  "AP01SDT",
-                  "AP02EDT",
-                  "AP02SDT",
-                  "AP03EDT",
-                  "AP03SDT",
-                  "AP04EDT",
-                  "AP04SDT",
-                  "APENDY",
-                  "APERIOD",
-                  "APERIODC",
-                  "APERSDT",
-                  "APHASE",
-                  "APHASE1",
-                  "APHASE2",
-                  "APHASE3",
-                  "APHASEN",
-                  "APSTDY",
-                  "ARACE",
-                  "AREL",
-                  "ARELN",
-                  "ARM",
-                  "ARMCD",
-                  "ASTDT",
-                  "ASTDTF",
-                  "ASTDY",
-                  "BLMEDGR",
-                  "BLMEDGRN",
-                  "BMIGR",
-                  "BMIGRN",
-                  "CBMEDGR",
-                  "CBMEDGRN",
-                  "COUNTRY",
-                  "DOSE02P",
-                  "DOSE02U",
-                  "DOSEON",
-                  "DOSEU",
-                  "DSEPRELI",
-                  "EFFVESTN",
-                  "EFFVESTT",
-                  "ENRLFL",
-                  "ENT01FL",
-                  "ENT02FL",
-                  "ENT03FL",
-                  "ENT04FL",
-                  "FNTDOSE",
-                  "FUPFL",
-                  "IHDXGR",
-                  "IHDXGRN",
-                  "DRG1SD",
-                  "DRG1SDN",
-                  "DRG2SD",
-                  "DRG2SDN",
-                  "MITTFL",
-                  "NDOSREG",
-                  "NSDFL",
-                  "PH1EDT",
-                  "PH1SDT",
-                  "PH2EDT",
-                  "PH2SDT",
-                  "PH3EDT",
-                  "PH3SDT",
-                  "PKFL",
-                  "PLBFL",
-                  "PRDISCFL",
-                  "PREFL",
-                  "RACE",
-                  "RANDDT",
-                  "RANDFL",
-                  "REGION1",
-                  "REGION1N",
-                  "RFICDT",
-                  "SAF01FL",
-                  "SAF02FL",
-                  "SAF03FL",
-                  "SAF04FL",
-                  "SAFFL",
-                  "SDDT",
-                  "SEX",
-                  "SITEGR1",
-                  "SITEGR1N",
-                  "SITEID",
-                  "SNTDOSE",
-                  "STUDYID",
-                  "SUBJID",
-                  "TEAECUDT",
-                  "TNTDOSE",
-                  "TR01EDT",
-                  "TR01SDT",
-                  "TR02EDT",
-                  "TR02SDT",
-                  "TR03EDT",
-                  "TR03SDT",
-                  "TR04EDT",
-                  "TR04SDT",
-                  "TREM30FL",
-                  "TREMDBFL",
-                  "TRT01P",
-                  "TRT02P",
-                  "TRT03A",
-                  "TRT03AN",
-                  "TRT03P",
-                  "TRT03PN",
-                  "TRT04P",
-                  "TRTA",
-                  "TRTAN",
-                  "TRTEDT",
-                  "TRTEMFL",
-                  "TRTP",
-                  "TRTPN",
-                  "TRTSDT",
-                  "USUBJID",
-                  "VESTAT",
-                  "VESTATN",
-                  "XTITRWKN"
-                ]
-              }
-            }
-          ],
-          "population": {
-            "dataset": "ADSL",
-            "filter": {
-              "logic": "AND",
-              "conditions": [
-                {
-                  "variable": "BLMEDGRN",
-                  "operator": "IN",
-                  "values": [
-                    1,
-                    2,
-                    3,
-                    4
-                  ]
-                },
-                {
-                  "variable": "SAFFL",
-                  "operator": "=",
-                  "value": "Y"
-                }
-              ],
-              "original_sas": "BLMEDGRN in (1,2,3,4) and SAFFL='Y'"
-            },
-            "subject_identifier": "USUBJID"
-          },
-          "preprocessing": [
-            {
-              "operation": "filter",
-              "dataset": "ADSL",
-              "filter": {
-                "logic": "AND",
-                "conditions": [
-                  {
-                    "variable": "BLMEDGRN",
-                    "operator": "IN",
-                    "values": [
-                      1,
-                      2,
-                      3,
-                      4
-                    ]
-                  },
-                  {
-                    "variable": "SAFFL",
-                    "operator": "=",
-                    "value": "Y"
-                  }
-                ],
-                "original_sas": "BLMEDGRN in (1,2,3,4) and SAFFL='Y'"
-              },
-              "sequence": 1
-            },
-            {
-              "operation": "filter",
-              "dataset": "ADAE",
-              "filter": {
-                "logic": "AND",
-                "conditions": [
-                  {
-                    "variable": "BLMEDGRN",
-                    "operator": "IN",
-                    "values": [
-                      1,
-                      2,
-                      3,
-                      4
-                    ]
-                  },
-                  {
-                    "variable": "SAFFL",
-                    "operator": "=",
-                    "value": "Y"
-                  },
-                  {
-                    "variable": "TRTEMFL",
-                    "operator": "=",
-                    "value": "Y"
-                  },
-                  {
-                    "variable": "PLBFL",
-                    "operator": "!=",
-                    "value": "Y"
-                  },
-                  {
-                    "variable": "AESDTH",
-                    "operator": "=",
-                    "value": "'Y' or upcase(aeout)='FATAL' or aetoxgrn=5"
-                  }
-                ],
-                "original_sas": "BLMEDGRN in (1,2,3,4) and SAFFL='Y' and TRTEMFL='Y' and PLBFL ne 'Y' and (aesdth='Y' or upcase(aeout)='FATAL' or aetoxgrn=5)"
-              },
-              "sequence": 2
-            }
-          ],
-          "derived_variables": [
-            {
-              "dataset": "ADAE",
-              "variable": "TEAEDTH",
-              "datatype": "unknown",
-              "operation": "constant",
-              "sequence": 71,
-              "original_expression": "'Y'",
-              "sas_statement": "teaedth='Y';",
-              "provenance": {
-                "source_program": "t_death_003.orig.sas",
-                "source_line": 71
-              },
-              "value": "Y"
-            },
-            {
-              "dataset": "ADSL",
-              "variable": "TRTN",
-              "datatype": "numeric",
-              "operation": "copy",
-              "source": "BLMEDGRN",
-              "sequence": 900,
-              "sas_statement": "trtn=BLMEDGRN;"
-            },
-            {
-              "dataset": "ADSL",
-              "variable": "TRT",
-              "datatype": "character",
-              "operation": "copy",
-              "source": "BLMEDGR",
-              "sequence": 910,
-              "sas_statement": "trt=BLMEDGR;"
-            },
-            {
-              "dataset": "ADAE",
-              "variable": "TRTN",
-              "datatype": "numeric",
-              "operation": "copy",
-              "source": "BLMEDGRN",
-              "sequence": 920,
-              "sas_statement": "trtn=BLMEDGRN;"
-            },
-            {
-              "dataset": "ADAE",
-              "variable": "TRT",
-              "datatype": "character",
-              "operation": "copy",
-              "source": "BLMEDGR",
-              "sequence": 930,
-              "sas_statement": "trt=BLMEDGR;"
-            }
-          ],
-          "joins": [
-            {
-              "left": "ADSL",
-              "right": "ADAE",
-              "output": "TARGET",
-              "type": "left",
-              "keys": [
-                "STUDYID",
-                "USUBJID",
-                "TRTN",
-                "TRT"
-              ],
-              "retain": "left"
-            }
-          ],
-          "treatment": {
-            "numeric_variable": "TRTN",
-            "label_variable": "TRT",
-            "source_numeric_variable": "BLMEDGRN",
-            "source_label_variable": "BLMEDGR",
-            "levels": [
-              {
-                "value": 1,
-                "label": "1",
-                "order": 1,
-                "source": "population_filter",
-                "status": "requires_label_review"
-              },
-              {
-                "value": 2,
-                "label": "2",
-                "order": 2,
-                "source": "population_filter",
-                "status": "requires_label_review"
-              },
-              {
-                "value": 3,
-                "label": "3",
-                "order": 3,
-                "source": "population_filter",
-                "status": "requires_label_review"
-              },
-              {
-                "value": 4,
-                "label": "4",
-                "order": 4,
-                "source": "population_filter",
-                "status": "requires_label_review"
-              }
-            ],
-            "total": {
-              "include": true,
-              "value": 99,
-              "label": "Total",
-              "order": 99
-            }
-          },
-          "denominators": [
-            {
-              "id": "DEN_001",
-              "dataset": "TARGET",
-              "count_variable": "USUBJID",
-              "distinct": true,
-              "filter": null,
-              "group_by": [
-                "TRTN"
-              ]
-            }
-          ],
-          "analyses": [
-            {
-              "id": "AN_101",
-              "type": "count",
-              "dataset": "TARGET",
-              "group_variable": "TEAEDTH",
-              "group_by": [
-                "TRTN"
-              ],
-              "filter": null,
-              "denominator_id": "DEN_001",
-              "count": {
-                "unit": "subject",
-                "variable": "USUBJID",
-                "distinct": true
-              },
-              "statistics": [
-                {
-                  "id": "N",
-                  "operation": "count"
-                },
-                {
-                  "id": "PCT",
-                  "operation": "percent",
-                  "numerator": "N",
-                  "denominator_id": "DEN_001",
-                  "multiplier": 100
-                }
-              ],
-              "display": {
-                "row_text": "Number of deaths",
-                "decimals": null,
-                "format": "n (pct%)"
-              },
-              "provenance": {
-                "source_program": "t_death_003.orig.sas",
-                "row_order": 1,
-                "row_block": 100,
-                "source_macro": "M_AVAL_COUNT",
-                "original_fields": {
-                  "row_var": "teaedth",
-                  "row_count_var": "usubjid",
-                  "row_where": "",
-                  "row_byvar": "",
-                  "row_bign_where": ""
-                }
-              }
-            },
-            {
-              "id": "AN_102",
-              "type": "count",
-              "dataset": "TARGET",
-              "group_variable": "AEDECOD",
-              "group_by": [
-                "TRTN"
-              ],
-              "filter": null,
-              "denominator_id": "DEN_001",
-              "count": {
-                "unit": "subject",
-                "variable": "USUBJID",
-                "distinct": true
-              },
-              "statistics": [
-                {
-                  "id": "N",
-                  "operation": "count"
-                },
-                {
-                  "id": "PCT",
-                  "operation": "percent",
-                  "numerator": "N",
-                  "denominator_id": "DEN_001",
-                  "multiplier": 100
-                }
-              ],
-              "display": {
-                "row_text": "Primary cause of death",
-                "decimals": null,
-                "format": "n (pct%)"
-              },
-              "provenance": {
-                "source_program": "t_death_003.orig.sas",
-                "row_order": 2,
-                "row_block": 101,
-                "source_macro": "M_AVAL_COUNT",
-                "original_fields": {
-                  "row_var": "aedecod",
-                  "row_count_var": "usubjid",
-                  "row_where": "",
-                  "row_byvar": "",
-                  "row_bign_where": ""
-                }
-              }
-            }
-          ],
-          "grouping": {
-            "by_variables": [],
-            "subgroup_variables": []
-          },
-          "ordering": [
-            {
-              "variable": "analysis row",
-              "method": "ascending"
-            }
-          ],
-          "missing_rules": {
-            "include": false,
-            "label": "Missing",
-            "sort_position": "last",
-            "include_in_denominator": false,
-            "zero_numerator_display": "0",
-            "zero_denominator_display": "0",
-            "missing_stat_display": "-"
-          },
-          "display_rules": {
-            "count_decimals": 0,
-            "percent_decimals": 1,
-            "zero_display": "0",
-            "zero_percent_display": "0.0%",
-            "missing_stat_display": "-"
-          },
-          "hierarchy": [
-            {
-              "level": 0,
-              "variable": "TEAEDTH"
-            },
-            {
-              "level": 0,
-              "variable": "AEDECOD"
-            }
-          ],
-          "output_mapping": {
-            "rows": [
-              {
-                "analysis_id": "AN_101",
-                "row": "TEAEDTH",
-                "column": "TRTN",
-                "value": "DISPLAY_VALUE",
-                "display_expression": {
-                  "type": "count_percent",
-                  "count": "N",
-                  "percent": "PCT",
-                  "template": "{N} ({PCT}%)"
-                }
-              },
-              {
-                "analysis_id": "AN_102",
-                "row": "AEDECOD",
-                "column": "TRTN",
-                "value": "DISPLAY_VALUE",
-                "display_expression": {
-                  "type": "count_percent",
-                  "count": "N",
-                  "percent": "PCT",
-                  "template": "{N} ({PCT}%)"
-                }
-              }
-            ]
-          },
-          "statistical_methods": [
-            {
-              "analysis_id": "AN_101",
-              "method": "descriptive"
-            },
-            {
-              "analysis_id": "AN_102",
-              "method": "descriptive"
-            }
-          ],
-          "provenance": {
-            "source_program": "t_death_003.orig.sas"
-          },
-          "engine_overrides": [],
-          "review_findings": [
-            {
-              "severity": "review",
-              "rule": "treatment_labels_require_review",
-              "message": "Treatment order was inferred from filters, but treatment labels require confirmation.",
-              "field": "analysis_spec.treatment.levels"
-            },
-            {
-              "severity": "review",
-              "rule": "input_variable_inventory_required",
-              "message": "Input dataset variable inventories are required before variable availability can be proven language-independently.",
-              "field": "analysis_spec.inputs"
-            }
-          ],
-          "language_independent_status": "incomplete"
-        },
-        "tab_description": "Template program to create \"Summary of Deaths by Primary Cause\" Table"
-      },
-      {
         "tab_number": "Table 9.10.02.65",
         "tab_program_name": "t_death_003.sas",
         "tab_datasets": [
@@ -102715,6 +102063,7 @@ window.TLF_BOOTSTRAP = {
     "analysis_spec_version": "2.0",
     "source": "TLF_Spec_Template.xlsx",
     "field_groups": {
+      "decimals": "Decimal places",
       "identity": "Identification",
       "data": "Data and population",
       "treatment": "Treatment columns",
@@ -102867,7 +102216,7 @@ window.TLF_BOOTSTRAP = {
         "placeholder": "SAFFL='Y'|SAFFL='Y' and TRTEMFL='Y'",
         "help": "One WHERE clause per input dataset, in the same order.",
         "sas_note": "A single filter is reused for every dataset.",
-        "description": "Input data population sub setting condition separated by delimiter | (i.e. BLMEDGRN in (1,2,3,4) |BLMEDGRN =1  and SAFFL='Y')"
+        "description": "Input data population sub setting condition separated by delimiter | (i.e. BLMEDGRN in (1,2,3,4) |BLMEDGRN =1 and SAFFL='Y')"
       },
       {
         "key": "tab_trtn",
@@ -103027,7 +102376,8 @@ window.TLF_BOOTSTRAP = {
         "label": "Subgroup format",
         "type": "text",
         "group": "layout",
-        "placeholder": "sex"
+        "placeholder": "sex",
+        "description": "SAS format applied to the subgroup variable so subgroup titles show its label rather than the coded value (e.g. SEX, without the period)"
       },
       {
         "key": "tab_subgrp_label",
@@ -103035,7 +102385,8 @@ window.TLF_BOOTSTRAP = {
         "label": "Subgroup title prefix",
         "type": "text",
         "group": "layout",
-        "placeholder": "Sex"
+        "placeholder": "Sex",
+        "description": "Text placed before the subgroup value in the subgroup title line (e.g. Sex)"
       },
       {
         "key": "tab_stat_layout",
@@ -103150,7 +102501,7 @@ window.TLF_BOOTSTRAP = {
         "group": "data",
         "placeholder": "AETOXGRN",
         "help": "Numeric severity/toxicity/relationship/outcome variable.",
-        "description": "Adverse event numeric variables for imputing worst or maximum severity/toxicity/relationship/outcome  (i.e. AETOXGRN, AERELN)"
+        "description": "Adverse event numeric variables for imputing worst or maximum severity/toxicity/relationship/outcome (i.e. AETOXGRN, AERELN)"
       },
       {
         "key": "tab_event_count_yn",
@@ -103206,7 +102557,7 @@ window.TLF_BOOTSTRAP = {
         "width": 62,
         "group": "structure",
         "help": "Logical block number. Rows in a block report together.",
-        "description": "Summary block number identifier to  distinguish summary datasets (i.e. 1, 2, 3)"
+        "description": "Summary block number identifier to distinguish summary datasets (e.g. 1, 2, 3)"
       },
       {
         "key": "row_text",
@@ -103216,7 +102567,7 @@ window.TLF_BOOTSTRAP = {
         "width": 260,
         "group": "structure",
         "placeholder": "Number of Subjects with at Least One TEAE",
-        "description": "Summary text report label (i.e. Preferred Term, Across all Study Periods)"
+        "description": "Summary text report label (e.g. Preferred Term, Across all Study Periods)"
       },
       {
         "key": "row_var",
@@ -103226,7 +102577,7 @@ window.TLF_BOOTSTRAP = {
         "width": 120,
         "group": "analysis",
         "placeholder": "aedecod",
-        "description": "Variable name for which macro will produce summary statistics (i.e. aval, aereln, cmdecode)"
+        "description": "Variable name for which macro will produce summary statistics (e.g. aval, aereln, cmdecode)"
       },
       {
         "key": "row_fmt",
@@ -103236,7 +102587,7 @@ window.TLF_BOOTSTRAP = {
         "width": 96,
         "group": "analysis",
         "placeholder": "aetoxgr",
-        "description": "The format applied to the analysis variable (i.e. dvscatn, aerel)"
+        "description": "The format applied to the analysis variable (e.g. dvscatn, aerel)"
       },
       {
         "key": "row_var_dsin",
@@ -103257,7 +102608,7 @@ window.TLF_BOOTSTRAP = {
         ],
         "help": "Input dataset for this row. Blank or 'target' counts from TARGET; any other value must be one of Tab_Datasets, and every variable the row uses must exist in that dataset.",
         "sas_note": "Becomes INDSN= on this row's M_AVAL_COUNT / M_AVAL_SUM call (the filtered working dataset, with TRTN/TRT and the total column).",
-        "description": "Input analysis dataset used for summary (i.e. admh, adae)"
+        "description": "Input analysis dataset used for summary (e.g. admh, adae)"
       },
       {
         "key": "row_label_line",
@@ -103271,7 +102622,7 @@ window.TLF_BOOTSTRAP = {
         ],
         "width": 86,
         "group": "display",
-        "description": "Option to display label for summary statistics (i.e. Y, N)"
+        "description": "Option to display label for summary statistics (e.g. Y, N)"
       },
       {
         "key": "row_value_label",
@@ -103304,7 +102655,7 @@ window.TLF_BOOTSTRAP = {
         "width": 280,
         "group": "analysis",
         "placeholder": "trtemfl='Y'",
-        "description": "Where clause to subset input summary dataset (i.e. mhbodsys ne '', conmfl='Y' and cmatc4 ne '')"
+        "description": "Where clause to subset input summary dataset (e.g. mhbodsys ne '', conmfl='Y' and cmatc4 ne '')"
       },
       {
         "key": "row_pct",
@@ -103331,7 +102682,7 @@ window.TLF_BOOTSTRAP = {
         "group": "display",
         "default": 0,
         "sas_note": "Label lines with a format use an effective indent of 2.",
-        "description": "Option to add RTF indentation code specified by number of spaces for row label text (i.e. 1, 2, 3)"
+        "description": "Option to add RTF indentation code specified by number of spaces for row label text (e.g. 1, 2, 3)"
       },
       {
         "key": "row_stat",
@@ -103360,18 +102711,18 @@ window.TLF_BOOTSTRAP = {
         "width": 96,
         "group": "analysis",
         "required": true,
-        "description": "Type of summary performed (i.e. count, summ)"
+        "description": "Type of summary performed (e.g. count, summ)"
       },
       {
         "key": "row_decimal",
         "excel": "Row_Decimal",
-        "label": "Decimals",
+        "label": "Decimal places",
         "type": "int",
         "width": 82,
-        "group": "analysis",
-        "default": 0,
-        "sas_note": "Blank becomes 0 for summary rows.",
-        "description": "Significant Digits for the Decimal Precision Of Min/Max (i.e. 0, 1, 2 or 3)"
+        "group": "decimals",
+        "help": "Count rows: decimals of the percent (blank = 1). Summary rows: decimals of Min/Max; Mean/Median +1, SD +2 (blank = 0).",
+        "sas_note": "Passed as SIGD to the count and summary macros.",
+        "description": "Count rows: decimals of the percent (blank = 1). Summary rows: decimals of Min/Max; Mean/Median +1, SD +2 (blank = 0)."
       },
       {
         "key": "row_count_var",
@@ -103393,7 +102744,7 @@ window.TLF_BOOTSTRAP = {
         "group": "analysis",
         "placeholder": "saffl='Y'",
         "sas_note": "Carried forward from the last non-blank value in the report.",
-        "description": "Subsetting condition used to impute the BIGN (i.e. saffl='Y')"
+        "description": "Subsetting condition used to impute the BIGN (e.g. saffl='Y')"
       },
       {
         "key": "row_byvar",
@@ -103403,7 +102754,7 @@ window.TLF_BOOTSTRAP = {
         "width": 170,
         "group": "analysis",
         "placeholder": "aebodsys aedecod",
-        "description": "Sort by variables (i.e. aebodsys aedecod)"
+        "description": "Sort by variables (e.g. aebodsys aedecod)"
       },
       {
         "key": "row_byfmt",
@@ -103413,7 +102764,7 @@ window.TLF_BOOTSTRAP = {
         "width": 96,
         "group": "analysis",
         "placeholder": "advcat",
-        "description": "Format applied to grouping variable  (i.e. PERFMT.)"
+        "description": "Format applied to grouping variable (i.e. PERFMT.)"
       },
       {
         "key": "row_total_only",
@@ -103509,6 +102860,7 @@ window.TLF_BOOTSTRAP = {
     "row_default_columns": [
       "row_block",
       "row_text",
+      "row_decimal",
       "row_var",
       "row_fmt",
       "row_var_dsin",

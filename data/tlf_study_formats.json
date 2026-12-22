@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source": "JM_Formats.xlsx loaded by %m_fmt inside %m_tlf_pre",
+  "source": "TLF_Formats.xlsx loaded by %m_fmt inside %m_tlf_pre",
   "provenance": "Formats created in WORK per SAS log t_lab_ctcae_001.log (2026-10)",
   "inventory_status": "complete",
   "formats": [

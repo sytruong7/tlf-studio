@@ -141,8 +141,47 @@ LEGACY_STATE_FILES = (
 MIGRATION_MARKER = ".migrated-from"
 
 
-def migrate_legacy_state(resource: Path, work: Path) -> list[str]:
-    """Copy state an older, in-folder install left inside the checkout. Once."""
+LEGACY_INSTALL_MARKER = ".tlf-legacy-install"
+MIGRATE_ENV = "TLF_STUDIO_MIGRATE"
+
+
+def _is_source_checkout(folder: Path) -> bool:
+    return (folder / ".git").exists() or (folder / "tests").is_dir()
+
+
+def legacy_migration_wanted(resource: Path) -> tuple[bool, str]:
+    """Whether the app folder's own state may be copied, and why (or why not).
+
+    Migration copies a person's name, history and settings, so it only runs
+    when asked for: the folder is marked as the user's own pre-1.0 install, or
+    ``TLF_STUDIO_MIGRATE=1`` is set. A source checkout never qualifies.
+    """
+    resource = Path(resource)
+    if _is_source_checkout(resource):
+        return False, "the app folder is a source checkout"
+    if (resource / LEGACY_INSTALL_MARKER).is_file():
+        return True, f"{LEGACY_INSTALL_MARKER} is present"
+    if os.environ.get(MIGRATE_ENV, "").strip() == "1":
+        return True, f"{MIGRATE_ENV}=1"
+    return False, f"neither {LEGACY_INSTALL_MARKER} nor {MIGRATE_ENV}=1 is set"
+
+
+def _legacy_candidates(resource: Path) -> list[str]:
+    found = [rel for rel in LEGACY_STATE_FILES if (resource / rel).is_file()]
+    versions = resource / "data" / "versions"
+    if versions.is_dir():
+        found += sorted(str(path.relative_to(resource)).replace(os.sep, "/")
+                        for path in versions.rglob("*") if path.is_file())
+    return found
+
+
+def migrate_legacy_state(resource: Path, work: Path, log=None) -> list[str]:
+    """Copy state an older, in-folder install left inside the app folder. Once.
+
+    Runs only when :func:`legacy_migration_wanted` allows it. When it skips a
+    folder that holds such state, ``log`` (if given) is called with a message
+    naming what would have been copied.
+    """
     resource, work = Path(resource).resolve(), Path(work).resolve()
     if resource == work or (work / MIGRATION_MARKER).exists():
         return []
@@ -150,6 +189,15 @@ def migrate_legacy_state(resource: Path, work: Path) -> list[str]:
               (resource / "user-name.txt").is_file() or
               (resource / "data" / "tlf_change_log.json").is_file())
     if not legacy:
+        return []
+    wanted, reason = legacy_migration_wanted(resource)
+    if not wanted:
+        if log is not None:
+            candidates = _legacy_candidates(resource)
+            shown = ", ".join(candidates[:12])
+            more = f" and {len(candidates) - 12} more" if len(candidates) > 12 else ""
+            log(f"legacy state not migrated ({reason}); it would have copied "
+                f"{len(candidates)} files: {shown}{more}")
         return []
 
     copied = [rel for rel in LEGACY_STATE_FILES
@@ -166,32 +214,32 @@ def migrate_legacy_state(resource: Path, work: Path) -> list[str]:
     return copied
 
 
-def ensure_seeded(resource: Path, work: Path) -> bool:
-    """First run: copy bundled seed state into the writable work folder.
+# Shared, non-personal files a new work folder starts from. Never add user
+# state here (user-name.txt, protocol.txt, current_selections.json,
+# tlf_change_log.json, program_folder.json, studies.json, git_usage.json or
+# generated/): they would hand one person's identity and history to everyone.
+SEED_DATA_FILES = (
+    "tlf_metadata.json",
+    "tlf_schema.json",
+    "tlf_templates.json",
+    "tlf_projects.json",
+    "tlf_study_formats.json",
+    "tlf_data_dictionary.json",
+    "tlf_bootstrap.js",
+)
 
-    Existing files are never overwritten. Returns True when anything was copied.
+
+def ensure_seeded(resource: Path, work: Path) -> bool:
+    """First run: copy the shared seed files into the writable work folder.
+
+    Only the files in :data:`SEED_DATA_FILES` are copied. Existing files are
+    never overwritten. Returns True when anything was copied.
     """
     resource = Path(resource)
     work = Path(work)
     work.mkdir(parents=True, exist_ok=True)
     changed = False
-
-    for name in (
-        "tlf_metadata.json",
-        "tlf_schema.json",
-        "tlf_study_formats.json",
-        "tlf_templates.json",
-        "tlf_projects.json",
-        "tlf_bootstrap.js",
-        "tlf_change_log.json",
-        "current_selections.json",
-    ):
+    for name in SEED_DATA_FILES:
         changed = _copy_file_if_absent(resource / "data" / name,
                                        work / "data" / name) or changed
-    changed = _copy_tree_files_if_absent(resource / "generated",
-                                         work / "generated") or changed
-    changed = _copy_file_if_absent(resource / "protocol.txt",
-                                   work / "protocol.txt") or changed
-    changed = _copy_file_if_absent(resource / "user-name.txt",
-                                   work / "user-name.txt") or changed
     return changed

@@ -818,12 +818,48 @@ def _denominator_id(entry: dict) -> str:
     return f"DEN_{int(entry.get('nbign_ord') or 1):03d}"
 
 
+def _row_decimal_places(row: dict) -> int:
+    value = row.get("row_decimal")
+    return value if value is not None else (0 if row.get("row_summary") == "summ" else 1)
+
+
+def _percent_decimals(rows: list[dict]) -> int | str:
+    values = {_row_decimal_places(row) for row in rows if row.get("row_summary") == "count"}
+    return "per row" if len(values) > 1 else next(iter(values), 1)
+
+
+def _refresh_display_decimals(spec: dict, rows: list[dict]) -> dict:
+    """Refresh row-derived precision without modifying the saved specification."""
+    by_order = {str(row["order"]): row for row in rows}
+    refreshed = dict(spec)
+    display_rules = spec.get("display_rules")
+    refreshed["display_rules"] = {
+        **(display_rules if isinstance(display_rules, dict) else {}),
+        "count_decimals": 0,
+        "percent_decimals": _percent_decimals(rows),
+    }
+    if isinstance(spec.get("analyses"), list):
+        analyses = []
+        for analysis in spec["analyses"]:
+            provenance = analysis.get("provenance") if isinstance(analysis, dict) else None
+            row = by_order.get(str(provenance.get("row_order"))) if isinstance(provenance, dict) else None
+            if row is not None:
+                display = analysis.get("display")
+                analysis = {**analysis, "display": {
+                    **(display if isinstance(display, dict) else {}),
+                    "decimals": _row_decimal_places(row),
+                }}
+            analyses.append(analysis)
+        refreshed["analyses"] = analyses
+    return refreshed
+
+
 def normalize_report(report: dict, template_dir: Path | None = None,
                      harvest_templates: bool = False) -> dict:
     """Return the compatibility-normalised report plus schema 2.0 analysis_spec."""
     out = V.normalize_report(report)
     if isinstance(report.get("analysis_spec"), dict):
-        out["analysis_spec"] = report["analysis_spec"]
+        out["analysis_spec"] = _refresh_display_decimals(report["analysis_spec"], out["rows"])
         return out
     out["analysis_spec"] = build_analysis_spec(
         out, template_dir if harvest_templates else None,
@@ -960,7 +996,7 @@ def build_analysis_spec(report: dict, template_dir: Path | None = None,
             "statistics": stats,
             "display": {
                 "row_text": row.get("row_text", ""),
-                "decimals": row.get("row_decimal"),
+                "decimals": _row_decimal_places(row),
                 "format": "n (pct%)" if row.get("row_summary") == "count" else "summary",
             },
             "provenance": {
@@ -1009,7 +1045,7 @@ def build_analysis_spec(report: dict, template_dir: Path | None = None,
         },
         "display_rules": {
             "count_decimals": 0,
-            "percent_decimals": 1,
+            "percent_decimals": _percent_decimals(report.get("rows") or []),
             "zero_display": "0",
             "zero_percent_display": "0.0%",
             "missing_stat_display": "-",

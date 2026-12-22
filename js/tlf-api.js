@@ -326,12 +326,17 @@
     });
   };
 
-  api.runPrograms = function (folder, programs, onProgress) {
+  api.runPrograms = function (folder, programs, onProgress, options) {
     if (!api.connected) {
       return Promise.reject(new Error(
         'Running SAS programs needs the server. Run: python tlf_studio.py'));
     }
-    return runJob('/api/run-programs', { folder: folder, programs: programs },
+    var body = { folder: folder, programs: programs };
+    if (options) {
+      if (options.regenerate !== undefined) body.regenerate = options.regenerate;
+      if (options.protocolNumber !== undefined) body.protocolNumber = options.protocolNumber;
+    }
+    return runJob('/api/run-programs', body,
       onProgress || function () {});
   };
 
@@ -376,7 +381,7 @@
 
   api.downloadRtf = function (program, folder) {
     if (!api.connected) {
-      return Promise.reject(new Error('Download RTF needs the TLF Studio server.'));
+      return Promise.reject(new Error('Download Output needs the TLF Studio server.'));
     }
     return request('/api/rtf', { method: 'POST', body: { program: program, folder: folder } });
   };

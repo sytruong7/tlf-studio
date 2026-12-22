@@ -1,7 +1,7 @@
  /*************************************************************************      
  * STUDY DRUG:        Global
- * PROTOCOL NO:       GWEP19186  
- * PROGRAMMER:        Vedang Patel
+ * PROTOCOL NO:       Global  
+ * PROGRAMMER:        Contributor
  * DATE CREATED:      11/21/2023
  * PROGRAM NAME:      t_ae_soc_pt_clob.sas
  * DESCRIPTION:       Template program to create "Treatment-Emergent Adverse Events by System Organ Class and Preferred Term by [Subgroup]" Table

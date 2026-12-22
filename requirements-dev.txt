@@ -1,5 +1,10 @@
 -r requirements.txt
-# Optional: the regression suite runs with plain `python tests/test_tlf_studio.py`
+# Tests: plain `python tests/test_*.py` scripts, and pytest for the browser suites
 pytest>=7
+# Python Playwright for the browser suites; keep the minor version in step with
+# the npm "playwright" in package-lock.json (1.46)
+playwright==1.46.*
+# ADaM dataset reading (optional at run time, used by the tests)
+pyreadstat
 # Optional: build the stand-alone desktop bundle from TLFStudio.spec
 pyinstaller>=6

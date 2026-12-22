@@ -111,7 +111,7 @@ def test_generated_macro_signatures():
             for _, _, arguments in G._call_arguments(sas, "m_" + name):
                 unknown = {key for key, _, _ in arguments} - signatures[name]
                 check(not unknown, f"{filename}: %m_{name} has unknown arguments {sorted(unknown)}")
-    equal(generated, 108, "number of generated reports")
+    equal(generated, 107, "number of generated reports")
     print(f"Checked {generated} generated SAS programs against {len(signatures)} macro signatures.")
 
 
@@ -201,6 +201,8 @@ def test_pre_program_files():
         import tlf_server
 
         files = tlf_server._load_support_dependencies([])
+        import tlf_log
+        tlf_log.close()  # Windows cannot delete the folder while the log is open
     support = {item["fileName"]: item["status"] for item in files}
     equal(support.get("m_tlf_pre.sas"), "pending", "save and download use the new support file")
     check("jm_tlf_pre.sas" not in support, "legacy preprocessing file is not exported")

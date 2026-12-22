@@ -51,7 +51,7 @@
    *   options.body        <tbody> element
    *   options.fields      row field definitions from tlf_schema.json
    *   options.defaultCols keys shown when "all columns" is off
-   *   options.onChange    (rows, description) => void
+   *   options.onChange    (rows, description, edit?) => void
    *   options.onSelect    (order) => void
    *   options.onSelectionChange (selectedRows, selectedCount) => void
    */
@@ -174,10 +174,12 @@
 
   RowGrid.prototype.visibleFields = function () {
     if (this.showAll) return this.fields;
-    var wanted = this.defaultCols;
-    return this.fields.filter(function (f) {
-      return wanted.indexOf(f.key) !== -1;
-    });
+    // The default view follows the schema's row_default_columns order.
+    var byKey = Object.create(null);
+    this.fields.forEach(function (f) { byKey[f.key] = f; });
+    return this.defaultCols
+      .map(function (key) { return byKey[key]; })
+      .filter(Boolean);
   };
 
   RowGrid.prototype.matchesFilter = function (row) {
@@ -550,7 +552,9 @@
     if (same) return;
 
     row[key] = value;
-    this.onChange(this.rows, field.label + ' on row ' + order);
+    this.onChange(this.rows, field.label + ' on row ' + order, {
+      order: order, key: key, before: before, value: value
+    });
   };
 
   RowGrid.prototype._move = function (control, delta) {

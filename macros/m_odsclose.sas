@@ -1,5 +1,7 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright (c) 2026 Sy Truong and Meta-Xceed, Inc. */
 /*************************************************************************      
- * STUDY DRUG:        SOI-2
+ * STUDY DRUG:        Global
  * PROTOCOL NO:       all  
  * PROGRAMMER:        Sy Truong
  * DATE CREATED:      11/20/2026

@@ -69,7 +69,8 @@ async function test({ browser, page, root, temp, macros }) {
 
   await step(2, 'Dialog', async () => {
     await open();
-    assert.equal(await dialog.locator('h2').innerText(), 'Save SAS TLF Macros');
+    assert.equal(await dialog.locator('#macroDialogTitle').innerText(), 'Save SAS TLF Macros');
+    assert.equal(await dialog.locator('.help-btn').getAttribute('data-help'), 'save-macros');
     assert.equal(await dialog.locator('label[for="macroPathInput"]').innerText(), 'Study Macro Location');
     for (const label of ['Browse', 'Cancel', 'Save Macros']) {
       await dialog.getByRole('button', { name: label, exact: true }).waitFor();
@@ -132,13 +133,13 @@ async function test({ browser, page, root, temp, macros }) {
     const archive = path.join(macros, 'archive');
     const readOnly = fs.mkdtempSync(path.join(temp, 'read-only-'));
     const cases = [
-      [path.join(temp, 'missing'), 'The macro folder does not exist.'],
+      [path.join(temp, 'missing'), `The destination folder ${path.join(temp, 'missing')} does not exist.`],
       [macros, "Choose a destination outside the app's SAS macro folder."],
       [archive, "Choose a destination outside the app's SAS macro folder."],
     ];
     if (process.platform !== 'win32' && process.getuid() !== 0) {
       fs.chmodSync(readOnly, 0o555);
-      cases.push([readOnly, 'The macro folder is not writable:']);
+      cases.push([readOnly, 'The destination folder is not writable:']);
     }
     const errors = [];
     try {

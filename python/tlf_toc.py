@@ -23,6 +23,7 @@ if __package__ in (None, ""):
 
 import tlf_schema as S
 import tlf_paths as P
+import tlf_text as T
 
 ROOT = P.resource_dir()
 TEMPLATE_PATH = P.template_file("toc_blank.xlsx")
@@ -317,9 +318,18 @@ def qc_program_name(report: dict) -> str:
     return "v_" + name
 
 
+# Match tlf_generate_sas._FOLD_SKIP so TOC rows and the SAS title guard agree.
+_FOLD_SKIP = frozenset("–—‒−‘’“” …")
+
+
+def _rtf_lines(report: dict, key: str, text_key: str) -> list[str]:
+    return [T.sas_inline_text(line, _FOLD_SKIP)
+            for line in ordered_lines(report, key, text_key)]
+
+
 def build_toc_row(report: dict) -> dict[str, Any]:
-    titles = ordered_lines(report, "titles", "title_text")
-    footnotes = ordered_lines(report, "footnotes", "footnote_text")
+    titles = _rtf_lines(report, "titles", "title_text")
+    footnotes = _rtf_lines(report, "footnotes", "footnote_text")
     source_adam, source_sdtm = split_source_datasets(report)
     values: dict[str, Any] = {
         "program": program_name(report),
@@ -595,7 +605,7 @@ def audit_toc(path: Path, metadata: dict | None = None) -> list[dict]:
                     findings.append({"row": row, "program": program,
                                      "rule": "toc_footnote_overflow",
                                      "detail": f"Footnotes after Foot{JM_TF_MAX_FOOTNOTES} are not printed by %JM_TF"})
-                expected = ordered_lines(report, list_key, text_key) if report else []
+                expected = _rtf_lines(report, list_key, text_key) if report else []
                 if expected and unique != expected:
                     findings.append({"row": row, "program": program,
                                      "rule": f"toc_{list_key}_differ",
@@ -661,7 +671,7 @@ def refresh_toc(path: Path, metadata: dict | None, out_path: Path, *,
                                              (FOOT_KEYS, "footnotes", "footnote_text")):
                 present = [key for key in keys if key in headers]
                 current = _cells(ws, headers, row, present)
-                wanted = ordered_lines(report, list_key, text_key) if report else []
+                wanted = _rtf_lines(report, list_key, text_key) if report else []
                 if programs is not None and not wanted:
                     if any(current):
                         kept.add(f"{program} {list_key}")

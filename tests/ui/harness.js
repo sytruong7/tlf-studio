@@ -33,7 +33,7 @@ function ready(url) {
   });
 }
 
-async function withApp(run, { prepareData } = {}) {
+async function withApp(run, { prepareData, pageOptions, initScript } = {}) {
   const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'tlf-ui-')));
   let server, stopped, browser;
   let serverOutput = '';
@@ -83,7 +83,8 @@ async function withApp(run, { prepareData } = {}) {
       ignoreDefaultArgs: ['--headless=old'],
       args: ['--headless=new'],
     });
-    const page = await browser.newPage();
+    const page = await browser.newPage(pageOptions || {});
+    if (initScript) await page.addInitScript(initScript);
     page.setDefaultTimeout(5000);
     await page.goto(url);
     await page.locator('#appFrame').waitFor();

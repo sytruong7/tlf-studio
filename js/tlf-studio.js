@@ -28,13 +28,12 @@
   var V = global.TLFValidation;
   var Api = global.TLFApi;
   var Fields = global.TLFFields;
+  var SciFormat = global.TLFSciFormat;
 
   /* Recorded on the File_Info sheet of an Excel export, so a workbook that
      turns up six months later says which TLF Studio produced it. */
-  var APP_VERSION = '1.0';
-  var APP_CHANNEL = 'beta';
-  var APP_BUILD = '2026.09.02';
-  var REPO_URL = 'https://github.com/OWNER/tlf-studio';
+  // Release version, date and repository: js/tlf-version.js (loaded first).
+  var VERSION_INFO = window.TLF_VERSION || { version: 'unknown', released: '', repository: '' };
 
   var state = {
     metadata: null,
@@ -578,6 +577,8 @@
       start();
       if (Api.serverError) toast(serverErrorMessage(Api.serverError), 'err');
     }).catch(function (error) {
+      dom.loadState.hidden = false;
+      dom.appFrame.hidden = true;
       dom.loadState.innerHTML = '';
       dom.loadState.appendChild(el('span', null,
         'Could not load the TLF Studio file (' + (error.message || error) +
@@ -599,9 +600,13 @@
       body: dom.rowGridBody,
       fields: state.schema.row_fields,
       defaultCols: state.schema.row_default_columns,
-      onChange: function (rows) {
+      onChange: async function (rows, description, info) {
         var report = currentReport();
         if (!report) return;
+        if (info && info.key === 'row_decimal') {
+          var row = rows.find(function (item) { return item.order === info.order; });
+          await offerDecimalToTable(report, row, info.before, info.value);
+        }
         report.rows = rows;
         saveCurrentRowSelections();
         markDirty();
@@ -636,15 +641,11 @@
     renderUserProfileMenu();
     renderMode();
     renderGitBanner();
-    var restoredIndex = savedSelectionIndex(state.currentSelection);
-    state.selected = restoredIndex !== -1
-      ? restoredIndex
-      : (reports().length ? 0 : -1);
-    state.restoreSelectionScrollPending = restoredIndex !== -1;
-    var restoredTab = state.currentSelection &&
-      state.currentSelection.selected_tab;
-    if (restoredTab === 'file') restoredTab = 'history';
-    state.tab = validTab(restoredTab) ? restoredTab : 'report';
+    // Startup view: always open on the first TLF in the list, showing its
+    // Preview, rather than restoring the last saved selection and tab.
+    state.selected = reports().length ? 0 : -1;
+    state.restoreSelectionScrollPending = false;
+    state.tab = 'preview';
     prepareRestoredSelectionVisibility();
     markDirty();
     renderAll();
@@ -685,7 +686,35 @@
 
   function versionsOn() { return versionMode() !== 'off'; }
 
+  // History ▸ Import and Export: say where Save writes, or that nothing is
+  // saved in standalone mode. Edits never reach disk before Save.
+  function renderSaveNote() {
+    var note = dom.historySaveNote;
+    if (!note) return;
+    note.textContent = '';
+    if (!Api.connected) {
+      note.textContent = 'Standalone mode: nothing is saved. Use Download ' +
+        'under TLF Studio JSON File above to keep your edits.';
+      return;
+    }
+    var file = (state.server && state.server.metadataFile) ||
+      (Api.server && Api.server.metadataFile);
+    if (!file && state.server && state.server.workDir) {
+      var sep = state.server.workDir.indexOf('\\') !== -1 ? '\\' : '/';
+      file = state.server.workDir + sep + 'data' + sep + 'tlf_metadata.json';
+    }
+    note.appendChild(document.createTextNode('Your edits stay in this window until you '));
+    note.appendChild(el('strong', null, 'Save'));
+    note.appendChild(document.createTextNode('. Save writes '));
+    var path = el('span', 'mono', file || 'the TLF Studio file in your work folder');
+    path.id = 'filePathLabel';
+    dom.filePathLabel = path;
+    note.appendChild(path);
+    note.appendChild(document.createTextNode(' and records a version.'));
+  }
+
   function renderMode() {
+    renderSaveNote();
     if (Api.connected) {
       var missingTemplates = state.server &&
         Number(state.server.templateCount || 0) === 0;
@@ -935,11 +964,14 @@
     select.disabled = list.length < 2;
   }
 
+  // Navigator group for reports whose Shell template field is empty.
+  var NO_SHELL_GROUP = 'No shell template';
+
   function groupKeyFor(report, status) {
     if (isCategoryView()) return '';
     if (state.groupBy === 'none') return '';
     if (state.groupBy === 'shell') {
-      return V.text(report.tab_shell_template) || 'Attributes and Metadata';
+      return V.text(report.tab_shell_template) || NO_SHELL_GROUP;
     }
     if (state.groupBy === 'dataset') {
       var datasets = report.tab_datasets || [];
@@ -1111,11 +1143,20 @@
       return;
     }
 
+    if (state.groupBy === 'shell' && byKey[NO_SHELL_GROUP]) {
+      // Reports without a template go last, after the named shells.
+      groups = groups.filter(function (group) { return group.key !== NO_SHELL_GROUP; })
+        .concat([byKey[NO_SHELL_GROUP]]);
+    }
+
     groups.forEach(function (group) {
       if (group.key) {
         var collapsed = !!state.railCollapsed[group.key];
         var head = el('button', 'rail-group' + (collapsed ? ' is-collapsed' : ''));
         head.type = 'button';
+        if (state.groupBy === 'shell' && group.key === NO_SHELL_GROUP) {
+          head.title = 'Reports whose Shell template field is empty';
+        }
         head.appendChild(el('span', 'rail-group-chevron', '▾'));
         head.appendChild(el('span', 'rail-group-name', group.key));
         head.appendChild(el('span', 'rail-group-count mono',
@@ -1409,7 +1450,7 @@
     Api.downloadRtf(name, run && run.folder).then(function (result) {
       download(result.fileName, base64ToBytes(result.content), 'application/rtf');
     }).catch(function (error) {
-      toast('Could not download RTF: ' + (error.message || error), 'err');
+      toast('Could not download output: ' + (error.message || error), 'err');
     }).finally(function () {
       dom.btnDownloadRtf.disabled = false;
     });
@@ -1493,10 +1534,11 @@
   function renderLineList(report, key, fields, heading, textKey, status, where) {
     if (!fields.length) return;
 
-    var records = report[key] || [];
+    var records = asList(report[key]);
     var open = state.reportGroupState[key] !== false;
 
     var section = el('section', 'fgroup' + (open ? ' is-open' : ''));
+    section.dataset.listGroup = key;
     var head = el('button', 'fgroup-head');
     head.type = 'button';
     head.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -1520,6 +1562,8 @@
 
     records.forEach(function (record, index) {
       var line = el('div', 'line-row');
+      line.dataset.list = key;
+      line.dataset.index = index;
       line.appendChild(el('span', 'line-order mono', String(index + 1)));
 
       fields.forEach(function (field) {
@@ -1543,6 +1587,8 @@
           if (field.placeholder) control.placeholder = field.placeholder;
         }
 
+        control.dataset.lineField = field.key;
+        if (isText) control.dataset.field = field.key;
         control.setAttribute('aria-label', field.label + ', ' +
           heading.toLowerCase().replace(/s$/, '') + ' ' + (index + 1));
         control.addEventListener('change', function () {
@@ -1602,8 +1648,8 @@
       fields.forEach(function (field) {
         if (field.default) record[field.key] = field.default;
       });
-      if (!report[key]) report[key] = [];
-      report[key].push(record);
+      records.push(record);
+      report[key] = records;
       state.reportGroupState[key] = true;
       markDirty();
       renderAll();
@@ -1623,6 +1669,38 @@
   }
 
   // -- centre: rows + inspector --------------------------------------------
+
+  function similarDecimalRows(report, row, before) {
+    var summary = V.text(row.row_summary).toLowerCase();
+    var blank = V.isBlank(before);
+    var decimal = V.toInt(before);
+    return (report.rows || []).filter(function (item) {
+      return item !== row && V.text(item.row_summary).toLowerCase() === summary &&
+        (blank ? V.isBlank(item.row_decimal)
+               : decimal !== null && V.toInt(item.row_decimal) === decimal);
+    });
+  }
+
+  function offerDecimalToTable(report, row, before, value) {
+    var matches = similarDecimalRows(report, row, before);
+    if (!matches.length) return Promise.resolve();
+
+    var summary = V.text(row.row_summary).toLowerCase();
+    var kind = summary === 'summ' ? 'summary ' : (summary === 'count' ? 'count ' : '');
+    var previous = V.isBlank(before)
+      ? 'blank (default ' + V.rowDecimalPlaces({row_summary: summary}) + ')'
+      : String(before);
+    var next = V.isBlank(value) ? 'blank' : String(value);
+    var body = 'Change Decimal places from ' + previous + ' to ' + next +
+      ' on the ' + matches.length + ' other ' + kind + 'row' +
+      (matches.length === 1 ? '' : 's') + ' in ' + (V.text(report.tab_number) || 'this table') +
+      ' that ' + (matches.length === 1 ? 'has' : 'have') + ' the same value?';
+    return confirmDialog('Apply to the whole table?', body, 'Apply to all', [
+      { value: 'cell', label: 'This cell only' }
+    ]).then(function (choice) {
+      if (choice === 'ok') matches.forEach(function (item) { item.row_decimal = value; });
+    });
+  }
 
   function renderInspector() {
     var report = currentReport();
@@ -1655,12 +1733,17 @@
       issues: status.issues.filter(function (i) { return i.row === row.order; }),
       openState: state.rowGroupState,
       compact: true,
-      onChange: function (key, value, field, problem) {
+      onChange: async function (key, value, field, problem) {
         if (problem === 'not-a-number') {
           toast(field.label + ' must be a number', 'err');
           return;
         }
+        var before = row[key];
+        if (key === 'row_decimal' && (String(before) === String(value) ||
+            (V.isBlank(before) && V.isBlank(value)))) return;
+
         row[key] = value;
+        if (key === 'row_decimal') await offerDecimalToTable(report, row, before, value);
         markDirty();
         renderAll();
       }
@@ -1669,7 +1752,7 @@
 
   function rowGroups() {
     var all = state.schema.field_groups || {};
-    var used = {};
+    var used = {decimals: all.decimals || 'Decimal places'};
     (state.schema.row_fields || []).forEach(function (f) {
       var key = f.group || 'structure';
       if (all[key]) used[key] = all[key];
@@ -1708,6 +1791,13 @@
         : 'not cross-language validated'));
     host.appendChild(status);
 
+    appendSpecSection(host, 'Display Rules', spec.display_rules ? [spec.display_rules] : [],
+      function (item) {
+        return 'count decimals ' + item.count_decimals +
+          ' · percent decimals ' + item.percent_decimals +
+          ' · zero ' + item.zero_display;
+      });
+
     if (summary.findings && summary.findings.length) {
       appendSpecSection(host, 'Review Findings', summary.findings,
         function (item) {
@@ -1715,7 +1805,7 @@
         });
     }
 
-    appendSpecSection(host, 'Inputs', spec.inputs || [], function (item) {
+    appendSpecSection(host, 'Inputs', asList(spec.inputs), function (item) {
       return item.dataset + ' as ' + item.alias;
     });
     appendSpecSection(host, 'Population', spec.population ? [spec.population] : [],
@@ -1725,28 +1815,28 @@
       });
     appendSpecSection(host, 'Treatment', spec.treatment ? [spec.treatment] : [],
       function (item) {
-        var levels = (item.levels || []).length;
+        var levels = asList(item.levels).length;
         return (item.numeric_variable || 'TRTN') + ' / ' +
           (item.label_variable || 'TRT') + ' · ' + levels +
           ' explicit level' + (levels === 1 ? '' : 's') +
           (item.total && item.total.include ? ' · total ' + item.total.label : '');
       });
-    appendSpecSection(host, 'Preprocessing', spec.preprocessing || [], function (item) {
+    appendSpecSection(host, 'Preprocessing', asList(spec.preprocessing), function (item) {
       return (item.sequence || '') + ' ' + item.operation + ' ' +
         (item.dataset || '') + filterSuffix(item.filter);
     });
-    appendSpecSection(host, 'Derived Variables', spec.derived_variables || [],
+    appendSpecSection(host, 'Derived Variables', asList(spec.derived_variables),
       function (item) {
         return (item.dataset || 'TARGET') + '.' + item.variable + ' · ' +
           item.operation + (item.original_expression
             ? ' · ' + item.original_expression : '');
       });
-    appendSpecSection(host, 'Denominators', spec.denominators || [], function (item) {
+    appendSpecSection(host, 'Denominators', asList(spec.denominators), function (item) {
       return item.id + ' · ' + item.dataset + ' · ' +
         (item.distinct ? 'distinct ' : '') + item.count_variable +
         ' by ' + (item.group_by || []).join(', ') + filterSuffix(item.filter);
     });
-    appendSpecSection(host, 'Analyses', spec.analyses || [], function (item) {
+    appendSpecSection(host, 'Analyses', asList(spec.analyses), function (item) {
       var count = item.count || {};
       return item.id + ' · ' + item.type + ' · ' + item.dataset + ' · ' +
         (item.group_variable || '—') + ' · ' + count.unit + ' ' +
@@ -1765,22 +1855,19 @@
         return (item.include ? 'include' : 'exclude') + ' missing · label ' +
           (item.label || 'Missing') + ' · sort ' + (item.sort_position || 'last');
       });
-    appendSpecSection(host, 'Display Rules', spec.display_rules ? [spec.display_rules] : [],
-      function (item) {
-        return 'count decimals ' + item.count_decimals +
-          ' · percent decimals ' + item.percent_decimals +
-          ' · zero ' + item.zero_display;
-      });
     appendSpecSection(host, 'Statistical Method', spec.statistical_methods || [],
       function (item) {
         return item.analysis_id + ' · ' + item.method;
       });
     appendSpecSection(host, 'Output Mapping',
       spec.output_mapping ? [spec.output_mapping] : [],
-      function (item) { return (item.rows || []).length + ' mapped rows'; });
+      function (item) { return asList(item.rows).length + ' mapped rows'; });
     appendStructuredSpecEditors(host, report, spec);
     appendSpecEditor(host, report, spec);
   }
+
+  // Unique ids for the Analysis Spec controls, one set per render.
+  var specRenderCount = 0;
 
   function appendStructuredSpecEditors(host, report, spec) {
     var section = el('section', 'spec-section');
@@ -1788,44 +1875,92 @@
     head.appendChild(el('h2', null, 'Derived variables and custom code'));
     section.appendChild(head);
     var body = el('div', 'spec-body');
-    var derived = spec.derived_variables || [];
+    var derived = asList(spec.derived_variables);
     function save() {
       report.analysis_spec = spec;
       markDirty();
     }
-    derived.forEach(function (item, index) {
-      var row = el('div', 'spec-actions');
-      ['dataset', 'variable', 'operation', 'original_expression',
-        'sas_statement'].forEach(function (key) {
-        var input = el('input', 'mono');
-        input.value = item[key] || '';
-        input.placeholder = key;
-        input.title = key;
-        input.addEventListener('change', function () {
-          item[key] = input.value;
-          if (key === 'original_expression') item.sas_statement = '';
-          save();
+    var DERIVED_COLUMNS = [
+      { key: 'dataset', heading: 'Dataset', example: 'ADSL',
+        help: 'Dataset the variable is derived in' },
+      { key: 'variable', heading: 'Variable', example: 'AGEGR1',
+        help: 'Name of the derived variable' },
+      { key: 'operation', heading: 'Operation', example: '',
+        help: 'How the variable is derived' },
+      { key: 'original_expression', heading: 'Original expression', example: '',
+        help: 'The derivation as written in the source program or metadata; ' +
+          'changing it clears the SAS statement so it is regenerated' },
+      { key: 'sas_statement', heading: 'SAS statement', example: '',
+        help: 'Generated from the original expression; clear it to regenerate' }
+    ];
+    specRenderCount += 1;
+    var idBase = 'spec' + specRenderCount;
+    if (derived.length) {
+      var table = el('table', 'spec-derived-table');
+      var thead = el('thead');
+      var headRow = el('tr');
+      DERIVED_COLUMNS.forEach(function (column) {
+        var th = el('th', null, column.heading);
+        th.scope = 'col';
+        headRow.appendChild(th);
+      });
+      var sourceHead = el('th', null, 'Source');
+      sourceHead.scope = 'col';
+      headRow.appendChild(sourceHead);
+      var deleteHead = el('th');
+      deleteHead.appendChild(el('span', 'sr-only', 'Delete'));
+      headRow.appendChild(deleteHead);
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+      var tbody = el('tbody');
+      derived.forEach(function (item, index) {
+        var row = el('tr');
+        DERIVED_COLUMNS.forEach(function (column) {
+          var cell = el('td');
+          var input = el('input', 'mono');
+          input.value = item[column.key] || '';
+          if (column.example) input.placeholder = column.example;
+          input.title = column.help;
+          input.setAttribute('aria-label',
+            column.heading + ' for derived variable ' + (index + 1));
+          input.addEventListener('change', function () {
+            item[column.key] = input.value;
+            if (column.key === 'original_expression') item.sas_statement = '';
+            save();
+          });
+          cell.appendChild(input);
+          row.appendChild(cell);
         });
-        row.appendChild(input);
+        var provenance = item.provenance || {};
+        row.appendChild(el('td', 'spec-count',
+          (provenance.source_program || 'metadata') +
+          (provenance.source_line ? ' L' + provenance.source_line : '')));
+        var removeCell = el('td');
+        var remove = el('button', 'btn btn-xs', 'Delete');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Delete derived variable ' + (index + 1));
+        remove.addEventListener('click', function () {
+          derived.splice(index, 1);
+          save();
+          renderAnalysisSpec();
+        });
+        removeCell.appendChild(remove);
+        row.appendChild(removeCell);
+        tbody.appendChild(row);
       });
-      var provenance = item.provenance || {};
-      row.appendChild(el('span', 'spec-count',
-        (provenance.source_program || 'metadata') +
-        (provenance.source_line ? ' L' + provenance.source_line : '')));
-      var remove = el('button', 'btn btn-xs', 'Delete');
-      remove.type = 'button';
-      remove.addEventListener('click', function () {
-        derived.splice(index, 1);
-        save();
-        renderAnalysisSpec();
-      });
-      row.appendChild(remove);
-      body.appendChild(row);
-    });
-    (spec.preprocessing || []).forEach(function (item) {
+      table.appendChild(tbody);
+      var wrap = el('div', 'spec-derived-wrap');
+      wrap.appendChild(table);
+      body.appendChild(wrap);
+    }
+    asList(spec.preprocessing).forEach(function (item, index) {
       if (['custom', 'record_expansion'].indexOf(item.operation) === -1) return;
-      body.appendChild(el('label', null, item.operation + ' · ' + item.dataset));
+      var editorId = idBase + 'Code' + index;
+      var label = el('label', null, item.operation + ' · ' + item.dataset);
+      label.htmlFor = editorId;
+      body.appendChild(label);
       var editor = el('textarea', 'spec-editor mono');
+      editor.id = editorId;
       editor.value = Array.isArray(item.sas_code)
         ? item.sas_code.join('\n') : (item.sas_code || '');
       editor.addEventListener('change', function () {
@@ -1868,6 +2003,7 @@
 
   function appendSpecSection(host, title, items, renderer) {
     var section = el('section', 'spec-section');
+    section.dataset.specSection = title;
     var head = el('div', 'spec-head');
     head.appendChild(el('h2', null, title));
     head.appendChild(el('span', 'spec-count', String(items.length)));
@@ -1893,12 +2029,25 @@
     } else if (items.length <= 8) {
       var list = el('ul', 'spec-list');
       items.forEach(function (item) {
-        list.appendChild(el('li', null, renderer(item)));
+        var li = el('li', null, renderer(item));
+        if (item && (item.id || item.analysis_id)) {
+          li.dataset.specId = item.id || item.analysis_id;
+        }
+        list.appendChild(li);
       });
       body.appendChild(list);
-    } else {
+    } else if (title === 'Review Findings') {
       body.appendChild(el('pre', 'spec-json mono',
         JSON.stringify(items, null, 2)));
+    } else {
+      items.forEach(function (item) {
+        var block = el('div', 'spec-item');
+        if (item && (item.id || item.analysis_id)) {
+          block.dataset.specId = item.id || item.analysis_id;
+        }
+        block.appendChild(el('pre', 'spec-json mono', JSON.stringify(item, null, 2)));
+        body.appendChild(block);
+      });
     }
     section.appendChild(body);
     host.appendChild(section);
@@ -1912,16 +2061,25 @@
   function appendSpecEditor(host, report, spec) {
     var section = el('section', 'spec-section');
     var head = el('div', 'spec-head');
-    head.appendChild(el('h2', null, 'Canonical JSON'));
+    specRenderCount += 1;
+    var headingId = 'specJsonHeading' + specRenderCount;
+    var messageId = 'specJsonMessage' + specRenderCount;
+    var heading = el('h2', null, 'Canonical JSON');
+    heading.id = headingId;
+    head.appendChild(heading);
     head.appendChild(el('span', 'spec-count', 'editable'));
     section.appendChild(head);
     var body = el('div', 'spec-body');
     var editor = el('textarea', 'spec-editor mono');
+    editor.setAttribute('aria-labelledby', headingId);
+    editor.setAttribute('aria-describedby', messageId);
     editor.value = JSON.stringify(spec, null, 2);
     body.appendChild(editor);
     var actions = el('div', 'spec-actions');
     var apply = el('button', 'btn btn-xs', 'Apply');
     var message = el('span', 'spec-message', '');
+    message.id = messageId;
+    message.setAttribute('role', 'status');
     apply.type = 'button';
     apply.addEventListener('click', function () {
       try {
@@ -1929,6 +2087,16 @@
         if (!next || typeof next !== 'object' || Array.isArray(next)) {
           throw new Error('Analysis spec must be a JSON object.');
         }
+        ['inputs', 'preprocessing', 'derived_variables', 'analyses',
+          'denominators', 'treatment.levels', 'output_mapping.rows'].forEach(function (path) {
+          var parts = path.split('.');
+          var parent = parts.length === 1 ? next : next[parts[0]];
+          var field = parts[parts.length - 1];
+          if (parent && Object.prototype.hasOwnProperty.call(parent, field) &&
+              !Array.isArray(parent[field])) {
+            throw new Error(path + ' must be a list.');
+          }
+        });
         next.schema_version = next.schema_version || '2.0';
         var rebuiltReport = clone(report);
         delete rebuiltReport.analysis_spec;
@@ -1971,15 +2139,28 @@
     if (!report) return;
 
     var n = V.normalizeReport(report);
+    hideMeta();
+    previewReport = n;
+    var previewPage = dom.shellPreview.closest('.preview-page');
+    if (previewPage) previewPage.style.paddingBottom = '';
     var columns = previewColumns(n);
     var rowCount = n.rows.length;
-    var selectedOrders = {};
-    if (grid && grid.getSelectedRows) {
-      grid.getSelectedRows().forEach(function (row) {
-        selectedOrders[String(row.order)] = true;
-      });
-      n.rows = n.rows.filter(function (row) {
-        return selectedOrders[String(row.order)];
+    // Normalization sorts and renumbers rows. Keep the stored order for popup
+    // labels and grid targets, and use the same pairing for row selection.
+    var orderedRows = (report.rows || []).slice().sort(function (a, b) {
+      var ao = V.toInt(a.order), bo = V.toInt(b.order);
+      return (ao === null ? 1e6 : ao) - (bo === null ? 1e6 : bo);
+    });
+    n.rows.forEach(function (row, index) {
+      var order = orderedRows[index].order;
+      row._sourceOrder = order == null ? row.order : order;
+    });
+    // When there is no saved spec, normalizeReport builds its provenance
+    // from normalized positions rather than from stored orders.
+    n._usesStoredAnalysisOrder = Boolean(report.analysis_spec);
+    if (grid && grid.isRowSelected) {
+      n.rows = n.rows.filter(function (row, index) {
+        return grid.isRowSelected(orderedRows[index]);
       });
     }
     renderPreviewMatter(n);
@@ -1988,19 +2169,29 @@
     if (n.tab_span_header) {
       var spanRow = el('tr');
       spanRow.appendChild(el('th', 'first-col span-head', ''));
-      var spanTh = el('th', 'span-head', n.tab_span_header);
+      var spanTh = el('th', 'span-head');
+      SciFormat.render(spanTh, n.tab_span_header);
       spanTh.colSpan = columns.length;
+      attachMeta(spanTh, reportMeta(n, ['tab_span_header']));
       spanRow.appendChild(spanTh);
       thead.appendChild(spanRow);
     }
     var headRow = el('tr');
-    headRow.appendChild(el('th', 'first-col',
-      (n.tab_box || []).join('\n') || ' '));
-    columns.forEach(function (col) { headRow.appendChild(el('th', null, col)); });
+    var boxTh = el('th', 'first-col');
+    SciFormat.render(boxTh, (n.tab_box || []).join('\n') || ' ');
+    attachMeta(boxTh, boxMeta(n));
+    headRow.appendChild(boxTh);
+    columns.forEach(function (col, index) {
+      var th = el('th');
+      SciFormat.render(th, col);
+      attachMeta(th, columnMeta(n, isTotalColumn(n, columns, index)));
+      headRow.appendChild(th);
+    });
     thead.appendChild(headRow);
     table.appendChild(thead);
 
     var tbody = el('tbody');
+    table.appendChild(tbody);
     if (!n.rows.length) {
       var empty = el('tr');
       var message = rowCount
@@ -2014,31 +2205,52 @@
 
     var lastBlock = null;
     n.rows.forEach(function (row) {
-      var isLabel = row.row_label_line === 'Y' || !row.row_var;
-      if (isLabel && row.row_text) {
-        tbody.appendChild(previewRow(row, columns, row.row_text, 0, true,
-                                     row.row_block !== lastBlock));
-      }
-      if (row.row_var) {
-        var indent = row.row_indent || 0;
-        if (isLabel) indent += 2;
-        var label = row.row_text && !isLabel
-          ? row.row_text
-          : (row.row_fmt ? '<' + row.row_fmt + ' categories>'
-                         : (row.row_byvar ? '<' + row.row_byvar + ' values>'
-                                          : row.row_var));
-        tbody.appendChild(previewRow(row, columns, label, indent, false,
-                                     !isLabel && row.row_block !== lastBlock));
-        if (row.row_summary === 'summ') {
-          ['n', 'Mean (SD)', 'Median', 'Q1, Q3', 'Min, Max'].forEach(function (stat) {
-            tbody.appendChild(previewRow(row, columns, stat, indent + 2, false,
-                                         false, true));
-          });
+      try {
+        var rendered = document.createDocumentFragment();
+        var isLabel = row.row_label_line === 'Y' || !row.row_var;
+        if (isLabel && row.row_text) {
+          rendered.appendChild(previewRow(row, columns, row.row_text, 0, true,
+                                       row.row_block !== lastBlock));
         }
+        if (row.row_var) {
+          var indent = row.row_indent || 0;
+          if (isLabel) indent += 2;
+          var label = row.row_text && !isLabel
+            ? row.row_text
+            : (row.row_fmt ? '<' + row.row_fmt + ' categories>'
+                           : (row.row_byvar ? '<' + row.row_byvar + ' values>'
+                                            : row.row_var));
+          rendered.appendChild(previewRow(row, columns, label, indent, false,
+                                       !isLabel && row.row_block !== lastBlock));
+          if (row.row_summary === 'summ') {
+            var decimals = V.rowDecimalPlaces(row);
+            var average = mockDigits(decimals + 1);
+            var bound = mockDigits(decimals);
+            [
+              ['n', 'xx'],
+              ['Mean (SD)', average + ' (' + mockDigits(decimals + 2) + ')'],
+              ['Median', average],
+              ['Q1, Q3', average + ', ' + average],
+              ['Min, Max', bound + ', ' + bound]
+            ].forEach(function (stat) {
+              rendered.appendChild(previewRow(row, columns, stat[0], indent + 2, false,
+                                           false, stat[1]));
+            });
+          }
+        }
+        tbody.appendChild(rendered);
+        lastBlock = row.row_block;
+      } catch (error) {
+        var detail = error && error.message ? error.message : String(error);
+        var message = 'Row ' + row.order + ' could not be previewed: ' + detail;
+        var failed = el('tr');
+        var cell = el('td', 'rail-empty', message);
+        cell.colSpan = columns.length + 1;
+        failed.appendChild(cell);
+        tbody.appendChild(failed);
+        console.error(message, error);
       }
-      lastBlock = row.row_block;
     });
-    table.appendChild(tbody);
   }
 
   /**
@@ -2061,24 +2273,35 @@
     var footnotes = n.footnotes || [];
 
     if (!titles.length) {
-      dom.previewTitles.appendChild(el('div', 'preview-none',
-        'No titles on this report — the study TOC supplies them.'));
+      var noTitles = el('div', 'preview-none',
+        'No titles on this report — the study TOC supplies them.');
+      attachMeta(noTitles, [metaEntry('report', 'titles', '(none)',
+        { list: 'titles' })]);
+      dom.previewTitles.appendChild(noTitles);
     }
-    titles.forEach(function (title) {
+    titles.forEach(function (title, index) {
       var line = el('div',
         'preview-title is-' + (title.title_align || 'center') +
-        (title.title_type === 'subtitle' ? ' is-subtitle' : ''),
-        title.title_text || ' ');
+        (title.title_type === 'subtitle' ? ' is-subtitle' : ''));
+      SciFormat.render(line, title.title_text || ' ');
+      attachMeta(line, titleMeta(n, title, index));
       dom.previewTitles.appendChild(line);
     });
 
     if (!footnotes.length) {
-      dom.previewFootnotes.appendChild(el('div', 'preview-none',
-        'No footnotes on this report — the study TOC supplies them.'));
+      var noFootnotes = el('div', 'preview-none',
+        'No footnotes on this report — the study TOC supplies them.');
+      attachMeta(noFootnotes, [metaEntry('report', 'footnotes', '(none)',
+        { list: 'footnotes' })]);
+      dom.previewFootnotes.appendChild(noFootnotes);
     }
-    footnotes.forEach(function (footnote) {
-      dom.previewFootnotes.appendChild(el('div', 'preview-footnote',
-        footnote.footnote_text || ' '));
+    footnotes.forEach(function (footnote, index) {
+      var line = el('div', 'preview-footnote');
+      SciFormat.render(line, footnote.footnote_text || ' ');
+      attachMeta(line, [metaEntry('report', 'footnote_text',
+        footnote.footnote_text, { list: 'footnotes', index: index,
+          label: 'footnotes[' + (index + 1) + '].footnote_text' })]);
+      dom.previewFootnotes.appendChild(line);
     });
   }
 
@@ -2088,17 +2311,26 @@
     return columns;
   }
 
-  function previewRow(row, columns, label, indent, isLabelRow, blockStart, isStat) {
+  function mockDigits(decimals) {
+    return decimals > 0 ? 'xx.' + 'x'.repeat(Math.min(32, decimals)) : 'xx';
+  }
+
+  function previewRow(row, columns, label, indent, isLabelRow, blockStart, statMock) {
+    var isStat = Boolean(statMock);
     var tr = el('tr');
     if (isLabelRow) tr.classList.add('label-row');
     if (blockStart) tr.classList.add('block-start');
 
     var td = el('td');
+    indent = Math.max(0, Number(indent) || 0);
     if (indent) {
       td.appendChild(document.createTextNode(
         String.fromCharCode(160).repeat(indent)));
     }
-    td.appendChild(el('span', isStat ? 'stat' : null, label));
+    var labelSpan = el('span', isStat ? 'stat' : null);
+    SciFormat.render(labelSpan, label);
+    td.appendChild(labelSpan);
+    attachMeta(td, rowLabelMeta(row, isLabelRow, isStat));
     tr.appendChild(td);
 
     columns.forEach(function (col, index) {
@@ -2107,13 +2339,535 @@
       else if (row.row_total_only === 'Y' && index !== columns.length - 1) {
         cell.textContent = '';
       } else if (row.row_summary === 'summ') {
-        cell.textContent = isStat ? 'xx.x' : '';
+        cell.textContent = statMock || '';
       } else {
-        cell.textContent = row.row_pct === 'N' ? 'xx' : 'xx (xx.x)';
+        cell.textContent = row.row_pct === 'N' ? 'xx' : 'xx (' + mockDigits(V.rowDecimalPlaces(row)) + ')';
+      }
+      if (cell.textContent) {
+        attachMeta(cell, cellMeta(row, isStat,
+          previewReport && isTotalColumn(previewReport, columns, index)));
       }
       tr.appendChild(cell);
     });
     return tr;
+  }
+
+  // -- preview: metadata popups ---------------------------------------------
+  /*
+   * Hovering (or focusing) any preview element that comes from metadata shows
+   * the fields that drive it. Each field has a View button that opens the tab
+   * that owns it (Report, Rows or Analysis Spec) and highlights it there.
+   *
+   * A preview node carries its entries on node._meta. An entry is
+   *   { tab: 'report'|'rows'|'analysis', field, value, label?,
+   *     list?, index?        Report titles/footnotes line
+   *     order?               Rows: the row's `order`
+   *     section?, specId?    Analysis Spec: section heading and item id }
+   */
+  var previewReport = null;
+  var metaPop = null;
+  var metaHideTimer = null;
+  var metaShowTimer = null;
+  var metaPending = null;          // item waiting to replace the open popup
+  var metaPointerWatched = false;
+  var metaAnchor = null;      // the preview node the popup belongs to
+  var metaScrolling = false;  // true while showMeta scrolls to make room
+  var META_TAB_LABEL = { report: 'Report', rows: 'Rows', analysis: 'Analysis Spec' };
+
+  function metaEntry(tab, field, value, extra) {
+    var entry = { tab: tab, field: field, value: value };
+    Object.keys(extra || {}).forEach(function (key) { entry[key] = extra[key]; });
+    return entry;
+  }
+
+  function metaFilled(value) {
+    return !(value === undefined || value === null || value === '' ||
+             (Array.isArray(value) && !value.length));
+  }
+
+  function metaText(value) {
+    if (!metaFilled(value)) return '—';
+    if (Array.isArray(value)) return value.map(metaText).join('\n');
+    if (typeof value === 'object') {
+      var text = JSON.stringify(value);
+      return text.length > 200 ? text.slice(0, 197) + '…' : text;
+    }
+    return String(value);
+  }
+
+  /** Report-tab entries for `keys`; `always` keys are listed even when blank. */
+  function reportMeta(n, keys, always) {
+    return keys.filter(function (key) {
+      return metaFilled(n[key]) || (always || []).indexOf(key) !== -1;
+    }).map(function (key) { return metaEntry('report', key, n[key]); });
+  }
+
+  function asList(value) { return Array.isArray(value) ? value : []; }
+
+  function specOf(n) { return (n && n.analysis_spec) || {}; }
+
+  function specEntry(section, specId, label, value) {
+    return metaEntry('analysis', label, value,
+      { section: section, specId: specId || '', label: label });
+  }
+
+  function analysesForRow(row) {
+    var analyses = asList(specOf(previewReport).analyses);
+    var order = previewReport._usesStoredAnalysisOrder ? row._sourceOrder : row.order;
+    var hits = analyses.filter(function (item) {
+      var prov = item && item.provenance || {};
+      return String(prov.row_order) === String(order);
+    });
+    if (hits.length) return hits;
+    return analyses.filter(function (item) {
+      return item && item.display && row.row_text &&
+        item.display.row_text === row.row_text;
+    });
+  }
+
+  function analysisEntry(item) {
+    var count = item.count || {};
+    var summary = [item.type, count.unit && (count.unit + ' ' + count.variable),
+      'by ' + (item.group_by || []).join(', '),
+      item.filter && item.filter.original_sas].filter(Boolean).join(' · ');
+    return specEntry('Analyses', item.id, 'analyses[' + item.id + ']', summary);
+  }
+
+  function isTotalColumn(n, columns, index) {
+    return n.tab_total_trt === 'Y' && index === columns.length - 1;
+  }
+
+  function titleMeta(n, title, index) {
+    var where = { list: 'titles', index: index };
+    var list = [
+      metaEntry('report', 'title_text', title.title_text, Object.assign(
+        { label: 'titles[' + (index + 1) + '].title_text' }, where)),
+      metaEntry('report', 'title_align', title.title_align || 'center',
+        Object.assign({ label: 'titles[' + (index + 1) + '].title_align' }, where))
+    ];
+    // A population line ("(Safety Analysis Set)") is plain text, but the
+    // population it names is defined by Tab_Pop.
+    if (/analysis set|population/i.test(title.title_text || '')) {
+      list = list.concat(reportMeta(n, ['tab_pop']));
+      var spec = specOf(n);
+      if (spec.population) {
+        list.push(specEntry('Population', '', 'population',
+          (spec.population.filter || {}).original_sas || spec.population));
+      }
+    }
+    return list;
+  }
+
+  function boxMeta(n) {
+    var keys = ['tab_box', 'tab_firstcol_nchar'];
+    if (/\[E\]/.test((n.tab_box || []).join(' '))) keys.push('tab_event_count_yn');
+    return reportMeta(n, keys, ['tab_box']);
+  }
+
+  function columnMeta(n, isTotal) {
+    var list = isTotal
+      ? reportMeta(n, ['tab_total_trt', 'tab_total_trtlab'], ['tab_total_trt', 'tab_total_trtlab'])
+      : reportMeta(n, ['tab_trtn', 'tab_trt', 'tab_cellwidth'], ['tab_trtn', 'tab_trt']);
+    var treatment = specOf(n).treatment;
+    if (treatment) {
+      list.push(specEntry('Treatment', '', isTotal ? 'treatment.total' : 'treatment.levels',
+        isTotal ? treatment.total
+                : asList(treatment.levels).map(function (level) {
+                    return level.value + ' = ' + level.label;
+                  }).join(', ')));
+    }
+    return list;
+  }
+
+  var ROW_LABEL_FIELDS = ['row_text', 'row_var', 'row_fmt', 'row_byvar',
+    'row_where', 'row_count_var', 'row_block', 'row_indent', 'row_label_line'];
+
+  function rowEntry(row, field) {
+    var value = row[field];
+    if (field === 'row_decimal') {
+      value = value == null ? V.rowDecimalPlaces(row) + ' (default)' : value;
+    }
+    return metaEntry('rows', field, value,
+      { order: row._sourceOrder, label: 'row ' + row._sourceOrder + ' · ' + field });
+  }
+
+  function rowLabelMeta(row, isLabelRow, isStat) {
+    if (isStat) return [rowEntry(row, 'row_summary')];
+    var list = ROW_LABEL_FIELDS.filter(function (field) {
+      return metaFilled(row[field]) || field === 'row_text';
+    }).map(function (field) { return rowEntry(row, field); });
+    var n = previewReport || {};
+    if (n.tab_ae_maxvar && row.row_where &&
+        row.row_where.toLowerCase().indexOf(String(n.tab_ae_maxvar).toLowerCase()) !== -1) {
+      list = list.concat(reportMeta(n, ['tab_ae_maxvar']));
+    }
+    if (!isLabelRow) list = list.concat(analysesForRow(row).map(analysisEntry));
+    return list;
+  }
+
+  function cellMeta(row, isStat, isTotal) {
+    var list = ['row_decimal', 'row_summary', 'row_pct', 'row_count_var', 'row_bign_where']
+      .map(function (field) { return rowEntry(row, field); });
+    var n = previewReport || {};
+    if (String(row.row_count_var || '').toLowerCase() === 'evnt' ||
+        n.tab_event_count_yn === 'Y') {
+      list = list.concat(reportMeta(n, ['tab_event_count_yn']));
+    }
+    if (isTotal) list = list.concat(reportMeta(n, ['tab_total_trt']));
+    var spec = specOf(n);
+    analysesForRow(row).forEach(function (item) {
+      if (item.denominator_id) {
+        var den = asList(spec.denominators).filter(function (d) {
+          return d && d.id === item.denominator_id;
+        })[0];
+        list.push(specEntry('Denominators', item.denominator_id,
+          'denominators[' + item.denominator_id + ']',
+          den ? (den.filter || {}).original_sas || den : item.denominator_id));
+      }
+      var mapping = asList((spec.output_mapping || {}).rows).filter(function (m) {
+        return m && m.analysis_id === item.id;
+      })[0];
+      if (mapping && mapping.display_expression) {
+        list.push(specEntry('Output Mapping', '', 'output_mapping[' + item.id + ']',
+          mapping.display_expression.template || mapping.display_expression));
+      }
+    });
+    if (spec.display_rules) {
+      list.push(specEntry('Display Rules', '', 'display_rules',
+        'count decimals ' + spec.display_rules.count_decimals +
+        ' · percent decimals ' + spec.display_rules.percent_decimals));
+    }
+    return list;
+  }
+
+  function attachMeta(node, entries) {
+    if (!node || !entries || !entries.length) return;
+    node._meta = entries;
+    node.classList.add('has-meta');
+    node.tabIndex = 0;
+    node.setAttribute('aria-haspopup', 'dialog');
+    node.setAttribute('aria-controls', ensureMetaPop().id);
+    node.setAttribute('aria-expanded', 'false');
+    if (!metaPointerWatched) {
+      metaPointerWatched = true;
+      document.addEventListener('mousemove', onMetaPointer, true);
+      document.documentElement.addEventListener('mouseleave', scheduleHideMeta);
+    }
+    node.addEventListener('focus', function () { showMeta(node); });
+    node.addEventListener('blur', scheduleHideMeta);
+    node.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        hideMeta();
+      } else if (event.key === 'Enter' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        showMeta(node);
+        metaPop.querySelector('.meta-view').focus();
+      }
+    });
+  }
+
+  /*
+   * One pointer handler instead of per-node mouseenter/mouseleave, because
+   * the pane can scroll under a resting pointer (placeMeta makes room), and
+   * enter/leave events then go missing. Rules:
+   *  - over the popup or its own item: keep it;
+   *  - over another item: show at once if nothing is open, otherwise switch
+   *    only after the pointer rests there 350ms (so crossing cells on the way
+   *    to the popup does not replace it);
+   *  - anywhere else: close after 250ms.
+   */
+  function onMetaPointer(event) {
+    if (metaScrolling) return;
+    var target = event.target;
+    var open = metaPop && !metaPop.hidden;
+    var node = target && target.closest ? target.closest('.has-meta') : null;
+    if (node && !node._meta) node = null;
+    if (open && (metaPop.contains(target) || node === metaAnchor)) {
+      cancelMetaTimers();
+      return;
+    }
+    if (node) {
+      global.clearTimeout(metaHideTimer);
+      metaHideTimer = null;
+      if (!open) {
+        showMeta(node);
+      } else if (metaPending !== node) {
+        global.clearTimeout(metaShowTimer);
+        metaPending = node;
+        metaShowTimer = global.setTimeout(function () {
+          metaPending = null;
+          showMeta(node);
+        }, 350);
+      }
+      return;
+    }
+    global.clearTimeout(metaShowTimer);
+    metaPending = null;
+    if (open && !metaHideTimer) scheduleHideMeta();
+  }
+
+  function cancelMetaTimers() {
+    global.clearTimeout(metaHideTimer);
+    global.clearTimeout(metaShowTimer);
+    metaHideTimer = null;
+    metaPending = null;
+  }
+
+  function ensureMetaPop() {
+    if (metaPop) return metaPop;
+    metaPop = el('div', 'meta-pop');
+    metaPop.id = 'previewMetaPop';
+    metaPop.setAttribute('role', 'dialog');
+    metaPop.setAttribute('aria-modal', 'false');
+    metaPop.hidden = true;
+    metaPop.addEventListener('focusin', cancelMetaTimers);
+    metaPop.addEventListener('focusout', scheduleHideMeta);
+    metaPop.addEventListener('keydown', function (event) {
+      var views = metaPop.querySelectorAll('.meta-view');
+      var index = Array.prototype.indexOf.call(views, event.target);
+      if (event.key === 'Escape' || (event.key === 'Tab' &&
+          index === (event.shiftKey ? 0 : views.length - 1))) {
+        event.preventDefault();
+        // Focus first so the anchor's focus handler doesn't reopen the popup.
+        if (metaAnchor) metaAnchor.focus({ preventScroll: true });
+        hideMeta();
+      } else if (index !== -1 && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+        event.preventDefault();
+        var next = index + (event.key === 'ArrowDown' ? 1 : -1);
+        views[Math.max(0, Math.min(next, views.length - 1))].focus();
+      }
+    });
+    document.body.appendChild(metaPop);
+    // Scrolling the page moves the anchor away; scrolling inside the popup
+    // itself (a long list) must not close it.
+    global.addEventListener('scroll', function (event) {
+      if (!metaScrolling && !metaPop.contains(event.target)) hideMeta();
+    }, true);
+    global.addEventListener('resize', function () {
+      if (!metaScrolling) hideMeta();
+    });
+    return metaPop;
+  }
+
+  function showMeta(node) {
+    cancelMetaTimers();
+    var pop = ensureMetaPop();
+    if (metaAnchor === node && !pop.hidden) return;
+    pop.innerHTML = '';
+    node._meta.forEach(function (entry) {
+      var line = el('div', 'meta-line');
+      var view = el('button', 'btn btn-xs meta-view', 'View');
+      view.type = 'button';
+      view.title = 'Open the ' + (META_TAB_LABEL[entry.tab] || entry.tab) +
+        ' tab at ' + (entry.label || entry.field);
+      view.addEventListener('click', function () {
+        hideMeta();
+        jumpToMeta(entry);
+      });
+      line.appendChild(view);
+      line.appendChild(el('span', 'meta-tab', META_TAB_LABEL[entry.tab] || entry.tab));
+      line.appendChild(el('span', 'meta-field mono', entry.label || entry.field));
+      line.appendChild(el('span', 'meta-value mono', metaText(entry.value)));
+      pop.appendChild(line);
+    });
+    if (metaAnchor && metaAnchor !== node) {
+      metaAnchor.classList.remove('is-meta-anchor');
+      metaAnchor.setAttribute('aria-expanded', 'false');
+    }
+    metaAnchor = node;
+    node.classList.add('is-meta-anchor');
+    node.setAttribute('aria-expanded', 'true');
+    pop.setAttribute('aria-label', 'Metadata for ' + (node._meta[0].label || node._meta[0].field));
+    pop.style.maxHeight = '';
+    pop.hidden = false;
+    placeMeta(node, pop);
+  }
+
+  /*
+   * The popup sits below the hovered item and to its right, so the item and
+   * the shell above it stay visible. If there is not enough room below, the
+   * scrolling pane is moved up (never past the item itself) to make room;
+   * whatever still does not fit scrolls inside the popup.
+   */
+  function placeMeta(node, pop) {
+    var margin = 8;
+    var rect = node.getBoundingClientRect();
+    var need = rect.bottom + 4 + pop.offsetHeight - (global.innerHeight - margin);
+    if (need > 0) {
+      var scroller = scrollParent(node);
+      var isPage = scroller === document.scrollingElement ||
+        scroller === document.documentElement;
+      // Keep the hovered item, and some of the shell above it, in view; the
+      // page scroller also sits under the fixed top bar.
+      var floor = isPage ? 0 : scroller.getBoundingClientRect().top;
+      var room = Math.max(0, rect.top - floor - (isPage ? 140 : 48));
+      var by = Math.min(need, room);
+      // Near the end of the page there is nothing left to scroll, so add
+      // room under the preview (kept until the preview is redrawn).
+      var spare = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+      var page = node.closest('.preview-page');
+      if (by > spare && page) {
+        page.style.paddingBottom = (parseFloat(page.style.paddingBottom) || 0) +
+          Math.ceil(by - spare) + 'px';
+        spare = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+        by = Math.min(by, spare);
+      }
+      if (by > 0) {
+        metaScrolling = true;
+        // Jump, not glide: the popup is placed from the item's new position,
+        // and a smooth scroll (scroll-behavior in the CSS) would still be moving.
+        var behavior = scroller.style.scrollBehavior;
+        scroller.style.scrollBehavior = 'auto';
+        scroller.scrollTop += by;
+        scroller.style.scrollBehavior = behavior;
+        // Only the scroll event this causes is ignored: browsers fire it
+        // before the next animation frame.
+        global.requestAnimationFrame(function () {
+          global.requestAnimationFrame(function () { metaScrolling = false; });
+        });
+        rect = node.getBoundingClientRect();
+      }
+    }
+    var top = rect.bottom + 4;
+    var width = pop.offsetWidth;
+    // Start at the item's right edge (overlapping it slightly, so the pointer
+    // can move straight in) and keep the whole popup on screen.
+    var left = Math.min(Math.max(rect.left, rect.right - 24),
+                        global.innerWidth - width - margin);
+    pop.style.left = Math.max(margin, left) + 'px';
+    pop.style.top = top + 'px';
+    var spare = global.innerHeight - margin - top;
+    if (pop.offsetHeight > spare) pop.style.maxHeight = Math.max(120, spare) + 'px';
+  }
+
+  function scrollParent(node) {
+    for (var cur = node.parentElement; cur && cur !== document.body;
+         cur = cur.parentElement) {
+      // .table-scroll only scrolls sideways (its overflow-y reads 'auto').
+      if (cur.classList.contains('table-scroll')) continue;
+      var overflow = global.getComputedStyle(cur).overflowY;
+      // The editor pane may not overflow yet; it still is the scroller,
+      // and the spacer added below makes it scrollable.
+      if (overflow === 'auto' || overflow === 'scroll') return cur;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+
+  function scheduleHideMeta() {
+    global.clearTimeout(metaHideTimer);
+    metaHideTimer = global.setTimeout(hideMeta, 250);
+  }
+
+  function hideMeta() {
+    cancelMetaTimers();
+    if (metaAnchor) {
+      metaAnchor.classList.remove('is-meta-anchor');
+      metaAnchor.setAttribute('aria-expanded', 'false');
+    }
+    metaAnchor = null;
+    if (metaPop) metaPop.hidden = true;
+  }
+
+  /** Open the tab that owns `entry` and highlight the field there. */
+  function jumpToMeta(entry) {
+    switchTab(entry.tab);
+    var target = entry.tab === 'report' ? reportTarget(entry)
+      : entry.tab === 'rows' ? rowTarget(entry)
+        : specTarget(entry);
+    if (target) {
+      flashMeta(target);
+      if (entry.tab === 'analysis') {
+        target.tabIndex = -1;
+        target.addEventListener('blur', function () {
+          target.removeAttribute('tabindex');
+        }, { once: true });
+        target.focus({ preventScroll: true });
+      } else if (target.matches('input, textarea, select')) {
+        focusMetaControl(target);
+      }
+    } else {
+      toast((entry.label || entry.field) + ' is not shown on the ' +
+            (META_TAB_LABEL[entry.tab] || entry.tab) + ' tab');
+    }
+  }
+
+  function focusMetaControl(control) {
+    control.focus({ preventScroll: true });
+    if (typeof control.selectionStart === 'number') {
+      var end = control.value.length;
+      control.setSelectionRange(end, end);
+      control.scrollLeft = control.scrollWidth;
+    }
+  }
+
+  function reportTarget(entry) {
+    if (entry.list) {
+      if (state.reportGroupState[entry.list] === false) {
+        state.reportGroupState[entry.list] = true;
+        renderReportFields();
+      }
+      var line = entry.index === undefined ? null : dom.reportFields.querySelector(
+        '.line-row[data-list="' + entry.list + '"][data-index="' + entry.index + '"]');
+      if (line) return line.querySelector('[data-line-field="' + entry.field + '"]') || line;
+      var list = dom.reportFields.querySelector(
+        '[data-list-group="' + entry.list + '"]');
+      if (list && entry.index === undefined) {
+        var button = list.querySelector('.fgroup-body > button') || list.querySelector('.fgroup-head');
+        if (button) button.focus({ preventScroll: true });
+      }
+      return list;
+    }
+    var control = dom.reportFields.querySelector('[data-field="' + entry.field + '"]');
+    if (!control) return null;
+    var group = control.closest('.fgroup');
+    if (group && !group.classList.contains('is-open')) {
+      group.querySelector('.fgroup-head').click();
+      control = dom.reportFields.querySelector('[data-field="' + entry.field + '"]');
+    }
+    if (control.focus) control.focus({ preventScroll: true });
+    return control.closest('.field') || control;
+  }
+
+  function rowTarget(entry) {
+    function find() {
+      return dom.rowGridBody.querySelector('tr[data-order="' + entry.order + '"]');
+    }
+    if (!find() && dom.rowFilter.value) {
+      dom.rowFilter.value = '';
+      grid.setFilter('');
+    }
+    grid.select(entry.order);
+    renderInspector();
+    var tr = find();
+    if (!tr) return null;
+    var control = tr.querySelector('[data-field="' + entry.field + '"]');
+    if (!control && !dom.showAllColumns.checked) {
+      dom.showAllColumns.checked = true;
+      grid.setShowAll(true);
+      tr = find();
+      control = tr && tr.querySelector('[data-field="' + entry.field + '"]');
+    }
+    if (!control) return tr;
+    flashMeta(tr);
+    if (control.focus) control.focus({ preventScroll: true });
+    return control.closest('td') || control;
+  }
+
+  function specTarget(entry) {
+    var section = dom.analysisSpecView.querySelector(
+      '[data-spec-section="' + entry.section + '"]');
+    if (!section) return null;
+    var item = entry.specId && section.querySelector(
+      '[data-spec-id="' + entry.specId + '"]');
+    return item || section;
+  }
+
+  function flashMeta(target) {
+    target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    target.classList.remove('meta-flash');
+    void target.offsetWidth;
+    target.classList.add('meta-flash');
+    global.setTimeout(function () { target.classList.remove('meta-flash'); }, 4000);
   }
 
   // -- centre: generated SAS ------------------------------------------------
@@ -2919,14 +3673,19 @@
 
   function runCheckedPrograms() {
     if (state.runningPrograms) return;
+    var active = document.activeElement;
+    if (active && typeof active.blur === 'function') active.blur();
     var folder = runFolder();
     if (!folder) {
       toast('Save programs to a folder while connected before running them.', 'err');
       return;
     }
     var programs = checkedSasPrograms();
+    var open = currentReport();
+    var openSkipped = open && !isReportChecked(open) ? open : null;
     if (!programs.length) {
-      toast('Select at least one TLF before running programs.', 'err');
+      toast(open ? 'Check ' + open.tab_number + ' in the list to run it.' :
+        'Select at least one TLF before running programs.', 'err');
       return;
     }
     if (isUncPath(folder)) {
@@ -2934,51 +3693,69 @@
         'err', {label: 'Browse', run: browseProgramFolder});
       return;
     }
-    state.runningPrograms = true;
-    renderRunProgramsButton();
-    var runProgress = global.TLFRunProgress;
-    var tracker = runProgress.create(programs.length);
-    function progress(done, total, label, running, estimates, finished) {
-      setRunningPrograms(running || []);
-      var percent = runProgress.update(tracker, done, running || [], estimates || {}, Date.now());
-      // The runner can finish its last program while the server is still finalizing the job.
-      if (!finished) percent = Math.min(percent, runProgress.MAX);
-      var message = 'Running ' + (label || '…') + ' ' + percent + '%...';
-      dom.btnRunPrograms.textContent = message;
-      dom.runProgramsStatus.textContent = message;
+    if (state.dirty) {
+      state.afterSave = {folder: folder, programCount: programs.length, run: startRun};
+      openSaveDialog();
+      return;
     }
-    progress(0, programs.length, '');
-    Api.runPrograms(folder, programs, progress).then(function (payload) {
-      var counts = payload.counts || {};
-      var failures = (counts.error || 0) + (counts.missing || 0) + (counts.ambiguous || 0);
-      var files = payload.files || [];
-      files.forEach(function (file) {
-        state.runResults[file.fileName] = {
-          status: file.status, issues: file.issues, log: file.log, rtf: file.rtf,
-          folder: payload.folder || folder
-        };
-      });
-      renderRail();
-      renderRtfButton();
-      var first = files.filter(function (file) { return file.status !== 'ok'; })[0];
-      var message = 'Ran ' + files.length + ' programs: ' + (counts.ok || 0) + ' OK, ' +
-        failures + ' error' + (failures === 1 ? '' : 's');
-      if (first) message += '. First failure: ' + first.fileName +
-        ' (' + (first.error || 'see ' + first.log) + ')';
-      dom.runProgramsStatus.textContent = message + (payload.script ? ' Script: ' + payload.script : '');
-      toast(message, failures ? 'err' : undefined);
-      playCompletionSound(failures === 0);
-    }).catch(function (error) {
-      var message = 'Could not run programs: ' + (error.message || error);
-      dom.runProgramsStatus.textContent = message;
-      toast(message, 'err', message.indexOf('UNC path') !== -1
-        ? {label: 'Browse', run: browseProgramFolder} : undefined);
-      playCompletionSound(false);
-    }).finally(function () {
-      state.runningPrograms = false;
-      setRunningPrograms([]);
+    startRun();
+
+    function startRun() {
+      if (state.runningPrograms) return;
+      state.runningPrograms = true;
       renderRunProgramsButton();
-    });
+      var runProgress = global.TLFRunProgress;
+      var tracker = runProgress.create(programs.length);
+      function progress(done, total, label, running, estimates, finished) {
+        setRunningPrograms(running || []);
+        var percent = runProgress.update(tracker, done, running || [], estimates || {}, Date.now());
+        // The runner can finish its last program while the server is still finalizing the job.
+        if (!finished) percent = Math.min(percent, runProgress.MAX);
+        var message = 'Running ' + (label || '…') + ' ' + percent + '%...';
+        dom.btnRunPrograms.textContent = message;
+        dom.runProgramsStatus.textContent = message;
+      }
+      progress(0, programs.length, '');
+      Api.runPrograms(folder, programs, progress, {
+        regenerate: true, protocolNumber: protocolNumber()
+      }).then(function (payload) {
+        var counts = payload.counts || {};
+        var notGenerated = counts.not_generated || 0;
+        var failures = (counts.error || 0) + (counts.missing || 0) + (counts.ambiguous || 0) + notGenerated;
+        var files = payload.files || [];
+        files.forEach(function (file) {
+          state.runResults[file.fileName] = {
+            status: file.status, issues: file.issues, log: file.log, rtf: file.rtf,
+            folder: payload.folder || folder
+          };
+        });
+        renderRail();
+        renderRtfButton();
+        state.sasCache = {};
+        renderSas(true);
+        var first = files.find(function (file) { return file.status === 'not_generated'; }) ||
+          files.find(function (file) { return file.status !== 'ok'; });
+        var message = 'Ran ' + (files.length - notGenerated) + ' programs: ' + (counts.ok || 0) + ' OK, ' +
+          failures + ' error' + (failures === 1 ? '' : 's');
+        if (first) message += '. First failure: ' + first.fileName +
+          ' (' + (first.error || 'see ' + first.log) + ')';
+        if (openSkipped) message += ' ' + openSkipped.tab_number + ' (' + sasFileName(openSkipped) +
+          ') is open but not checked, so it was not run.';
+        dom.runProgramsStatus.textContent = message + (payload.script ? ' Script: ' + payload.script : '');
+        toast(message, failures ? 'err' : undefined);
+        playCompletionSound(failures === 0);
+      }).catch(function (error) {
+        var message = 'Could not run programs: ' + (error.message || error);
+        dom.runProgramsStatus.textContent = message;
+        toast(message, 'err', message.indexOf('UNC path') !== -1
+          ? {label: 'Browse', run: browseProgramFolder} : undefined);
+        playCompletionSound(false);
+      }).finally(function () {
+        state.runningPrograms = false;
+        setRunningPrograms([]);
+        renderRunProgramsButton();
+      });
+    }
   }
 
   function browseProgramFolder() {
@@ -3354,7 +4131,7 @@
 
   function openStatusInfoDialog(file) {
     var info = statusInfo(file);
-    dom.statusInfoTitle.textContent = info.label;
+    dom.statusInfoTitle.textContent = 'Program status: ' + info.label;
     dom.statusInfoMeaning.textContent = info.meaning;
     dom.statusInfoCauses.textContent = '';
     info.causes.forEach(function (cause) {
@@ -3422,10 +4199,10 @@
             if (tocComplete) state.tocNoticePending = false;
             if (!tocComplete || toc.some(function (entry) { return (entry.missing || []).length; })) {
               attention++;
-              message += ' TOC needs attention; see the Save Programs dialog.';
+              message += '. TOC needs attention (e.g., ..\\..\\utilities\\TLF_TOC.xlsx). See the Save Programs dialog for details.';
             } else {
               var tocRows = toc.reduce(function (total, entry) { return total + (entry.changedRows || 0); }, 0);
-              message += tocRows ? ' TOC updated (' + tocRows + ' rows).' : ' TOC already up to date.';
+              message += tocRows ? '. TOC updated (' + tocRows + ' rows).' : '. TOC already up to date.';
             }
           }
           toast(withTocNotice(message), attention ? 'err' : '');
@@ -3574,7 +4351,7 @@
         return;
       }
       var bytes = TLFWorkbook.write(payload, state.schema, {
-        appVersion: APP_VERSION,
+        appVersion: VERSION_INFO.version,
         exportScope: reports().every(isReportChecked) ? 'all' : 'selected'
       });
       download('tlf_metadata_' + exportDateTime() + '.xlsx', bytes,
@@ -3598,7 +4375,7 @@
     try {
       result = global.TLFArs.convert(payload, {
         project: project,
-        appVersion: APP_VERSION
+        appVersion: VERSION_INFO.version
       });
       state.arsMappingWarnings = result.warnings || [];
       renderArsWarningButton();
@@ -4082,8 +4859,13 @@
     importJson(file);
   }
 
+  // A TLF Studio .json file goes through the same review as a workbook:
+  // nothing changes until the person confirms, and nothing is saved for them.
   function importJson(file) {
     var reader = new FileReader();
+    reader.onerror = function () {
+      toast('TLF Studio could not read that file', 'err');
+    };
     reader.onload = function () {
       var parsed;
       try {
@@ -4096,9 +4878,63 @@
         toast('That is not a TLF Studio file — no "reports" list in it', 'err');
         return;
       }
-      applyImported(parsed, 'Imported from ' + file.name);
-      toast('Loaded ' + parsed.reports.length + ' reports from ' + file.name +
-        (Api.connected ? ' — Save to write them to disk' : ''));
+      if (parsed.reports.some(function (report) {
+        return !report || typeof report !== 'object' || Array.isArray(report) ||
+          (Object.prototype.hasOwnProperty.call(report, 'rows') &&
+            (!Array.isArray(report.rows) || report.rows.some(function (row) {
+              return !row || typeof row !== 'object' || Array.isArray(row);
+            })));
+      })) {
+        toast('The JSON file contains invalid report or row definitions.', 'err');
+        return;
+      }
+      if (!global.TLFWorkbook || !global.TLFImportReview) {
+        toast('The import review did not load, so files cannot be imported.', 'err');
+        return;
+      }
+      var counts = { reports: parsed.reports.length, rows: 0, titles: 0, footnotes: 0 };
+      parsed.reports.forEach(function (report) {
+        counts.rows += (report.rows || []).length;
+        counts.titles += (report.titles || []).length;
+        counts.footnotes += (report.footnotes || []).length;
+      });
+      var errors = [];
+      var programs = parsed.reports.map(function (report) { return report.tab_program_name; });
+      parsed.reports.forEach(function (report) {
+        V.validateReport(report, null, [], programs).forEach(function (finding) {
+          if (finding.rule === 'tab_program_name_unique') {
+            errors.push((report.tab_number || report.tab_program_name || '?') + ': ' +
+              finding.message);
+          }
+        });
+      });
+      var result = {
+        ok: !errors.length,
+        counts: counts,
+        info: {},
+        findings: {
+          errors: function () { return errors; },
+          warnings: function () { return []; }
+        }
+      };
+      TLFImportReview.open({
+        fileName: file.name,
+        title: 'Import TLF Studio file',
+        noun: 'file',
+        currentCount: reports().length,
+        result: result,
+        summary: TLFWorkbook.diff(state.metadata, parsed, V.normalizeReport),
+        describe: function (finding) { return String(finding); },
+        labelFor: fieldLabel
+      }).then(function (confirmed) {
+        if (!confirmed) {
+          toast('Import cancelled — nothing changed');
+          return;
+        }
+        applyImported(parsed, 'Imported from ' + file.name, { save: false });
+        toast('Loaded ' + parsed.reports.length + ' reports from ' + file.name +
+          (Api.connected ? ' — Save to keep them' : ''));
+      });
     };
     reader.readAsText(file);
   }
@@ -4203,7 +5039,7 @@
    * puts the old metadata back. Standalone mode has no history to write to, so
    * there it lands as an unsaved edit and says so.
    */
-  function applyImported(document, description) {
+  function applyImported(document, description, options) {
     state.metadata = document;
     normalizeProgramNamesInMetadata(state.metadata);
     normalizeTlfNumbersInMetadata(state.metadata);
@@ -4213,7 +5049,7 @@
     markDirty();
     renderAll();
 
-    if (Api.connected) {
+    if (Api.connected && !(options && options.save === false)) {
       dom.saveDescription.value = description;
       performSave(false);
     }
@@ -4237,7 +5073,7 @@
   }
 
   function saveBeforeLogout() {
-    dom.saveDescription.value = describeChanges().summary || 'Saved before logout';
+    dom.saveDescription.value = describeChanges().summary || 'Saved before quitting';
     return performSave(false);
   }
 
@@ -4303,30 +5139,42 @@
       });
   }
 
+  // ⋯ ▸ Theme: tick the chosen System / Light / Dark item.
+  function renderThemeChoice() {
+    var mode = window.TLFTheme ? window.TLFTheme.get() : 'system';
+    Array.prototype.forEach.call(
+      dom.fileMenu.querySelectorAll('[data-theme-choice]'), function (item) {
+        item.setAttribute('aria-checked',
+          item.getAttribute('data-theme-choice') === mode ? 'true' : 'false');
+      });
+  }
+
+  // ⋯ ▸ Quit TLF Studio: remember the place, stop the local server, close.
   function logout() {
     if (state.loggingOut) return;
     if (!Api.connected || !Api.shutdown) {
-      toast('Log Out needs the TLF Studio server.', 'err');
+      toast('Quit needs the TLF Studio server.', 'err');
       return;
     }
 
     var proceed = state.dirty
       ? confirmDialog('Unsaved changes',
-          'You have unsaved changes. Would you like to save before closing?',
-          'OK')
-      : Promise.resolve(true);
+          'You have unsaved changes. Save them before quitting TLF Studio?',
+          'Save and quit',
+          [{ value: 'discard', label: 'Quit without saving' }])
+      : Promise.resolve('ok');
 
-    proceed.then(function (ok) {
-      if (!ok) return;
+    proceed.then(function (choice) {
+      if (choice !== 'ok' && choice !== 'discard') return;
       state.loggingOut = true;
       setLogoutDisabled(true);
 
-      if (!state.dirty) {
+      if (!state.dirty || choice === 'discard') {
         rememberCurrentSelectionBeforeShutdown().then(shutdownAndClose);
         return;
       }
 
-      toast('Saving and closing…', 'loading');
+      toast('Saving and quitting…', 'loading');
       saveBeforeLogout().then(function (saved) {
         if (!saved) {
           state.loggingOut = false;
@@ -4498,12 +5346,30 @@
     switchTab('report');
   }
 
+  // t_ae_soc_001.sas -> t_ae_soc_001_copy.sas, then _copy2, _copy3 … so the
+  // copy is a valid, unique SAS file name.
+  function copyProgramName(name) {
+    var base = String(name || 'program').trim().replace(/\.sas$/i, '')
+      .replace(/[^A-Za-z0-9_]/g, '_');
+    if (!/^[A-Za-z_]/.test(base)) base = '_' + base;
+    base = base.replace(/_copy\d*$/i, '');  // a copy of a copy is _copy2, not _copy_copy
+    var taken = Object.create(null);
+    reports().forEach(function (report) {
+      taken[String(report.tab_program_name || '').trim().toLowerCase()] = true;
+    });
+    var candidate = base + '_copy.sas';
+    for (var n = 2; taken[candidate.toLowerCase()]; n++) {
+      candidate = base + '_copy' + n + '.sas';
+    }
+    return candidate;
+  }
+
   function duplicateReport() {
     var report = currentReport();
     if (!report) return;
     var copy = clone(report);
     copy.tab_number = (copy.tab_number || 'Table') + ' (copy)';
-    copy.tab_program_name = (copy.tab_program_name || 'program') + '-copy';
+    copy.tab_program_name = copyProgramName(copy.tab_program_name);
     state.metadata.reports.splice(state.selected + 1, 0, copy);
     markDirty();
     selectNewReport(copy, state.selected + 1);
@@ -4529,17 +5395,37 @@
 
   // -- dialogs --------------------------------------------------------------
 
-  function confirmDialog(title, body, okLabel) {
+  // Ask a question in the shared confirm dialog.
+  //
+  // confirmDialog(title, body, okLabel) resolves true (OK) or false (Cancel).
+  // confirmDialog(title, body, okLabel, extras) also shows extra buttons,
+  // each {value, label}, placed between Cancel and OK. It then resolves the
+  // chosen value: 'ok', one of the extras' values, or '' for Cancel or Esc.
+  function confirmDialog(title, body, okLabel, extras) {
+    var withChoices = Array.isArray(extras);
     return new Promise(function (resolve) {
       dom.confirmTitle.textContent = title;
       dom.confirmBody.textContent = body;
       dom.confirmOk.textContent = okLabel || 'Continue';
+      var actions = dom.confirmOk.parentNode;
+      Array.prototype.forEach.call(actions.querySelectorAll('.confirm-extra'),
+        function (button) { button.remove(); });
+      (extras || []).forEach(function (extra) {
+        var button = el('button', 'btn btn-sm confirm-extra', extra.label);
+        button.type = 'button';
+        button.setAttribute('data-value', extra.value);
+        button.addEventListener('click', function () {
+          dom.confirmDialog.close(extra.value);
+        });
+        actions.insertBefore(button, dom.confirmOk);
+      });
       var settled = false;
       var onClose = function () {
         if (settled) return;
         settled = true;
         dom.confirmDialog.removeEventListener('close', onClose);
-        resolve(dom.confirmDialog.returnValue === 'ok');
+        var value = dom.confirmDialog.returnValue || '';
+        resolve(withChoices ? value : value === 'ok');
       };
       dom.confirmDialog.addEventListener('close', onClose);
       dom.confirmDialog.returnValue = '';
@@ -4576,6 +5462,7 @@
     if (dom.genSettingsDialog.open) return;
     return Promise.all([Api.generationProfile(), Api.runSettings()]).then(function (payloads) {
       var payload = payloads[0];
+      var defaults = payload.defaults || {};
       var gen = { runOriginal: Object.assign({}, payloads[1].settings),
         runWorking: Object.assign({}, payloads[1].settings) };
       state.runSettings = gen.runOriginal;
@@ -4619,9 +5506,38 @@
         label.title = path;
         field.appendChild(label);
         field.appendChild(input);
+        if (path !== 'summary.relabel') addFieldHelp(field, input, path);
         parent.appendChild(field);
         controls.push(input);
         return input;
+      }
+      function defaultText(path) {
+        if (path.indexOf('run.') === 0) return '';
+        var value = settings.get(defaults, path);
+        if (value === undefined || value === null || typeof value === 'object') return '';
+        if (typeof value === 'boolean') return value ? 'on' : 'off';
+        return String(value) === '' ? '(empty)' : String(value);
+      }
+      // Help under a control: what it does, its default, and its key.
+      function addFieldHelp(field, control, path) {
+        var info = settings.fieldFor(path);
+        var help = el('p', 'field-help');
+        help.id = 'genHelp' + (++sequence);
+        if (info && info.help) help.appendChild(document.createTextNode(info.help + ' '));
+        var fallback = defaultText(path);
+        if (fallback) {
+          help.appendChild(document.createTextNode('Default: '));
+          help.appendChild(el('code', 'field-default', fallback));
+          help.appendChild(document.createTextNode(' '));
+        }
+        help.appendChild(el('code', 'field-key', path));
+        field.appendChild(help);
+        control.setAttribute('aria-describedby', help.id);
+        return help;
+      }
+      function labelFor(path, key) {
+        var info = settings.fieldFor(path);
+        return info ? info.label : friendly(key);
       }
       function renderRunSettings(parent) {
         function textField(label, key, placeholder) {
@@ -4634,10 +5550,10 @@
             refresh();
           });
         }
-        textField('SAS path', 'sasPath');
-        textField('SAS options', 'sasOptions', '-memsize 4G');
+        textField(labelFor('run.sasPath'), 'sasPath');
+        textField(labelFor('run.sasOptions'), 'sasOptions', '-memsize 4G');
         var field = el('div', 'field gen-run-mode');
-        var label = el('label', null, 'Run programs');
+        var label = el('label', null, labelFor('run.mode'));
         label.id = 'genRunModeLabel';
         label.setAttribute('for', 'genRunSequential');
         field.setAttribute('data-path', 'run.mode');
@@ -4648,11 +5564,12 @@
         mode.setAttribute('aria-labelledby', label.id);
         var modes = [], values = ['sequential', 'simultaneous'];
         field.appendChild(mode);
+        addFieldHelp(field, mode, 'run.mode');
         parent.appendChild(field);
         var jobs = el('div', 'field gen-run-jobs');
         var select = el('select');
         select.id = 'genRunMaxJobs';
-        var jobsLabel = el('label', null, 'Simultaneous jobs');
+        var jobsLabel = el('label', null, labelFor('run.maxJobs'));
         jobsLabel.setAttribute('for', select.id);
         jobs.setAttribute('data-path', 'run.maxJobs');
         jobsLabel.title = 'run.maxJobs';
@@ -4671,6 +5588,7 @@
         select.value = String(gen.runWorking.maxJobs);
         controls.push(select);
         jobs.appendChild(select);
+        addFieldHelp(jobs, select, 'run.maxJobs');
         parent.appendChild(jobs);
         function renderMode() {
           modes.forEach(function (button, index) {
@@ -4711,7 +5629,7 @@
           refresh();
         });
         renderMode();
-        var sound = labelInput(parent, 'Play a sound when runs and saves finish',
+        var sound = labelInput(parent, labelFor('run.completionSound'),
           'run.completionSound', gen.runWorking.completionSound !== false, 'checkbox');
         controls.push(sound);
         sound.addEventListener('change', function () {
@@ -4723,7 +5641,9 @@
       }
       function renderRelabel(parent) {
         var block = el('div', 'gen-settings-relabel');
-        block.appendChild(el('h3', 'gen-settings-section', 'Summary relabels'));
+        block.appendChild(el('h3', 'gen-settings-section', labelFor('summary.relabel')));
+        addFieldHelp(block, block, 'summary.relabel');
+        block.removeAttribute('aria-describedby');
         var rows = el('div');
         block.appendChild(rows);
         function update() {
@@ -4785,7 +5705,7 @@
         }
         var type = typeof value === 'boolean' ? 'checkbox' : typeof value === 'number' ? 'number' : 'text';
         var raw = Object.prototype.hasOwnProperty.call(rawValues, key) ? rawValues[key] : value;
-        var input = labelInput(parent, friendly(path[path.length - 1]), key, raw, type);
+        var input = labelInput(parent, labelFor(key, path[path.length - 1]), key, raw, type);
         input.setAttribute('aria-invalid', errors[key] ? 'true' : 'false');
         input.addEventListener(type === 'checkbox' ? 'change' : 'input', function () {
           if (busy) return;
@@ -4906,6 +5826,21 @@
     dom.authorDialog.showModal();
   }
 
+  // Version, release date and repository link, from js/tlf-version.js.
+  function fillAboutVersion(body) {
+    var badge = body.querySelector('.about-badge');
+    var released = body.querySelector('.about-released');
+    var repo = body.querySelector('.about-repo');
+    if (badge) badge.textContent = VERSION_INFO.version;
+    if (released) {
+      released.textContent = VERSION_INFO.released ? 'Released ' + VERSION_INFO.released : '';
+    }
+    if (repo) {
+      if (VERSION_INFO.repository) repo.setAttribute('href', VERSION_INFO.repository);
+      else repo.removeAttribute('href');
+    }
+  }
+
   function openAboutDialog() {
     if (!dom.aboutDialog) return;
     var body = dom.aboutDialog.querySelector('.about-body');
@@ -4913,12 +5848,10 @@
     var workDir = state.server && state.server.workDir;
     if (body) {
       body.innerHTML =
-        '<span class="about-badge">' +
-        APP_CHANNEL.charAt(0).toUpperCase() + APP_CHANNEL.slice(1) +
-        ' v' + APP_VERSION + '</span>' +
+        '<span class="about-badge"></span>' +
         '<p>Metadata editor and deterministic SAS generator for clinical-trial TLF shells.</p>' +
         '<p>Created by Sy Truong &middot; Meta-Xceed, Inc. &middot; Apache License 2.0</p>' +
-        '<p class="about-build">Build ' + APP_BUILD + '</p>' +
+        '<p class="about-build about-released"></p>' +
         (workDir
           ? '<p class="about-build">Work folder <code></code></p>'
           : '') +
@@ -4927,7 +5860,8 @@
             '<button type="button" class="btn btn-xs" id="btnCopyLogPath">' +
             'Copy path</button></p>'
           : '') +
-        '<a href="' + REPO_URL + '" target="_blank" rel="noopener noreferrer">Source code and issues</a>';
+        '<a class="about-repo" target="_blank" rel="noopener noreferrer">Source code and issues</a>';
+      fillAboutVersion(body);
       if (logFile) {
         var workPath = body.querySelector('.about-build code');
         var logPath = body.querySelector('#aboutLogPath');
@@ -5393,7 +6327,7 @@
      'btnFullscreenHistoryPanel', 'historyStatus', 'historyFilter',
      'btnRefreshHistory', 'historyList', 'historyDetail', 'jsonScope',
      'btnCopyJson', 'btnNormalized', 'btnDownloadJson', 'jsonCode',
-     'filePathLabel', 'btnImport2',
+     'filePathLabel', 'historySaveNote', 'btnImport2',
      'btnExportXlsx', 'btnExportArsJson', 'btnViewArsWarnings',
      'arsWarningsDialog', 'arsWarningsList', 'inspectorCard',
      'inspectorBadge',
@@ -5530,7 +6464,7 @@
     dom.btnGenerate.addEventListener('click', function () { generate(false); });
 
     var menuItems = Array.prototype.slice.call(
-      dom.fileMenu.querySelectorAll('[role="menuitem"]'));
+      dom.fileMenu.querySelectorAll('[role="menuitem"], [role="menuitemradio"]'));
     menuItems.forEach(function (item) { item.tabIndex = -1; });
     function setFileMenuOpen(open, restoreFocus) {
       dom.fileMenu.hidden = !open;
@@ -5604,7 +6538,12 @@
       }
       if (action === 'author') openAuthorDialog();
       if (action === 'logout') logout();
+      if (action === 'theme' && window.TLFTheme) {
+        window.TLFTheme.set(item.getAttribute('data-theme-choice'));
+        renderThemeChoice();
+      }
     });
+    renderThemeChoice();
 
     $('toc-upload').addEventListener('change', function (event) {
       var file = event.target.files && event.target.files[0];

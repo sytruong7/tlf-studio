@@ -446,7 +446,7 @@
     validateAgainstSchema: validateAgainstSchema,
     validateReferences: validateReferences,
     fileName: fileName,
-    schemaPath: 'schemas/cdisc/ars_ldm.json',
+    schemaPath: 'schemas/ars_export.schema.json',
     _idPart: idPart
   };
 })(window);

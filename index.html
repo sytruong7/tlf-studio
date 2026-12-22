@@ -23,47 +23,57 @@
 
 <link rel="stylesheet" href="css/fonts.css">
 
-<!-- Theme follows the clock in Pacific time, not the visitor's OS preference.
+<!-- Theme: the person's choice (System, Light or Dark, from the ⋯ menu),
+     kept in localStorage['tlf-theme']. System, the default, follows the
+     operating system's prefers-color-scheme and updates when it changes.
      This runs inline in <head>, synchronously, so data-theme is on <html>
-     before the first paint — loading it with the rest of the JS at the end of
-     <body> would show a light flash before flipping to dark. Same contract as
-     the rest of the site. -->
+     before the first paint (no light flash before dark). window.TLFTheme:
+     get() -> 'system' | 'light' | 'dark', set(mode), resolved() -> 'light' |
+     'dark'. -->
 <script>
 (function () {
   'use strict';
-  var DAY_START = 6;    // light from 06:00 PT…
-  var DAY_END   = 18;   // …until 17:59 PT
+  var KEY = 'tlf-theme';
+  var MODES = ['system', 'light', 'dark'];
+  var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
-  function pacificHour(now) {
-    now = now || new Date();
-    try {
-      return parseInt(new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/Los_Angeles', hour: 'numeric', hour12: false
-      }).format(now), 10) % 24;
-    } catch (e) {
-      // No IANA time-zone data: fall back to a fixed UTC-8. Off by an hour
-      // through daylight saving, which moves the switch, never breaks it.
-      return (now.getUTCHours() + 16) % 24;
-    }
+  function get() {
+    var mode;
+    try { mode = window.localStorage.getItem(KEY); } catch (e) { mode = null; }
+    return MODES.indexOf(mode) === -1 ? 'system' : mode;
   }
 
-  function themeForHour(h) { return (h >= DAY_START && h < DAY_END) ? 'light' : 'dark'; }
+  function resolved() {
+    var mode = get();
+    if (mode !== 'system') return mode;
+    return media && media.matches ? 'dark' : 'light';
+  }
 
   function apply() {
-    var theme = themeForHour(pacificHour());
+    var theme = resolved();
     var root = document.documentElement;
     if (root.getAttribute('data-theme') !== theme) root.setAttribute('data-theme', theme);
     return theme;
   }
 
+  function set(mode) {
+    if (MODES.indexOf(mode) === -1) mode = 'system';
+    try { window.localStorage.setItem(KEY, mode); } catch (e) { /* private mode */ }
+    apply();
+    try {
+      document.dispatchEvent(new CustomEvent('tlf-theme-change', { detail: { mode: mode } }));
+    } catch (e) { /* very old browser */ }
+    return mode;
+  }
+
   apply();
+  if (media) {
+    var onChange = function () { if (get() === 'system') apply(); };
+    if (media.addEventListener) media.addEventListener('change', onChange);
+    else if (media.addListener) media.addListener(onChange);
+  }
 
-  window.MXTheme = {
-    apply: apply, themeForHour: themeForHour, pacificHour: pacificHour,
-    DAY_START: DAY_START, DAY_END: DAY_END
-  };
-
-  if (window.setInterval) window.setInterval(apply, 60000);
+  window.TLFTheme = { get: get, set: set, resolved: resolved, apply: apply, MODES: MODES };
 })();
 </script>
 
@@ -127,18 +137,20 @@
       <span class="sr-only" id="runProgramsStatus" aria-live="polite"></span>
       <button class="btn btn-sm btn-dark" id="btnSave" type="button"
               title="Choose the program folder, save the TLF Studio file and write the generated SAS programs there (Ctrl/Cmd+S saves the file only)">Save</button>
-      <button class="btn btn-sm btn-primary" id="btnGenerate" type="button">Generate&nbsp;SAS</button>
+      <button class="btn btn-sm btn-primary" id="btnGenerate" type="button"
+              title="Generate SAS programs for every report into the work folder's generated/ folder, from the saved file (Save first to include unsaved edits)">Generate&nbsp;SAS</button>
 
       <div class="menu-wrap">
         <button class="btn btn-sm btn-icon" id="btnFileMenu" type="button"
                 aria-haspopup="menu" aria-controls="fileMenu" aria-expanded="false"
                 aria-label="File actions" title="File actions">⋯</button>
         <div class="menu" id="fileMenu" role="menu" aria-labelledby="btnFileMenu" hidden>
-          <button type="button" role="menuitem" data-action="import">
+          <button type="button" role="menuitem" data-action="import"
+                  title="Import a TLF Studio Excel workbook (.xlsx) or TLF Studio file (.json); you review the changes before anything is applied">
             <span class="menu-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M12 3v10"></path><path d="m8 9 4 4 4-4"></path><path d="M5 14v5h14v-5"></path></svg>
             </span>
-            <span class="menu-label">Import Metadata (.xlsx)</span>
+            <span class="menu-label">Import Metadata…</span>
           </button>
           <button type="button" role="menuitem" data-action="export-excel">
             <span class="menu-icon" aria-hidden="true">
@@ -207,6 +219,23 @@
             <span class="menu-label">User Manual</span>
           </button>
           <div class="menu-sep"></div>
+          <div class="menu-group-label" id="themeMenuLabel">Theme</div>
+          <div class="menu-theme" role="group" aria-labelledby="themeMenuLabel">
+            <button type="button" role="menuitemradio" aria-checked="true"
+                    data-action="theme" data-theme-choice="system"
+                    title="Follow the operating system's light or dark setting">
+              <span class="menu-label">System</span>
+            </button>
+            <button type="button" role="menuitemradio" aria-checked="false"
+                    data-action="theme" data-theme-choice="light">
+              <span class="menu-label">Light</span>
+            </button>
+            <button type="button" role="menuitemradio" aria-checked="false"
+                    data-action="theme" data-theme-choice="dark">
+              <span class="menu-label">Dark</span>
+            </button>
+          </div>
+          <div class="menu-sep"></div>
           <button id="menuUserProfile" type="button" role="menuitem"
                   data-action="author">
             <span class="menu-avatar" id="menuUserProfileAvatar"
@@ -214,11 +243,12 @@
             <span class="menu-label" id="menuUserProfileLabel">User Profile</span>
           </button>
           <div class="menu-sep"></div>
-          <button type="button" role="menuitem" data-action="logout">
+          <button type="button" role="menuitem" data-action="logout"
+                  title="Save your place and stop the local TLF Studio server">
             <span class="menu-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>
             </span>
-            <span class="menu-label">Log Out</span>
+            <span class="menu-label">Quit TLF Studio</span>
           </button>
         </div>
       </div>
@@ -332,10 +362,10 @@
          value, so there is no lookup table on either side. -->
     <div class="tab-row">
       <div class="seg tab-seg" role="tablist" id="editorTabs" aria-label="Report editor">
+        <button class="seg-btn" role="tab" id="tabPreview" data-tab="preview" aria-controls="panelPreview" aria-selected="false" tabindex="-1">Preview</button>
         <button class="seg-btn is-on" role="tab" id="tabReport" data-tab="report" aria-controls="panelReport" aria-selected="true">Report</button>
         <button class="seg-btn" role="tab" id="tabRows" data-tab="rows" aria-controls="panelRows" aria-selected="false" tabindex="-1">Rows</button>
         <button class="seg-btn" role="tab" id="tabAnalysis" data-tab="analysis" aria-controls="panelAnalysis" aria-selected="false" tabindex="-1">Analysis Spec</button>
-        <button class="seg-btn" role="tab" id="tabPreview" data-tab="preview" aria-controls="panelPreview" aria-selected="false" tabindex="-1">Preview</button>
         <button class="seg-btn" role="tab" id="tabSas" data-tab="sas" aria-controls="panelSas" aria-selected="false" tabindex="-1">Generated SAS</button>
         <button class="seg-btn" role="tab" id="tabHistory" data-tab="history" aria-controls="panelHistory" aria-selected="false" tabindex="-1">History</button>
       </div>
@@ -347,11 +377,6 @@
 
     <!-- report metadata, in grouped containers -->
     <section class="tab-panel is-on" id="panelReport" role="tabpanel" aria-labelledby="tabReport" data-panel="report">
-      <div class="report-rtf-bar" id="reportRtfBar" hidden><button class="download-rtf-btn" id="btnDownloadRtf" type="button">
-        <svg class="word-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="2.5" width="18" height="19" rx="2" fill="#fff" stroke="#2563eb" stroke-width="1.6"/><text x="12" y="16.4" text-anchor="middle" font-size="9.5" font-family="Arial" font-weight="700" fill="#2563eb">W</text></svg>
-        <span>Download RTF</span>
-        <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
-      </button></div>
       <div id="reportFields" class="fgroups"></div>
     </section>
 
@@ -396,9 +421,18 @@
 
     <!-- preview -->
     <section class="tab-panel" id="panelPreview" role="tabpanel" aria-labelledby="tabPreview" data-panel="preview">
-      <div class="panel-note">
-        Approximate shell only. Indentation, label lines and column layout come
-        from the metadata; counts come from SAS at run time.
+      <div class="preview-head">
+        <div class="panel-note">
+          Approximate shell only. Indentation, label lines and column layout come
+          from the metadata; counts come from SAS at run time.
+        </div>
+        <div class="report-rtf-bar" id="reportRtfBar" hidden>
+          <button class="download-rtf-btn" id="btnDownloadRtf" type="button">
+            <svg class="word-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="2.5" width="18" height="19" rx="2" fill="#fff" stroke="#2563eb" stroke-width="1.6"/><text x="12" y="16.4" text-anchor="middle" font-size="9.5" font-family="Arial" font-weight="700" fill="#2563eb">W</text></svg>
+            <span>Download Output</span>
+            <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+          </button>
+        </div>
       </div>
       <!-- Titles above, footnotes below, the way the printed report reads.
            Both are drawn from the same titles/footnotes metadata the Report
@@ -532,10 +566,12 @@
           </button>
           <div class="fgroup-body">
             <p class="panel-note">
-              Editing here writes straight to <span class="mono" id="filePathLabel">data/tlf_metadata.json</span>
-              when the TLF Studio server is running. Import and Export are for
-              moving metadata between machines, bulk-editing it in Excel or
-              taking a copy — they are not how you save your work.
+              <span id="historySaveNote">Your edits stay in this window until you
+              <strong>Save</strong>. Save writes
+              <span class="mono" id="filePathLabel">the TLF Studio file in your work folder</span>
+              and records a version.</span> Import and Export are for moving
+              metadata between machines, bulk-editing it in Excel or taking a
+              copy. They are not how you save your work.
             </p>
             <p class="panel-note">
               The Excel workbook is the interchange format: one sheet per
@@ -651,7 +687,10 @@
 <dialog class="dialog gen-settings-dialog" id="genSettingsDialog" aria-labelledby="genSettingsTitle">
   <form method="dialog" id="genSettingsForm">
     <div class="gen-settings-head">
-      <h2 id="genSettingsTitle">Settings</h2>
+      <h2><span id="genSettingsTitle">Settings</span>
+        <a class="help-btn" data-help="settings"
+       href="user_manual/index.html#settings" target="_blank" rel="noopener"
+       title="Open the manual on Settings" aria-label="Help for Settings"></a></h2>
       <button class="dialog-x" id="btnGenSettingsClose" type="button" aria-label="Close">×</button>
     </div>
     <p class="dialog-note gen-settings-source" id="genSettingsSource"></p>
@@ -669,7 +708,10 @@
 
 <dialog class="dialog adam-dialog" id="adamDialog" aria-labelledby="adamTitle">
   <form method="dialog" id="adamForm">
-    <h2 id="adamTitle">ADaM Datasets</h2>
+    <h2><span id="adamTitle">ADaM Datasets</span>
+      <a class="help-btn" data-help="adam-datasets"
+       href="user_manual/index.html#adam-datasets" target="_blank" rel="noopener"
+       title="Open the manual on ADaM Datasets" aria-label="Help for ADaM Datasets"></a></h2>
     <div class="field">
       <label for="adamFolder">Dataset folder</label>
       <div class="adam-folder-row">
@@ -706,9 +748,9 @@
   </form>
 </dialog>
 
-<dialog class="dialog" id="saveDialog">
+<dialog class="dialog" id="saveDialog" aria-labelledby="saveDialogTitle" aria-describedby="saveTarget">
   <form method="dialog" id="saveForm">
-    <h2>Save a version
+    <h2><span id="saveDialogTitle">Save a version</span>
       <a class="help-btn" data-help="save-dialog"
        href="user_manual/index.html#save-dialog" target="_blank" rel="noopener"
        title="Open the manual on saving a version" aria-label="Help for saving a version"></a></h2>
@@ -731,10 +773,13 @@
   </form>
 </dialog>
 
-<dialog class="dialog" id="folderPathDialog">
+<dialog class="dialog" id="folderPathDialog" aria-labelledby="folderPathDialogTitle" aria-describedby="folderPathDialogNote">
   <form method="dialog" id="folderPathForm">
-    <h2>Program folder</h2>
-    <p class="dialog-note">
+    <h2><span id="folderPathDialogTitle">Program folder</span>
+      <a class="help-btn" data-help="save-programs-folder"
+       href="user_manual/index.html#save-programs-folder" target="_blank" rel="noopener"
+       title="Open the manual on the program folder" aria-label="Help for the program folder"></a></h2>
+    <p class="dialog-note" id="folderPathDialogNote">
       Enter or paste the program folder path.
     </p>
     <div class="field">
@@ -750,7 +795,10 @@
 
 <dialog class="dialog study-dialog" id="studyDialog" aria-labelledby="studyDialogTitle" aria-describedby="studyDialogNote">
   <form method="dialog" id="studyForm">
-    <h2 id="studyDialogTitle">Save Study Programs</h2>
+    <h2><span id="studyDialogTitle">Save Study Programs</span>
+      <a class="help-btn" data-help="save-programs-folder"
+       href="user_manual/index.html#save-programs-folder" target="_blank" rel="noopener"
+       title="Open the manual on Save Study Programs" aria-label="Help for Save Study Programs"></a></h2>
     <p class="dialog-note" id="studyDialogNote">Save TLF programs to study program folder</p>
     <div class="field">
       <label for="studyNameInput">Study Name</label>
@@ -773,8 +821,11 @@
 
 <dialog class="dialog study-dialog" id="macroDialog" aria-labelledby="macroDialogTitle" aria-describedby="macroHint">
   <form method="dialog" id="macroForm">
-    <h2 id="macroDialogTitle">Save SAS TLF Macros</h2>
-    <p class="dialog-note" id="macroHint">Copies the m_*.sas macro programs only. Client jm_*.sas files are not copied.</p>
+    <h2><span id="macroDialogTitle">Save SAS TLF Macros</span>
+      <a class="help-btn" data-help="save-macros"
+       href="user_manual/index.html#save-macros" target="_blank" rel="noopener"
+       title="Open the manual on Save SAS Macros" aria-label="Help for Save SAS Macros"></a></h2>
+    <p class="dialog-note" id="macroHint">Copies the TLF Studio SAS macros (<span class="mono">m_*.sas</span>) into the folder you choose.</p>
     <div class="field">
       <label for="macroPathInput">Study Macro Location</label>
       <div class="path-row">
@@ -805,9 +856,12 @@
   </form>
 </dialog>
 
-<dialog class="dialog save-programs-dialog" id="saveProgramsDialog">
+<dialog class="dialog save-programs-dialog" id="saveProgramsDialog" aria-labelledby="saveProgramsDialogTitle" aria-describedby="saveProgramsTarget">
   <form method="dialog">
-    <h2>Saved SAS programs</h2>
+    <h2><span id="saveProgramsDialogTitle">Saved SAS programs</span>
+      <a class="help-btn" data-help="save-programs-results"
+       href="user_manual/index.html#save-programs-results" target="_blank" rel="noopener"
+       title="Open the manual on saved SAS programs" aria-label="Help for saved SAS programs"></a></h2>
     <p class="dialog-note" id="saveProgramsTarget"></p>
     <div class="dialog-note" id="saveProgramsCounts"></div>
     <div class="dialog-changes save-programs-list" id="saveProgramsList"></div>
@@ -819,7 +873,10 @@
 
 <dialog class="dialog status-info-dialog" id="statusInfoDialog" aria-labelledby="statusInfoTitle">
   <form method="dialog">
-    <h2 id="statusInfoTitle">Program status</h2>
+    <h2><span id="statusInfoTitle">Program status</span>
+      <a class="help-btn" data-help="save-programs-results"
+       href="user_manual/index.html#save-programs-results" target="_blank" rel="noopener"
+       title="Open the manual on program status" aria-label="Help for program status"></a></h2>
     <p id="statusInfoMeaning"></p>
     <h3>Why this happened</h3>
     <ul id="statusInfoCauses"></ul>
@@ -832,10 +889,13 @@
   </form>
 </dialog>
 
-<dialog class="dialog" id="authorDialog">
+<dialog class="dialog" id="authorDialog" aria-labelledby="authorDialogTitle" aria-describedby="authorDialogNote">
   <form method="dialog" id="authorForm">
-    <h2>User Profile</h2>
-    <p class="dialog-note">
+    <h2><span id="authorDialogTitle">User Profile</span>
+      <a class="help-btn" data-help="user-profile"
+       href="user_manual/index.html#user-profile" target="_blank" rel="noopener"
+       title="Open the manual on the User Profile" aria-label="Help for the User Profile"></a></h2>
+    <p class="dialog-note" id="authorDialogNote">
       User name to be inserted into program headers and TLF Shells title pages.
     </p>
     <div class="field">
@@ -854,7 +914,7 @@
   </form>
 </dialog>
 
-<dialog class="dialog" id="confirmDialog">
+<dialog class="dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
   <form method="dialog" id="confirmForm">
     <h2 id="confirmTitle">Are you sure?</h2>
     <p class="dialog-note" id="confirmBody"></p>
@@ -865,16 +925,19 @@
   </form>
 </dialog>
 
-<dialog class="dialog about-dialog" id="aboutDialog">
+<dialog class="dialog about-dialog" id="aboutDialog" aria-labelledby="aboutDialogTitle">
   <form method="dialog" id="aboutForm">
-    <h2 class="about-title">TLF Studio</h2>
+    <h2 class="about-title"><span id="aboutDialogTitle">TLF Studio</span>
+      <a class="help-btn" data-help="about"
+       href="user_manual/index.html#about" target="_blank" rel="noopener"
+       title="Open the manual on About TLF Studio" aria-label="Help for About TLF Studio"></a></h2>
     <div class="about-body">
-      <span class="about-badge">1.0.0-beta.1</span>
+      <!-- Version, date and link are filled from js/tlf-version.js. -->
+      <span class="about-badge"></span>
       <p>Metadata editor and deterministic SAS generator for clinical-trial TLF shells.</p>
       <p>Created by Sy Truong &middot; Meta-Xceed, Inc. &middot; Apache License 2.0</p>
-      <p class="about-build">Build 2026.11.29</p>
-      <p class="about-build">Log path appears here when connected to the server.</p>
-      <a href="https://github.com/sytruong7/tlf-studio" target="_blank" rel="noopener noreferrer">Source code and issues</a>
+      <p class="about-build about-released"></p>
+      <a class="about-repo" target="_blank" rel="noopener noreferrer">Source code and issues</a>
     </div>
     <div class="dialog-actions">
       <button class="btn btn-sm btn-dark about-ok" type="submit" value="ok">OK</button>
@@ -882,9 +945,9 @@
   </form>
 </dialog>
 
-<dialog class="dialog ars-warnings-dialog" id="arsWarningsDialog">
+<dialog class="dialog ars-warnings-dialog" id="arsWarningsDialog" aria-labelledby="arsWarningsDialogTitle">
   <form method="dialog">
-    <h2>CDISC ARS Mapping Warnings
+    <h2><span id="arsWarningsDialogTitle">CDISC ARS Mapping Warnings</span>
       <a class="help-btn" data-help="ars-warnings"
        href="user_manual/index.html#ars-warnings" target="_blank" rel="noopener"
        title="Open the manual on ARS mapping warnings" aria-label="Help for ARS mapping warnings"></a></h2>
@@ -915,13 +978,15 @@
      Studio server is running, its API is used instead and this is ignored. -->
 <script src="data/tlf_bootstrap.js"></script>
 
-<!-- The zip container for .xlsx. The only third-party file in the tool, kept
-     here rather than fetched from a CDN so Excel export and import work with
-     no network and off a file:// page like everything else. MIT; the licence
-     sits beside it. -->
+<!-- Files in js/vendor/: fflate (the zip container for .xlsx, third-party,
+     MIT, licence beside it) and json-schema-draft.min.js (a small first-party
+     validator). Both are kept here rather than fetched from a CDN so the
+     editor works with no network and off a file:// page. See
+     THIRD_PARTY_NOTICES.md. -->
 <script src="js/vendor/fflate.min.js"></script>
 <script src="js/vendor/json-schema-draft.min.js"></script>
 
+<script src="js/tlf-version.js"></script>
 <script src="js/tlf-validation.js"></script>
 <script src="js/tlf-excel.js"></script>
 <script src="js/tlf-workbook.js"></script>
@@ -936,6 +1001,7 @@
 <script src="js/tlf-generation-settings.js"></script>
 <script src="js/tlf-rail-width.js"></script>
 <script src="js/tlf-run-progress.js"></script>
+<script src="js/tlf-sci-format.js"></script>
 <script src="js/tlf-studio.js"></script>
 </body>
 </html>

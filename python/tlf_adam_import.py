@@ -140,8 +140,10 @@ def read_values(path, variables, pairs=(), limit=200):
     for num, label in pairs:
         if num not in names or label not in names:
             continue
-        distinct = {(_clean_value(n), _clean_value(l)) for n, l in zip(data[num], data[label])}
-        distinct = {(n, l) for n, l in distinct if n is not None and l is not None}
+        distinct = {(_clean_value(n), _clean_value(label_value))
+                    for n, label_value in zip(data[num], data[label])}
+        distinct = {(n, label_value) for n, label_value in distinct
+                    if n is not None and label_value is not None}
         allowed_num = result["values"][num]["values"]
         allowed_label = result["values"][label]["values"]
         result["pairs"][num + "|" + label] = [list(pair) for pair in sorted(

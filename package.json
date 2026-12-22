@@ -2,8 +2,11 @@
   "name": "tlf-studio",
   "private": true,
   "license": "Apache-2.0",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "test:ui": "node tests/test_ui_save_macros.js && node tests/test_ui_legacy_text.js"
+    "test:ui": "node tests/test_settings_labels.js && node tests/test_ui_save_macros.js && node tests/test_ui_legacy_text.js && node tests/test_ui_preview_meta.js && node tests/test_ui_sci_format.js && node tests/test_ui_run_programs.js && node tests/test_ui_shell.js && node tests/test_ui_screens.js && node tests/test_ui_decimal_apply_all.js && node tests/test_ui_preview_body.js"
   },
   "devDependencies": {
     "playwright": "^1.46.0"

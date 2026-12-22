@@ -7,8 +7,8 @@ TLF Studio -- start here.
     python tlf_studio.py
 
 That is the whole command. It starts the local editing server and opens the
-editor in your browser. Edits write straight to data/tlf_metadata.json, and
-every Save records a Git version.
+editor in your browser. Your edits stay in the browser until you Save; Save
+writes data/tlf_metadata.json in your work folder and records a version.
 
 This file is a launcher, not a second implementation: everything below hands
 off to python/tlf_cli.py. It exists so the common case is one obvious command
@@ -22,13 +22,14 @@ Other things you can do, all passed straight through:
     python tlf_studio.py --install-git   # install Git, then serve
     python tlf_studio.py --install-pyreadstat  # install the optional ADaM reader, then serve
     python tlf_studio.py --portable      # keep data next to this script
+    python tlf_studio.py --version       # print the version and release date
     python tlf_studio.py --content path  # use a SAS content pack
     python tlf_studio.py import          # workbook -> TLF Studio file
     python tlf_studio.py list            # inventory and validation state
     python tlf_studio.py validate
     python tlf_studio.py generate --all
-    python tlf_studio.py generate --report "t-teae-soc-saf"
-    python tlf_studio.py normalize --report "Table 9.1.1.1"
+    python tlf_studio.py generate --report t_demog_001
+    python tlf_studio.py normalize --report "Table 9.10.02.67"
 
 Requires Python 3.9+. Git is recommended. `import` also needs openpyxl, and
 Word shell export needs python-docx; the launcher checks python-docx before
@@ -395,6 +396,11 @@ def main(argv=None) -> int:
 
     if args and args[0] == "--pick-folder":
         return run_folder_picker(args[1:])
+
+    if args == ["--version"]:
+        import tlf_version
+        print(f"TLF Studio {tlf_version.VERSION} (released {tlf_version.RELEASED})")
+        return 0
 
     try:
         overview = wants_overview(args)

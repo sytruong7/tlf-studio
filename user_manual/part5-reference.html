@@ -28,6 +28,7 @@
     <div class="toc-h">Editor screens</div>
     <a href="part3-screens.html#report">Report</a>
     <a href="part3-screens.html#rows">Rows</a>
+    <a href="part3-screens.html#sci-format">Scientific formatting</a>
     <a href="part3-screens.html#analysis">Analysis Spec</a>
     <a href="part3-screens.html#adam-datasets">ADaM Datasets</a>
     <a href="part3-screens.html#preview">Preview</a>
@@ -36,6 +37,7 @@
 
     <div class="toc-h">Menus and dialogs</div>
     <a href="part4-dialogs.html#file-menu">File actions menu</a>
+    <a href="part4-dialogs.html#save-macros">Save SAS Macros</a>
     <a href="part4-dialogs.html#settings">Settings</a>
     <a href="part4-dialogs.html#confirm-dialogs">Confirmation dialogs</a>
     <a href="part4-dialogs.html#save-dialog">Save a version</a>
@@ -46,6 +48,7 @@
 
     <div class="toc-h">Reference</div>
     <a class="is-here" href="#visual-language">Visual language</a>
+    <a class="is-here" href="#command-line">Command line</a>
     <a class="is-here" href="#keyboard">Keyboard and shortcuts</a>
     <a class="is-here" href="#troubleshooting">Troubleshooting</a>
   </div>
@@ -114,15 +117,41 @@
     </ul>
 
     <details>
-      <summary>Why the interface changes colour during the day</summary>
+      <summary>Choosing a light or dark theme</summary>
       <div class="dbody">
-        <p>TLF Studio follows the clock: the light palette from 06:00 to 17:59 Pacific, the
-          dark palette otherwise. The theme is stamped before the first paint and re-checked
-          every sixty seconds, so it can change while you are working. This is automatic and
-          there is no manual override. Code views follow it too, using the VS Code Default
-          Light+ and Dark+ token colours.</p>
+        <p>Open the <b class="ui">⋯</b> menu and choose <b class="ui">System</b>,
+          <b class="ui">Light</b> or <b class="ui">Dark</b> under <b class="ui">Theme</b>.
+          System, the default, follows your computer's appearance setting and changes when
+          it does. The choice is remembered in this browser and applied before the first
+          paint. Code views follow it too, using the VS Code Default Light+ and Dark+ token
+          colours.</p>
       </div>
     </details>
+  </div>
+</section>
+
+<section id="command-line">
+  <div class="screen">
+    <div class="eyebrow"><span class="dot"></span>Command line</div>
+    <h3>Commands for the terminal<span class="anchor-tag">#command-line</span></h3>
+    <p class="lede">The same launcher that starts the editor runs a few batch commands. Run
+      them in the <code>tlf-studio</code> folder; on Windows use <code>py</code> in place of
+      <code>python</code>.</p>
+    <table>
+      <thead><tr><th style="width:48%">Command</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>python tlf_studio.py</code></td><td>Start the server and open the editor.</td></tr>
+        <tr><td><code>python tlf_studio.py --port 9000</code></td><td>Serve on another port.</td></tr>
+        <tr><td><code>python tlf_studio.py --no-open</code></td><td>Serve without opening a browser.</td></tr>
+        <tr><td><code>python tlf_studio.py --version</code></td><td>Print the version and release date.</td></tr>
+        <tr><td><code>python tlf_studio.py import</code></td><td>Read the Excel workbook into the TLF Studio file.</td></tr>
+        <tr><td><code>python tlf_studio.py list</code></td><td>List the reports and their validation state.</td></tr>
+        <tr><td><code>python tlf_studio.py validate</code></td><td>Validate every report and report the problems.</td></tr>
+        <tr><td><code>python tlf_studio.py generate --all</code></td><td>Write every program to <code>generated/</code>.</td></tr>
+        <tr><td><code>python tlf_studio.py generate --report t_demog_001</code></td><td>Write one program.</td></tr>
+      </tbody>
+    </table>
+    <p>For one command's options, run <code>python tlf_studio.py <i>command</i> --help</code>.</p>
   </div>
 </section>
 
@@ -138,7 +167,13 @@
               the TLF Studio file only.</td></tr>
         <tr><td><kbd>Enter</kbd></td><td>Commit an edit; move to the next row in the grid.</td></tr>
         <tr><td><kbd>Esc</kbd></td><td>Abandon an in-place edit, close a dialog or menu,
-          leave fullscreen, or close the navigator on a narrow screen.</td></tr>
+          leave fullscreen, close the scientific formatting toolbar or a Preview metadata popup,
+          or close the navigator on a narrow screen.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>=</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>=</kbd></td>
+            <td>Superscript the selection in a field that takes
+              <a class="link" href="part3-screens.html#sci-format">scientific formatting</a>.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>=</kbd> / <kbd>Cmd</kbd>+<kbd>=</kbd></td>
+            <td>Subscript the selection in the same fields.</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></td><td>Move between rows on the
           <a class="link" href="part3-screens.html#rows">Rows</a> screen.</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd> / <kbd>F5</kbd></td><td>Reload the editor in the browser.</td></tr>
@@ -146,6 +181,10 @@
         <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Resize the focused navigator edge or move between Settings tabs.</td></tr>
         <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>Set the focused navigator edge to its minimum or maximum width.</td></tr>
         <tr><td><kbd>↑</kbd> / <kbd>↓</kbd>, <kbd>Space</kbd>, <kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Cmd</kbd>+<kbd>A</kbd></td><td>Move, toggle, or select all files in the ADaM dataset list.</td></tr>
+        <tr><td><kbd>Tab</kbd></td><td>In the ADaM <b class="ui">Dataset folder</b> box, load the folder you typed.</td></tr>
+        <tr><td><kbd>↑</kbd> / <kbd>↓</kbd>, <kbd>Home</kbd> / <kbd>End</kbd></td><td>Move through the items of the open <a class="link" href="part4-dialogs.html#file-menu">file actions menu</a>.</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>Enter</kbd></td><td>Start a new line in a where-clause cell on the Rows screen.</td></tr>
+        <tr><td><kbd>Tab</kbd> from the top of the page</td><td>Shows <b class="ui">Skip to editor</b>, which jumps past the top bar and navigator.</td></tr>
       </tbody>
     </table>
   </div>
@@ -165,7 +204,7 @@
         <tr><td>A <span class="mono">standalone</span> banner</td>
             <td>You opened the file directly. Close it and run
               <code>python tlf_studio.py</code>.</td></tr>
-        <tr><td>A <span class="mono">version history off</span> banner</td>
+        <tr><td>A <span class="mono">versions: local snapshots</span> banner</td>
             <td>Git is not available. Click <b class="ui">Install Git</b>, or
               <b class="ui">Continue without Git</b> to keep dated file copies instead.
               Nothing is lost either way.</td></tr>
@@ -181,8 +220,15 @@
         <tr><td>The editor opened on an unexpected port</td>
             <td>Normal. The launcher scans <code>8770</code> to <code>8819</code> and takes
               the first free one. Read the startup banner.</td></tr>
+        <tr><td>A symbol shows as <code>^{unicode 00B1}</code> in a generated program or the
+            TOC</td>
+            <td>Expected. Programs and the TOC stay plain ASCII; ODS prints the symbol in the
+              RTF. See <a class="link" href="part3-screens.html#sci-format">Scientific formatting</a>.</td></tr>
+        <tr><td>The editor opened on a different report than you left</td>
+            <td>Expected. TLF Studio always starts on the first TLF in the navigator, on the
+              Preview tab.</td></tr>
         <tr><td>The window went dark while you were working</td>
-            <td>Normal. The theme follows the clock and flips at 18:00 Pacific.</td></tr>
+            <td>The theme is set to Dark, or to System while your computer is in dark mode. Choose Light under Theme in the <b class="ui">⋯</b> menu.</td></tr>
       </tbody>
     </table>
     <p>If Save shows <b class="ui">Drive-Letter Path Required</b>, choose a mapped drive for the study location. If an action asks you to select a TLF, tick the reports you want and retry.</p>
@@ -193,7 +239,7 @@
 </section>
 
 <footer>
-  <span>TLF Studio User Manual · 1.0.0-beta.1 · Build 2026.11.29</span>
+  <span>TLF Studio User Manual · Version 1.0.0-beta.2 · released 2026-12-21</span>
   <span>© 2026 Sy Truong and Meta-Xceed, Inc.</span>
 </footer>
 
@@ -207,7 +253,7 @@
   <a class="partnav-next" href="index.html">Contents ›</a>
 </nav>
 <footer>
-  <span>TLF Studio User Manual · 1.0.0-beta.1 · Build 2026.11.29</span>
+  <span>TLF Studio User Manual · Version 1.0.0-beta.2 · released 2026-12-21</span>
   <span>© 2026 Sy Truong and Meta-Xceed, Inc.</span>
 </footer>
 </main>

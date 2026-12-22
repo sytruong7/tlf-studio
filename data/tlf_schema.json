@@ -3,6 +3,7 @@
   "analysis_spec_version": "2.0",
   "source": "TLF_Spec_Template.xlsx",
   "field_groups": {
+    "decimals": "Decimal places",
     "identity": "Identification",
     "data": "Data and population",
     "treatment": "Treatment columns",
@@ -155,7 +156,7 @@
       "placeholder": "SAFFL='Y'|SAFFL='Y' and TRTEMFL='Y'",
       "help": "One WHERE clause per input dataset, in the same order.",
       "sas_note": "A single filter is reused for every dataset.",
-      "description": "Input data population sub setting condition separated by delimiter | (i.e. BLMEDGRN in (1,2,3,4) |BLMEDGRN =1  and SAFFL='Y')"
+      "description": "Input data population sub setting condition separated by delimiter | (i.e. BLMEDGRN in (1,2,3,4) |BLMEDGRN =1 and SAFFL='Y')"
     },
     {
       "key": "tab_trtn",
@@ -315,7 +316,8 @@
       "label": "Subgroup format",
       "type": "text",
       "group": "layout",
-      "placeholder": "sex"
+      "placeholder": "sex",
+      "description": "SAS format applied to the subgroup variable so subgroup titles show its label rather than the coded value (e.g. SEX, without the period)"
     },
     {
       "key": "tab_subgrp_label",
@@ -323,7 +325,8 @@
       "label": "Subgroup title prefix",
       "type": "text",
       "group": "layout",
-      "placeholder": "Sex"
+      "placeholder": "Sex",
+      "description": "Text placed before the subgroup value in the subgroup title line (e.g. Sex)"
     },
     {
       "key": "tab_stat_layout",
@@ -438,7 +441,7 @@
       "group": "data",
       "placeholder": "AETOXGRN",
       "help": "Numeric severity/toxicity/relationship/outcome variable.",
-      "description": "Adverse event numeric variables for imputing worst or maximum severity/toxicity/relationship/outcome  (i.e. AETOXGRN, AERELN)"
+      "description": "Adverse event numeric variables for imputing worst or maximum severity/toxicity/relationship/outcome (i.e. AETOXGRN, AERELN)"
     },
     {
       "key": "tab_event_count_yn",
@@ -494,7 +497,7 @@
       "width": 62,
       "group": "structure",
       "help": "Logical block number. Rows in a block report together.",
-      "description": "Summary block number identifier to  distinguish summary datasets (i.e. 1, 2, 3)"
+      "description": "Summary block number identifier to distinguish summary datasets (e.g. 1, 2, 3)"
     },
     {
       "key": "row_text",
@@ -504,7 +507,7 @@
       "width": 260,
       "group": "structure",
       "placeholder": "Number of Subjects with at Least One TEAE",
-      "description": "Summary text report label (i.e. Preferred Term, Across all Study Periods)"
+      "description": "Summary text report label (e.g. Preferred Term, Across all Study Periods)"
     },
     {
       "key": "row_var",
@@ -514,7 +517,7 @@
       "width": 120,
       "group": "analysis",
       "placeholder": "aedecod",
-      "description": "Variable name for which macro will produce summary statistics (i.e. aval, aereln, cmdecode)"
+      "description": "Variable name for which macro will produce summary statistics (e.g. aval, aereln, cmdecode)"
     },
     {
       "key": "row_fmt",
@@ -524,7 +527,7 @@
       "width": 96,
       "group": "analysis",
       "placeholder": "aetoxgr",
-      "description": "The format applied to the analysis variable (i.e. dvscatn, aerel)"
+      "description": "The format applied to the analysis variable (e.g. dvscatn, aerel)"
     },
     {
       "key": "row_var_dsin",
@@ -545,7 +548,7 @@
       ],
       "help": "Input dataset for this row. Blank or 'target' counts from TARGET; any other value must be one of Tab_Datasets, and every variable the row uses must exist in that dataset.",
       "sas_note": "Becomes INDSN= on this row's M_AVAL_COUNT / M_AVAL_SUM call (the filtered working dataset, with TRTN/TRT and the total column).",
-      "description": "Input analysis dataset used for summary (i.e. admh, adae)"
+      "description": "Input analysis dataset used for summary (e.g. admh, adae)"
     },
     {
       "key": "row_label_line",
@@ -559,7 +562,7 @@
       ],
       "width": 86,
       "group": "display",
-      "description": "Option to display label for summary statistics (i.e. Y, N)"
+      "description": "Option to display label for summary statistics (e.g. Y, N)"
     },
     {
       "key": "row_value_label",
@@ -592,7 +595,7 @@
       "width": 280,
       "group": "analysis",
       "placeholder": "trtemfl='Y'",
-      "description": "Where clause to subset input summary dataset (i.e. mhbodsys ne '', conmfl='Y' and cmatc4 ne '')"
+      "description": "Where clause to subset input summary dataset (e.g. mhbodsys ne '', conmfl='Y' and cmatc4 ne '')"
     },
     {
       "key": "row_pct",
@@ -619,7 +622,7 @@
       "group": "display",
       "default": 0,
       "sas_note": "Label lines with a format use an effective indent of 2.",
-      "description": "Option to add RTF indentation code specified by number of spaces for row label text (i.e. 1, 2, 3)"
+      "description": "Option to add RTF indentation code specified by number of spaces for row label text (e.g. 1, 2, 3)"
     },
     {
       "key": "row_stat",
@@ -648,18 +651,18 @@
       "width": 96,
       "group": "analysis",
       "required": true,
-      "description": "Type of summary performed (i.e. count, summ)"
+      "description": "Type of summary performed (e.g. count, summ)"
     },
     {
       "key": "row_decimal",
       "excel": "Row_Decimal",
-      "label": "Decimals",
+      "label": "Decimal places",
       "type": "int",
       "width": 82,
-      "group": "analysis",
-      "default": 0,
-      "sas_note": "Blank becomes 0 for summary rows.",
-      "description": "Significant Digits for the Decimal Precision Of Min/Max (i.e. 0, 1, 2 or 3)"
+      "group": "decimals",
+      "help": "Count rows: decimals of the percent (blank = 1). Summary rows: decimals of Min/Max; Mean/Median +1, SD +2 (blank = 0). Changing it in the Rows grid or Row options offers to apply the new value to other rows of the same type in this table that have the old value.",
+      "sas_note": "Passed as SIGD to the count and summary macros.",
+      "description": "Count rows: decimals of the percent (blank = 1). Summary rows: decimals of Min/Max; Mean/Median +1, SD +2 (blank = 0). Changing it in the Rows grid or Row options offers to apply the new value to other rows of the same type in this table that have the old value."
     },
     {
       "key": "row_count_var",
@@ -681,7 +684,7 @@
       "group": "analysis",
       "placeholder": "saffl='Y'",
       "sas_note": "Carried forward from the last non-blank value in the report.",
-      "description": "Subsetting condition used to impute the BIGN (i.e. saffl='Y')"
+      "description": "Subsetting condition used to impute the BIGN (e.g. saffl='Y')"
     },
     {
       "key": "row_byvar",
@@ -691,7 +694,7 @@
       "width": 170,
       "group": "analysis",
       "placeholder": "aebodsys aedecod",
-      "description": "Sort by variables (i.e. aebodsys aedecod)"
+      "description": "Sort by variables (e.g. aebodsys aedecod)"
     },
     {
       "key": "row_byfmt",
@@ -701,7 +704,7 @@
       "width": 96,
       "group": "analysis",
       "placeholder": "advcat",
-      "description": "Format applied to grouping variable  (i.e. PERFMT.)"
+      "description": "Format applied to grouping variable (i.e. PERFMT.)"
     },
     {
       "key": "row_total_only",
@@ -797,6 +800,7 @@
   "row_default_columns": [
     "row_block",
     "row_text",
+    "row_decimal",
     "row_var",
     "row_fmt",
     "row_var_dsin",

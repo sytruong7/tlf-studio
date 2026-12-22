@@ -1,6 +1,6 @@
 /*************************************************************************
  * STUDY DRUG:        Global 
- * PROTOCOL NO:       GWEP191861
+ * PROTOCOL NO:       Global
  * PROGRAMMER:        Contributor
  * DATE CREATED:      30Nov2023
  * PROGRAM NAME:      t_lab_shift_nr.sas

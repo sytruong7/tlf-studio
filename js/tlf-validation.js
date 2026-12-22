@@ -43,6 +43,8 @@
     return String(value).trim();
   }
 
+  function asList(value) { return Array.isArray(value) ? value : []; }
+
   function isBlank(value) { return text(value) === ''; }
 
   function toInt(value) {
@@ -261,7 +263,8 @@
     out.footnotes = normalizeFootnotes(report.footnotes || []);
     out.rows = normalizeRows(report.rows || []);
     out.denominators = assignDenominators(out.rows);
-    out.analysis_spec = refreshAnalysisMacroNames(report.analysis_spec) || buildAnalysisSpec(out);
+    var savedSpec = refreshAnalysisMacroNames(report.analysis_spec);
+    out.analysis_spec = savedSpec ? refreshDisplayDecimals(savedSpec, out.rows) : buildAnalysisSpec(out);
     return out;
   }
 
@@ -299,7 +302,7 @@
    *                           into Excel should not read as a bad value.
    */
   function normalizeOrdered(records, defaults) {
-    var ordered = records.slice().sort(function (a, b) {
+    var ordered = asList(records).slice().sort(function (a, b) {
       var ao = toInt(a.order), bo = toInt(b.order);
       return (ao === null ? 1e6 : ao) - (bo === null ? 1e6 : bo);
     });
@@ -636,6 +639,37 @@
     return Object.keys(found);
   }
 
+  function rowDecimalPlaces(row) {
+    return row.row_decimal == null
+      ? (row.row_summary === 'summ' ? 0 : 1) : row.row_decimal;
+  }
+
+  function percentDecimals(rows) {
+    var values = new Set(rows.filter(function (row) {
+      return row.row_summary === 'count';
+    }).map(rowDecimalPlaces));
+    return values.size > 1 ? 'per row' : (values.size ? values.values().next().value : 1);
+  }
+
+  function refreshDisplayDecimals(spec, rows) {
+    var byOrder = new Map(rows.map(function (row) { return [String(row.order), row]; }));
+    var refreshed = Object.assign({}, spec, {
+      display_rules: Object.assign({}, spec.display_rules, {
+        count_decimals: 0, percent_decimals: percentDecimals(rows)
+      })
+    });
+    if (Array.isArray(spec.analyses)) {
+      refreshed.analyses = spec.analyses.map(function (analysis) {
+        var provenance = analysis && analysis.provenance;
+        var row = provenance && byOrder.get(String(provenance.row_order));
+        return row ? Object.assign({}, analysis, {
+          display: Object.assign({}, analysis.display, {decimals: rowDecimalPlaces(row)})
+        }) : analysis;
+      });
+    }
+    return refreshed;
+  }
+
   function buildAnalysisSpec(report) {
     var findings = [];
     var inputs = report.tab_datasets.map(function (dataset, index) {
@@ -696,7 +730,7 @@
         count: { unit: countVar === 'USUBJID' ? 'subject' : 'event',
           variable: countVar, distinct: countVar === 'USUBJID' },
         statistics: stats,
-        display: { row_text: row.row_text, decimals: row.row_decimal,
+        display: { row_text: row.row_text, decimals: rowDecimalPlaces(row),
           format: row.row_summary === 'count' ? 'n (pct%)' : 'summary' },
         provenance: { source_program: report.tab_program_name,
           row_order: row.order, row_block: row.row_block,
@@ -737,7 +771,7 @@
         method: report.tab_sort_ord === 'FREQ' ? 'frequency_descending' : 'ascending' }],
       missing_rules: { include: false, label: 'Missing',
         sort_position: 'last', include_in_denominator: false },
-      display_rules: { count_decimals: 0, percent_decimals: 1,
+      display_rules: { count_decimals: 0, percent_decimals: percentDecimals(report.rows),
         zero_display: '0', zero_percent_display: '0.0%',
         missing_stat_display: '-' },
       hierarchy: report.tab_shell_template === 'SOC_PT'
@@ -1072,19 +1106,19 @@
     var low = text(dataset).toLowerCase();
     var vars = new Set(['trtn', 'trt', 'usubjid', 'studyid']);
     var complete = false;
-    (spec.inputs || []).forEach(function (item) {
+    asList(spec.inputs).forEach(function (item) {
       if (text(item.dataset).toLowerCase() !== low) return;
       (item.variables || item.variable_inventory || []).forEach(function (v) {
         if (text(v)) vars.add(text(v).toLowerCase());
       });
       complete = item.inventory_status === 'complete';
     });
-    (spec.derived_variables || []).forEach(function (item) {
+    asList(spec.derived_variables).forEach(function (item) {
       if (text(item.dataset).toLowerCase() === low && item.variable) {
         vars.add(text(item.variable).toLowerCase());
       }
     });
-    (spec.preprocessing || []).forEach(function (item) {
+    asList(spec.preprocessing).forEach(function (item) {
       if (text(item.dataset).toLowerCase() !== low) return;
       if (item.operation === 'custom') {
         codeStatements(item.sas_code).forEach(function (statement) {
@@ -1193,6 +1227,11 @@
           'Indent cannot be negative.', 'row_indent', order));
       }
 
+      if (row.row_decimal !== null && (row.row_decimal < 0 || row.row_decimal > 6)) {
+        out.push(issue(ERROR, 'row_decimal_range',
+          'Decimal places must be a whole number from 0 to 6.', 'row_decimal', order));
+      }
+
       // Keep in step with tlf_validate.py (_categories_share_row_text).
       if (row.row_summary === 'count' && row.row_var && row.row_text &&
           !row.row_label_line && !row.row_fmt && !row.row_where &&
@@ -1223,7 +1262,7 @@
           'row_byfmt', order));
       }
     });
-    var numbered = new Set(((n.analysis_spec || {}).derived_variables || [])
+    var numbered = new Set(asList((n.analysis_spec || {}).derived_variables)
       .filter(function (item) {
         return item.operation === 'row_number' ||
           text(item.original_expression).trim().toLowerCase() === '_n_';
@@ -1401,6 +1440,7 @@
     text: text,
     isBlank: isBlank,
     toInt: toInt,
+    rowDecimalPlaces: rowDecimalPlaces,
     toList: toList,
     trimAscii: trimAscii,
     normalizeTlfNumber: normalizeTlfNumber,

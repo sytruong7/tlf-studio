@@ -3,9 +3,10 @@
 /* ===========================================================================
  * TLF Studio — grouped field containers
  *
- * Twenty-five report fields and eighteen row fields is too many to meet as a
- * flat list. Both are rendered here as labelled, collapsible containers built
- * from the `group` on each field in the TLF Studio schema — Identification,
+ * Report and row field editors, driven by data/tlf_schema.json. There are
+ * too many fields to meet as a flat list, so both are rendered here as
+ * labelled, collapsible containers built from the `group` on each field in
+ * the TLF Studio schema — Identification,
  * Data and population, Treatment columns, Layout and reporting for a report;
  * Structure, Analysis, Display for a row.
  *
@@ -25,7 +26,7 @@
   /* Which groups start open. Identification and Structure are what you look at
      first; the rest are opened when wanted. Overridden by the caller's
      remembered state once the user has collapsed or expanded anything. */
-  var DEFAULT_OPEN = ['identity', 'data', 'structure', 'analysis'];
+  var DEFAULT_OPEN = ['decimals', 'identity', 'data', 'structure', 'analysis'];
 
   function el(tag, cls, text) {
     var node = document.createElement(tag);

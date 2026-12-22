@@ -47,7 +47,7 @@ python -m pip install -r requirements-dev.txt
 python tlf_studio.py                 # run the editor
 ```
 
-Optional, for the browser UI test:
+Optional, for the browser UI tests (Node.js 18 or newer):
 
 ```bash
 npm ci
@@ -56,29 +56,43 @@ npx playwright install chromium
 
 ## Running the tests
 
-```bash
-python tests/test_tlf_studio.py            # full regression suite (no pytest needed)
-python tests/test_tlf_studio.py --bless    # rewrite the SAS fixtures after an intentional change
-npm run test:ui                            # browser selection/download checks
-```
+| Command | What it covers | Needs |
+|---|---|---|
+| `python tests/test_tlf_studio.py` | Server, paths, validation and API | Python |
+| `python tests/test_legacy_names.py` | Generated SAS for every report, pinned by SHA-256 digest | Python |
+| `python tests/test_macro_names.py`, `tests/test_sci_format.py` | Macro names and scientific formatting in generated SAS, pinned by digest | Python |
+| `python tests/test_legacy_prefix.py`, `tests/test_version.py` | Naming and version consistency | Python |
+| `node tests/test_api_load.js`, `node tests/test_sci_format.js` | Browser modules without a browser | Node.js 18+ |
+| `npm run test:ui` | The editor in a real browser | Node.js 18+, Playwright, Chrome or Chromium |
+| `python tools/prepublish_check.py` | No private terms or files | Python |
+| `python user_manual/source/build.py --check` | The built manual matches its source | Python |
 
-The suite checks normalization rules, validation severities, generated SAS for
-every supported shell type against checked-in fixtures (byte for byte),
-versioning, the server API and the exports.
+On Windows use `py` instead of `python`.
 
-**Fixture changes.** If your change alters generated SAS on purpose:
+**Digest changes.** `test_legacy_names.py`, `test_macro_names.py` and
+`test_sci_format.py` pin digests of the generated programs. If your change
+alters generated SAS:
 
-1. Run the suite and read every fixture diff it prints.
-2. If each difference is intended, run `--bless`.
-3. Mention the regenerated fixtures and the reason in your pull request.
-
-`python tests/test_legacy_names.py --bless` rewrites the generated-SAS hash fixture after an intended change.
+1. Use `tools/snapshot_generated.py` (below) to diff the programs before and
+   after, and read every difference.
+2. Re-bless (`python tests/test_legacy_names.py --bless`) only when the sample
+   study or a template changed on purpose.
+3. Say so, and why, in the commit message and the pull request.
 
 `tools/snapshot_generated.py <dir>` writes every report's program to a folder,
 so you can `diff -r` two runs before and after a change.
 
 Bump `GENERATOR_VERSION` in `python/tlf_generate_sas.py` when generated SAS
 changes. This marks previously generated programs as stale.
+
+## Privacy
+
+* No real names, e-mails, client or sponsor names, server names, paths or
+  protocol numbers in code, tests, fixtures, screenshots or commit messages.
+* Synthetic data uses `DEMO-…` identifiers and people such as Jane Doe
+  (`jane.doe@example.com`).
+* Run `python tools/prepublish_check.py` before opening a pull request.
+  Maintainers also run it with the private term list (`TLF_PRIVATE_TERMS`).
 
 ## Adding a report or row field
 
@@ -102,18 +116,28 @@ A new metadata field must be wired through every layer:
 * Python: standard library first. Keep runtime dependencies to
   `requirements.txt`. Use type hints and follow PEP 8 (4-space indent,
   lines of about 100 characters or fewer).
+* Run `ruff check <changed files>` before opening a pull request.
+* Format new Python code with `ruff format` using the 100-character line length in `pyproject.toml`.
 * JavaScript: plain ES5-compatible browser code with no build step and no
   framework, matching the existing modules.
 * SAS: keep the existing header block and modification-log style, and add a
   modification-log entry with your name when you change a macro or template.
-* Every new first-party source file starts with an SPDX line, for example
-  `# SPDX-License-Identifier: Apache-2.0`.
+<!-- REUSE-IgnoreStart -->
+* Every new first-party source file starts with an SPDX line and a copyright
+  line, for example `# SPDX-License-Identifier: Apache-2.0` and
+  `# Copyright (c) 2026 Sy Truong and Meta-Xceed, Inc.`.
+<!-- REUSE-IgnoreEnd -->
 
 ## Pull request checklist
 
-- [ ] Tests pass locally (`python tests/test_tlf_studio.py`).
-- [ ] Fixture changes, if any, are explained.
-- [ ] Docs updated (README, `docs/USER_GUIDE.md`, `user_manual/`) when behaviour changes.
+- [ ] The tests in the table above pass locally (the browser tests too if the UI changed).
+- [ ] Digest changes, if any, are intended and explained.
+- [ ] Docs updated (README, `docs/REFERENCE.md`, the manual source, rebuilt) when behaviour changes.
+- [ ] `python tools/prepublish_check.py` passes.
 - [ ] No real study data, credentials or personal information.
 - [ ] Commits are signed off (`git commit -s`).
 - [ ] `CHANGELOG.md` has an entry under "Unreleased".
+
+## Releasing
+
+Maintainers: see [RELEASING.md](RELEASING.md).

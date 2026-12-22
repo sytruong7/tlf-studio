@@ -54,7 +54,11 @@
        rules it applies are not self-evident from the screen. Link the manual
        section that explains them. tlf-help.js picks the control up by
        delegation, so it works even though the dialog is built on first use. */
-    var heading = el('h2', null, 'Import TLF Studio Excel file');
+    var heading = el('h2');
+    nodes.title = el('span', 'import-title', 'Import TLF Studio Excel file');
+    heading.id = 'importDialogTitle';
+    heading.appendChild(nodes.title);
+    dialog.setAttribute('aria-labelledby', heading.id);
     var help = el('a', 'help-btn');
     help.setAttribute('data-help', 'import-review');
     help.setAttribute('href', 'user_manual/index.html#import-review');
@@ -134,18 +138,19 @@
       nodes.findings.appendChild(block);
     }
 
-    section(plural(errors.length, 'problem') + ' to fix in the workbook',
+    section(plural(errors.length, 'problem') + ' to fix in the file',
             errors, 'error');
     section(plural(warnings.length, 'warning'), warnings, 'warning');
   }
 
-  function renderChanges(summary, labelFor) {
+  function renderChanges(summary, labelFor, noun) {
+    noun = noun || 'workbook';
     nodes.changes.innerHTML = '';
 
     if (!summary.added.length && !summary.removed.length &&
         !summary.changed.length) {
       nodes.changes.appendChild(el('p', 'dialog-note',
-        'This workbook matches the study that is open — importing it would ' +
+        'This ' + noun + ' matches the study that is open — importing it would ' +
         'change nothing.'));
       return;
     }
@@ -164,7 +169,7 @@
       item.appendChild(el('span', 'import-change-mark is-del mono', 'gone'));
       item.appendChild(el('span', 'import-change-name mono', number));
       item.appendChild(el('span', 'import-change-detail',
-        'not in the workbook, so importing removes it'));
+        'not in the ' + noun + ', so importing removes it'));
       list.appendChild(item);
     });
 
@@ -194,6 +199,8 @@
    *
    * @param {Object} options
    *   fileName   what the user picked, echoed back so a wrong file is obvious
+   *   title      dialog heading (default "Import TLF Studio Excel file")
+   *   noun       what the file is called in messages (default "workbook")
    *   result     the object TLFWorkbook.read returned
    *   summary    the object TLFWorkbook.diff returned, or null when the read
    *              failed before there was anything to compare
@@ -210,6 +217,8 @@
     var errors = findings.errors();
     var counts = result.counts || { reports: 0, rows: 0, titles: 0, footnotes: 0 };
     var info = result.info || {};
+    var noun = options.noun || 'workbook';
+    nodes.title.textContent = options.title || 'Import TLF Studio Excel file';
 
     var exported = info.exported ? (', exported ' + info.exported) : '';
     nodes.source.textContent = options.fileName + exported +
@@ -241,13 +250,13 @@
     ]);
 
     renderFindings(findings, options.describe);
-    if (summary) renderChanges(summary, options.labelFor || function (k) { return k; });
+    if (summary) renderChanges(summary, options.labelFor || function (k) { return k; }, noun);
 
     /* Errors are a hard stop rather than a warning to click past: an import
        is a whole-study replacement, and half-valid metadata is worse than no
        import at all. */
     nodes.confirm.disabled = !!errors.length || !summary;
-    nodes.confirm.textContent = errors.length ? 'Fix the workbook first' : 'Import';
+    nodes.confirm.textContent = errors.length ? 'Fix the ' + noun + ' first' : 'Import';
     nodes.review.hidden = !summary;
     nodes.changes.hidden = true;
     nodes.review.textContent = 'Review changes';
